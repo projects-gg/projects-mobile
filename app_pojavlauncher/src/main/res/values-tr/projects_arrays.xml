@@ -9,9 +9,9 @@
     </string-array>
     <string-array name="mg_renderer_names_errorSetting">
         <item>Otomatik</item>
-        <item>Yok Sayma</item>
-        <item>Shader ve Program Hatalarını Yok Say</item>
-        <item>Shader, Program ve Framebuffer Hatalarını Yok Say</item>
+        <item>Yok Sayılmasın</item>
+        <item>Shader ve Program Hataları Yok Sayılsın</item>
+        <item>Shader, Program ve Framebuffer Hataları Yok Sayılsın</item>
     </string-array>
     <string-array name="mg_renderer_names_fsr">
         <item>Kapalı</item>

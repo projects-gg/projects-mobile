@@ -160,7 +160,7 @@ public class AfkComponentsTest {
                 "{\"translate\":\"multiplayer.disconnect.banned.reason\",\"with\":[\"hile\"]}"));
         assertEquals("You are banned from this server. Reason: hile", AfkComponents.english(json));
         assertEquals(Collections.singletonList("multiplayer.disconnect.banned.reason"), AfkComponents.keys(json));
-        assertEquals("Bu sunucudan yasaklandın. Sebep: hile", AfkComponents.render(json, true).text);
+        assertEquals("Bu sunucudan yasaklandınız. Sebep: hile", AfkComponents.render(json, true).text);
     }
 
     @Test

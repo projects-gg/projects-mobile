@@ -162,7 +162,7 @@ public class ControlStyleTest {
                 return size * 1.17f;
             }
         };
-        String[] lines = {"DÜZENLEYİCİYE HOŞ GELDİN.", "AYARLARI İÇİN BİR TUŞA DOKUN.", "DAHA FAZLASI ÜSTTEKİ MENÜDE."};
+        String[] lines = {"DÜZENLEYİCİYE HOŞ GELDİNİZ.", "AYARI İÇİN BİR TUŞA DOKUNUN.", "DAHA FAZLASI ÜSTTEKİ MENÜDE."};
         float maxWidth = 288 - 24, maxHeight = 110 - 16;
         assertEquals("the usual size stays", 13f, ControlStyle.fitLines(measure, lines, maxWidth, maxHeight, 13f, 8f), 0f);
         for (float start : new float[]{14f * 1.3f, 14f * 2f}) {

@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="projects_join">Projects\'e Katıl</string>
+    <string name="projects_join">Projects\'e Katılın</string>
     <string name="projects_all_news">Tüm Haberler</string>
     <string name="projects_news_title">Projects Haberleri</string>
-    <string name="projects_retry">Tekrar Dene</string>
-    <string name="projects_close">Kapat</string>
-    <string name="projects_news_empty_title">Henüz haber yok</string>
+    <string name="projects_retry">Tekrar Deneyin</string>
+    <string name="projects_close">Kapatın</string>
+    <string name="projects_news_empty_title">Henüz Haber Yok</string>
     <string name="projects_news_empty_body">Projects ekibinin duyuruları burada görünecek.</string>
     <string name="projects_news_offline_title">Haberler yüklenemedi</string>
-    <string name="projects_news_offline_body">İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string name="projects_news_offline_body">İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="projects_news_update_title">Güncelleme gerekiyor</string>
-    <string name="projects_news_update_body">Son haberleri görmek için uygulamayı güncelle.</string>
+    <string name="projects_news_update_body">Son haberleri görmek için uygulamayı güncelleyin.</string>
     <string name="projects_offline_since">Çevrim dışı. Son güncelleme: %1$s</string>
     <string name="projects_pinned">Sabitlendi</string>
     <string name="projects_category_update">Güncelleme</string>
@@ -23,11 +23,11 @@
     <string name="projects_join_preparing">Projects hazırlanıyor</string>
     <string name="projects_join_downloading">Projects paketi indiriliyor (%1$.1f MB / %2$.1f MB)</string>
     <string name="projects_join_failed_title">Projects hazırlanamadı</string>
-    <string name="projects_join_failed_network">Projects paketi indirilemedi. İnternet bağlantını kontrol edip tekrar dene.</string>
-    <string name="projects_join_failed_generic">Projects paketi hazırlanamadı. Tekrar dene. Sorun sürerse ayrıntıları destek ekibine gönder.</string>
+    <string name="projects_join_failed_network">Projects paketi indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="projects_join_failed_generic">Projects paketi hazırlanamadı. Tekrar deneyin. Sorun sürerse ayrıntıları destek ekibine gönderin.</string>
     <string name="projects_join_finish_loader_title">Bir adım kaldı</string>
-    <string name="projects_join_finish_loader">Mod yükleyicinin kurulumunu bildirimden tamamla, ardından Projects\'e katıl düğmesine yeniden dokun.</string>
-    <string name="projects_copy_details">Ayrıntıları Kopyala</string>
+    <string name="projects_join_finish_loader">Mod yükleyicinin kurulumunu bildirimden tamamlayın, ardından \"Projects\'e Katılın\" düğmesine yeniden dokunun.</string>
+    <string name="projects_copy_details">Ayrıntıları Kopyalayın</string>
     <string name="projects_details_copied">Ayrıntılar kopyalandı</string>
     <string name="projects_based_on">Projects Launcher, Amethyst ve PojavLauncher tabanlıdır ve LGPLv3 lisansıyla açık kaynaktır.</string>
     <string name="projects_about_title">Projects Launcher Hakkında</string>
@@ -57,9 +57,9 @@
     <string name="projects_mods_disabled">Mod klasöründe devre dışı bırakıldı.</string>
     <string name="projects_mods_disabled_back">Devre dışıydı, %1$s için yeniden açıldı.</string>
     <string name="projects_mods_enabled">Mod klasöründe yeniden açıldı.</string>
-    <string name="projects_mods_modified">Dosyayı değiştirdin, üzerine yazılmaz.</string>
-    <string name="projects_mods_revert">Önerilene Döndür</string>
-    <string name="projects_mods_keep_mine">Vazgeç</string>
+    <string name="projects_mods_modified">Dosyayı değiştirdiniz, üzerine yazılmaz.</string>
+    <string name="projects_mods_revert">Önerilene Dönün</string>
+    <string name="projects_mods_keep_mine">Vazgeçin</string>
     <string name="projects_mods_page">Mod Sayfası</string>
     <string name="projects_mods_page_for">%1$s Mod Sayfası</string>
     <string name="projects_mods_library_for">%1$s için</string>
@@ -74,28 +74,28 @@
         <item quantity="one">%1$d mod için güncelleme var; oyunu açınca kurulur.</item>
         <item quantity="other">%1$d mod için güncelleme var; oyunu açınca kurulur.</item>
     </plurals>
-    <string name="projects_mods_update_now">Şimdi Güncelle</string>
-    <string name="projects_mods_reset">Mod klasörü boş. Seçtiğin modlar oyunu açınca yeniden kurulacak.</string>
+    <string name="projects_mods_update_now">Şimdi Güncelleyin</string>
+    <string name="projects_mods_reset">Mod klasörü boş. Seçtiğiniz modlar oyunu açınca yeniden kurulacak.</string>
     <plurals name="projects_mods_issues_title">
         <item quantity="one">%1$d dosya okunamadı</item>
         <item quantity="other">%1$d dosya okunamadı</item>
     </plurals>
-    <string name="projects_mods_issues_body">Oyunu açmana engel değil.</string>
+    <string name="projects_mods_issues_body">Oyunu açmanıza engel değil.</string>
     <string name="projects_mods_empty_title">Önerilen mod yok</string>
     <string name="projects_mods_unavailable_title">Önerilen modlar yüklenemedi</string>
-    <string name="projects_mods_unavailable_body">İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string name="projects_mods_unavailable_body">İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="projects_mods_dropped_title">Bu sürüm artık güncellenmiyor</string>
-    <string name="projects_mods_dropped_body">Kurulu modlarınla oynamaya devam edebilirsin.</string>
+    <string name="projects_mods_dropped_body">Kurulu modlarınızla oynamaya devam edebilirsiniz.</string>
     <string name="projects_mods_dropped_recommended">Önerilen sürüm: %1$s.</string>
     <!-- M053: sürüm seçici (masaüstünün sürüm penceresi) -->
-    <string name="projects_mods_version_change">Sürümü Değiştir</string>
+    <string name="projects_mods_version_change">Sürümü Değiştirin</string>
     <string name="projects_mods_versions_title">Minecraft Sürümü</string>
     <string name="projects_mods_versions_description">Her sürümün modları ve ayarları ayrı saklanır.</string>
     <string name="projects_mods_version_current">Şu an</string>
     <string name="projects_mods_version_recommended">Önerilen</string>
     <string name="projects_mods_version_saved">Saklı</string>
     <string name="projects_mods_version_not_offered">Artık sunulmuyor</string>
-    <string name="projects_mods_switch_title">Minecraft %1$s Sürümüne Geç</string>
+    <string name="projects_mods_switch_title">Minecraft %1$s Sürümüne Geçin</string>
     <plurals name="projects_mods_switch_parked">
         <item quantity="one">%1$s seti saklanır: %2$d mod ve ayarlar.</item>
         <item quantity="other">%1$s seti saklanır: %2$d mod ve ayarlar.</item>
@@ -104,14 +104,14 @@
         <item quantity="one">%1$s seti geri gelir: %2$d mod.</item>
         <item quantity="other">%1$s seti geri gelir: %2$d mod.</item>
     </plurals>
-    <string name="projects_mods_switch_first">İlk geçiş: mod seçimlerin ve ayarların taşınır.</string>
+    <string name="projects_mods_switch_first">İlk geçiş: mod seçimleriniz ve ayarlarınız taşınır.</string>
     <string name="projects_mods_switch_not_synced">Modlar oyunu açınca indirilir.</string>
-    <string name="projects_mods_switch_confirm">%1$s Sürümüne Geç</string>
+    <string name="projects_mods_switch_confirm">%1$s Sürümüne Geçin</string>
     <string name="projects_mods_switch_ready">Minecraft %1$s hazır</string>
     <string name="projects_mods_switch_back">Minecraft %1$s geri geldi</string>
-    <string name="projects_mods_switch_failed">Sürüm değiştirilemedi. Tekrar dene.</string>
-    <string name="projects_mods_switch_busy">Şu an indirme sürüyor. Bitince tekrar dene.</string>
-    <string name="projects_mods_switch_pending">Önce değişiklikleri uygula ya da vazgeç.</string>
+    <string name="projects_mods_switch_failed">Sürüm değiştirilemedi. Tekrar deneyin.</string>
+    <string name="projects_mods_switch_busy">Şu an indirme sürüyor. Bitince tekrar deneyin.</string>
+    <string name="projects_mods_switch_pending">Önce değişiklikleri uygulayın ya da vazgeçin.</string>
     <string name="projects_mods_calculating">Hesaplanıyor</string>
     <plurals name="projects_mods_added">
         <item quantity="one">%1$d mod eklenecek</item>
@@ -139,8 +139,8 @@
     </plurals>
     <string name="projects_mods_download_size">%1$s indirilecek.</string>
     <string name="projects_mods_no_files">Dosya değişmeyecek.</string>
-    <string name="projects_mods_discard">Vazgeç</string>
-    <string name="projects_mods_apply">Uygula</string>
+    <string name="projects_mods_discard">Vazgeçin</string>
+    <string name="projects_mods_apply">Uygulayın</string>
     <string name="projects_mods_stage_preparing">Hazırlanıyor</string>
     <string name="projects_mods_stage_downloading">İndiriliyor</string>
     <string name="projects_mods_stage_removing">Kaldırılıyor</string>
@@ -149,25 +149,25 @@
     <string name="projects_mods_applied">Modlar güncellendi</string>
     <string name="projects_mods_applied_issues">Bazı dosyalar değiştirilemedi. Sonra yeniden denenecek.</string>
     <string name="projects_mods_apply_failed_title">Modlar güncellenemedi</string>
-    <string name="projects_mods_apply_failed_network">Modlar indirilemedi. İnternet bağlantını kontrol edip tekrar dene.</string>
-    <string name="projects_mods_apply_failed_generic">Modlar güncellenemedi. Tekrar dene. Sorun sürerse ayrıntıları destek ekibine gönder.</string>
+    <string name="projects_mods_apply_failed_network">Modlar indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="projects_mods_apply_failed_generic">Modlar güncellenemedi. Tekrar deneyin. Sorun sürerse ayrıntıları destek ekibine gönderin.</string>
     <string name="projects_mods_leave_title">Değişiklikler uygulansın mı?</string>
     <string name="projects_mods_downloading">Modlar indiriliyor (%1$.1f MB / %2$.1f MB)</string>
     <string name="projects_notice_removed">%1$s silindiği için kapalı sayıldı.</string>
     <string name="projects_notice_disabled">%1$s devre dışı bırakıldığı için kapalı sayıldı.</string>
     <string name="projects_notice_enabled">%1$s yeniden açıldı.</string>
-    <string name="projects_notice_replaced">%1$s dosyasını değiştirdin, üzerine yazılmayacak.</string>
+    <string name="projects_notice_replaced">%1$s dosyasını değiştirdiniz, üzerine yazılmayacak.</string>
     <string name="projects_notice_required">%1$s, %2$s için geri kuruldu.</string>
     <plurals name="projects_notice_many">
-        <item quantity="one">Mod klasöründeki %1$d değişikliğin kaydedildi.</item>
-        <item quantity="other">Mod klasöründeki %1$d değişikliğin kaydedildi.</item>
+        <item quantity="one">Mod klasöründeki %1$d değişikliğiniz kaydedildi.</item>
+        <item quantity="other">Mod klasöründeki %1$d değişikliğiniz kaydedildi.</item>
     </plurals>
-    <string name="projects_notice_reset">Mod klasörü boştu. Seçtiğin modlar yeniden kuruldu.</string>
+    <string name="projects_notice_reset">Mod klasörü boştu. Seçtiğiniz modlar yeniden kuruldu.</string>
     <string name="projects_notice_issues">Bazı mod dosyaları okunamadı.</string>
     <string name="projects_notice_dropped">Projects paketi Minecraft %1$s sürümünü artık güncellemiyor.</string>
 
     <string name="projects_patch_notes">Yama Notları</string>
-    <string name="projects_patch_read">Tamamını Oku</string>
+    <string name="projects_patch_read">Tamamını Okuyun</string>
     <string name="projects_event_live">Süren Etkinlik</string>
     <string name="projects_event_next">Sıradaki Etkinlik</string>
     <string name="projects_event_started">%1$s başladı</string>
@@ -202,39 +202,39 @@
     <string name="projects_span_hours_minutes">%1$d sa %2$d dk</string>
     <string name="projects_span_minutes">%1$d dk</string>
     <string name="projects_span_seconds">%1$d sn</string>
-    <string name="projects_open_in_discord">Discord\'da Aç</string>
+    <string name="projects_open_in_discord">Discord\'da Açın</string>
     <string name="projects_link_no_app">Bağlantıyı açacak bir uygulama yok.</string>
 
     <!-- Upstream screens: the account screen, settings, the profile editor and version lists. -->
     <!-- M16: the two ways in, said as what they do. "Çevrim dışı hesap" read as "can't play online",
          yet a name-only account plays on Projects (the server asks for its password, AuthMe). -->
-    <string name="projects_auth_microsoft">Microsoft ile Giriş Yap</string>
-    <string name="projects_auth_local">Oyuncu Adıyla Oyna</string>
+    <string name="projects_auth_microsoft">Microsoft ile Giriş Yapın</string>
+    <string name="projects_auth_local">Oyuncu Adıyla Oynayın</string>
     <string name="projects_login_started">Giriş yapılıyor…</string>
-    <string name="projects_pref_autojre_title">Otomatik Java Seçimini Kapat</string>
+    <string name="projects_pref_autojre_title">Otomatik Java Seçimi Kapatılsın</string>
     <string name="projects_pref_autojre_summary">\"%1$s\" için Java sürümü otomatik seçilmez.</string>
     <string name="projects_profile_custom_path">Oyun Klasörü</string>
     <string name="projects_version_recommended">Önerilen</string>
 
     <!-- Offline accounts (0.1.3): no Microsoft account needed; the desktop's name rules and wording. -->
-    <string name="projects_offline_add">Ekle</string>
-    <string name="projects_offline_switch">O Hesaba Geç</string>
-    <string name="projects_offline_exists">Bu adla bir hesabın zaten var.</string>
-    <string name="projects_offline_use_suggestion">%1$s kullan</string>
+    <string name="projects_offline_add">Ekleyin</string>
+    <string name="projects_offline_switch">O Hesaba Geçin</string>
+    <string name="projects_offline_exists">Bu adla bir hesabınız zaten var.</string>
+    <string name="projects_offline_use_suggestion">%1$s kullanın</string>
     <string name="projects_offline_added">%1$s eklendi</string>
-    <string name="projects_offline_switched">Artık %1$s ile oynuyorsun</string>
-    <string name="projects_offline_name_empty">Bir oyuncu adı yaz.</string>
+    <string name="projects_offline_switched">Artık %1$s ile oynuyorsunuz</string>
+    <string name="projects_offline_name_empty">Bir oyuncu adı yazın.</string>
     <string name="projects_offline_name_too_short">En az 3 karakter olmalı.</string>
     <string name="projects_offline_name_too_long">En fazla 16 karakter olabilir.</string>
     <string name="projects_offline_name_turkish">Türkçe harfler (ç, ğ, ı, ö, ş, ü) kullanılamaz.</string>
     <string name="projects_offline_name_spaces">Boşluk kullanılamaz.</string>
     <string name="projects_offline_name_characters">Yalnızca İngilizce harf, rakam ve alt çizgi (_) kullanılabilir.</string>
-    <string name="projects_version_needs_internet">Minecraft %1$s henüz indirilmedi. İndirmek için internete bağlan.</string>
+    <string name="projects_version_needs_internet">Minecraft %1$s henüz indirilmedi. İndirmek için internete bağlanın.</string>
 
     <!-- 0.1.4: the dot on unseen news, event reminders and the status page notice. -->
     <string name="projects_news_new">Yeni</string>
     <string name="projects_all_news_new">Tüm haberler, yeni haber var</string>
-    <string name="projects_reminder_bell">Hatırlat</string>
+    <string name="projects_reminder_bell">Hatırlatılsın</string>
     <string name="projects_reminder_explained">Başlamadan 5 dakika önce haber vereceğiz.</string>
     <plurals name="projects_reminder_starts_in">
         <item quantity="one">%1$d dakika sonra başlıyor.</item>
@@ -247,29 +247,29 @@
     </plurals>
     <string name="projects_reminder_running_toast">%1$s sürüyor</string>
     <string name="projects_reminder_channel">Etkinlik Hatırlatmaları</string>
-    <string name="projects_reminder_channel_description">Hatırlat dediğin etkinlikler, başlamadan 5 dakika önce.</string>
+    <string name="projects_reminder_channel_description">Hatırlatılmasını istediğiniz etkinlikler, başlamadan 5 dakika önce.</string>
     <string name="projects_reminder_notifications_off_title">Bildirimler kapalı</string>
-    <string name="projects_reminder_notifications_off">Hatırlatabilmemiz için bildirimlere izin ver.</string>
-    <string name="projects_reminder_needs_notifications">Hatırlatma için bildirimlere izin ver.</string>
-    <string name="projects_open_settings">Ayarları Aç</string>
+    <string name="projects_reminder_notifications_off">Hatırlatabilmemiz için bildirimlere izin verin.</string>
+    <string name="projects_reminder_needs_notifications">Hatırlatma için bildirimlere izin verin.</string>
+    <string name="projects_open_settings">Ayarları Açın</string>
     <string name="projects_not_now">Şimdi Değil</string>
     <string name="projects_status_page">Durum Sayfası</string>
 
     <!-- 0.1.5: Android'de Sodium, oyunun kapanış mesajı ve uygulamanın dili. -->
     <string name="projects_mods_sodium_renderer">Seçili işleyiciyle çalışmaz.</string>
     <string name="projects_mods_sodium_crashed">Bu telefonda oyunun açılmasını engellemişti.</string>
-    <string name="projects_mods_sodium_offer">Sodium artık telefonunda da çalışıyor.</string>
+    <string name="projects_mods_sodium_offer">Sodium artık telefonunuzda da çalışıyor.</string>
     <string name="projects_mods_sodium_offer_body">Oyun onunla daha akıcı çalışır.</string>
-    <string name="projects_mods_sodium_offer_on">Aç</string>
+    <string name="projects_mods_sodium_offer_on">Açın</string>
     <string name="projects_mods_sodium_offer_keep">Kapalı Kalsın</string>
     <string name="projects_sodium_crash_projects">Oyun Sodium yüzünden açılamadı, onu kapattık.</string>
     <string name="projects_sodium_crash_own">Oyun Sodium yüzünden açılamadı.</string>
-    <string name="projects_sodium_start_again">Tekrar Başlat</string>
-    <string name="projects_sodium_disable_and_start">Sodium\'u Kapatıp Başlat</string>
+    <string name="projects_sodium_start_again">Tekrar Başlatın</string>
+    <string name="projects_sodium_disable_and_start">Sodium\'u Kapatıp Başlatın</string>
     <string name="projects_game_closed">Oyun beklenmedik şekilde kapandı.</string>
-    <string name="projects_share_log">Kaydı Paylaş</string>
-    <string name="projects_modpack_browse">Mod Paketi Ara</string>
-    <string name="projects_modpack_import">Zip ya da mrpack İçe Aktar</string>
+    <string name="projects_share_log">Kaydı Paylaşın</string>
+    <string name="projects_modpack_browse">Mod Paketi Arayın</string>
+    <string name="projects_modpack_import">Zip ya da mrpack İçe Aktarın</string>
     <string name="projects_control_button_name">Tuş adı</string>
     <string name="projects_language_title">Dil</string>
     <string name="projects_language_auto">Otomatik (%1$s)</string>
@@ -278,14 +278,14 @@
     <string name="projects_top_settings">Ayarlar</string>
     <string name="projects_top_home">Ana Sayfa</string>
     <string name="projects_account_chip">Hesap: %1$s</string>
-    <string name="projects_account_remove">%1$s Hesabını Kaldır</string>
+    <string name="projects_account_remove">%1$s Hesabını Kaldırın</string>
     <string name="projects_account_remove_question">%1$s hesabı bu telefondan kaldırılsın mı?</string>
     <!-- SWIPE-M: hesap çipini kaydırma ve listesinde hesap sabitleme. -->
-    <string name="projects_account_swipe_hint">Hesaplar arasında geçmek için kaydır.</string>
+    <string name="projects_account_swipe_hint">Hesaplar arasında geçmek için kaydırın.</string>
     <string name="projects_account_next">Sonraki Hesap: %1$s</string>
     <string name="projects_account_previous">Önceki Hesap: %1$s</string>
-    <string name="projects_account_pin">Sabitle</string>
-    <string name="projects_account_unpin">Sabitlemeyi Kaldır</string>
+    <string name="projects_account_pin">Sabitleyin</string>
+    <string name="projects_account_unpin">Sabitlemeyi Kaldırın</string>
     <string name="projects_account_row_pinned">%1$s, sabitlenmiş</string>
     <!-- MOB-NEXT: the account in use in the list, as TalkBack hears its row. -->
     <string name="projects_account_row_active">%1$s, seçili</string>
@@ -295,7 +295,7 @@
     <string name="projects_settings_title">Ayarlar</string>
     <string name="projects_haptics_title">Dokunma Titreşimi</string>
     <string name="projects_or">ya da</string>
-    <string name="projects_profile_edit">Profili Düzenle</string>
+    <string name="projects_profile_edit">Profili Düzenleyin</string>
     <string name="projects_profile_new">Yeni Profil</string>
     <string name="projects_profile_default_name">Varsayılan</string>
     <string name="projects_launch_title">Oyun açılıyor</string>
@@ -305,8 +305,8 @@
     <string name="projects_launch_minecraft">Minecraft açılıyor</string>
     <string name="projects_launch_almost">Neredeyse hazır</string>
     <string name="projects_launch_slow">Bu biraz sürebilir.</string>
-    <string name="projects_launch_show_log">Kaydı Göster</string>
-    <string name="projects_launch_close">Oyunu Kapat</string>
+    <string name="projects_launch_show_log">Kaydı Gösterin</string>
+    <string name="projects_launch_close">Oyunu Kapatın</string>
     <plurals name="projects_tasks_in_progress">
         <item quantity="one">%d işlem sürüyor</item>
         <item quantity="other">%d işlem sürüyor</item>
@@ -315,9 +315,9 @@
     <string name="projects_control_show">GÖSTER</string>
     <!-- M16: why a MODLAR key does nothing now, shown beside the key in the game: what, then how to fix it,
          a line each (the menu path kept on one line). The menu names are the game's own. -->
-    <string name="projects_modkey_unbound">Bu eylemin oyunda tuşu yok.\nTuş ata: Ayarlar&#160;›&#160;Kontroller&#160;›&#160;Tuş&#160;Atamaları</string>
-    <string name="projects_modkey_unsendable">Bu tuşa ekrandan basılamıyor.\nDeğiştir: Ayarlar&#160;›&#160;Kontroller&#160;›&#160;Tuş&#160;Atamaları</string>
-    <string name="projects_modkey_conflict">Bu tuşu oyunda başka bir eylem de kullanıyor.\nBirini değiştir: Ayarlar&#160;›&#160;Kontroller&#160;›&#160;Tuş&#160;Atamaları</string>
+    <string name="projects_modkey_unbound">Bu eylemin oyunda tuşu yok.\nTuş atayın: Ayarlar&#160;›&#160;Kontroller&#160;›&#160;Tuş&#160;Atamaları</string>
+    <string name="projects_modkey_unsendable">Bu tuşa ekrandan basılamıyor.\nDeğiştirin: Ayarlar&#160;›&#160;Kontroller&#160;›&#160;Tuş&#160;Atamaları</string>
+    <string name="projects_modkey_conflict">Bu tuşu oyunda başka bir eylem de kullanıyor.\nBirini değiştirin: Ayarlar&#160;›&#160;Kontroller&#160;›&#160;Tuş&#160;Atamaları</string>
     <string name="projects_modkey_no_mod">%1$s bu profilde yüklü değil.</string>
     <!-- M16: the start's file check before the game opens (files only checked, nothing downloaded). -->
     <string name="projects_check_files">Oyun dosyaları denetleniyor… (%1$d/%2$d)</string>
@@ -326,32 +326,32 @@
     <!-- M17: one tap fixes the mods' clashing keys an options.txt saved before 0.1.6 still has. -->
     <string name="projects_keyfix_title">Bazı mod tuşları çakışıyor</string>
     <string name="projects_keyfix_body">Bir tuşa basınca iki eylem birden çalışıyor.</string>
-    <string name="projects_keyfix_action">Tuş Çakışmalarını Düzelt</string>
+    <string name="projects_keyfix_action">Tuş Çakışmalarını Düzeltin</string>
     <string name="projects_keyfix_done">Tuş çakışmaları düzeltildi</string>
     <string name="projects_keyfix_queued">Oyunu yeniden açınca düzelecek.</string>
-    <string name="projects_keyfix_undone">Eski tuşların geri geldi.</string>
-    <string name="projects_keyfix_failed">Tuşlar değiştirilemedi. Tekrar dene.</string>
-    <string name="projects_undo">Geri Al</string>
+    <string name="projects_keyfix_undone">Eski tuşlarınız geri geldi.</string>
+    <string name="projects_keyfix_failed">Tuşlar değiştirilemedi. Tekrar deneyin.</string>
+    <string name="projects_undo">Geri Alın</string>
     <string name="projects_modkey_conflict_short">Bu tuşu oyunda başka bir eylem de kullanıyor.</string>
     <string name="projects_modkey_unbound_short">Bu eylemin oyunda tuşu yok.</string>
-    <string name="projects_keyfix_bind_action">Tuş Ata</string>
+    <string name="projects_keyfix_bind_action">Tuş Atayın</string>
     <string name="projects_keyfix_talk_title">Bas-konuş tuşu yok</string>
     <string name="projects_keyfix_talk_body">Sesli sohbette konuşmak için gerekli.</string>
     <string name="projects_keyfix_bound">Bas-konuş tuşu atandı</string>
     <!-- CTRL-SAVE: the controls editor's "Menü" and "Kaydet", the question when leaving with a change, the line after a save. -->
     <string name="projects_ctrl_menu">Menü</string>
-    <string name="projects_ctrl_save">Kaydet</string>
+    <string name="projects_ctrl_save">Kaydedin</string>
     <string name="projects_ctrl_save_question">Değişiklikler kaydedilsin mi?</string>
-    <string name="projects_ctrl_save_question_body">Kaydetmeden çıkarsan tuşlar eski hâline döner.</string>
-    <string name="projects_ctrl_save_leave">Kaydet ve Çık</string>
-    <string name="projects_ctrl_leave_unsaved">Kaydetmeden Çık</string>
+    <string name="projects_ctrl_save_question_body">Kaydetmeden çıkarsanız tuşlar eski hâline döner.</string>
+    <string name="projects_ctrl_save_leave">Kaydedin ve Çıkın</string>
+    <string name="projects_ctrl_leave_unsaved">Kaydetmeden Çıkın</string>
     <!-- CTRL-SAVE: "Yükle" or "Varsayılan kontrolleri seç" with a change not saved yet. -->
-    <string name="projects_ctrl_replace_body">Kaydetmezsen yaptığın değişiklikler silinir.</string>
-    <string name="projects_ctrl_dont_save">Kaydetme</string>
+    <string name="projects_ctrl_replace_body">Kaydetmezseniz yaptığınız değişiklikler silinir.</string>
+    <string name="projects_ctrl_dont_save">Kaydetmeyin</string>
     <string name="projects_ctrl_saved">Tuşlar kaydedildi.</string>
-    <string name="projects_ctrl_undone">Eski tuşların geri geldi.</string>
-    <string name="projects_ctrl_save_failed">Tuşlar kaydedilemedi. Tekrar dene.</string>
-    <string name="projects_ctrl_undo_failed">Eski tuşların geri getirilemedi.</string>
+    <string name="projects_ctrl_undone">Eski tuşlarınız geri geldi.</string>
+    <string name="projects_ctrl_save_failed">Tuşlar kaydedilemedi. Tekrar deneyin.</string>
+    <string name="projects_ctrl_undo_failed">Eski tuşlarınız geri getirilemedi.</string>
     <!-- MOB-NEXT: the editor's switch at the bottom between the keys the game shows in play and those it shows in menus. -->
     <string name="projects_ctrl_scene_game">Oyunda</string>
     <string name="projects_ctrl_scene_menus">Menülerde</string>
@@ -368,12 +368,12 @@
     </string-array>
     <!-- M17: a Projects start that ends while the player is away from the home screen. -->
     <string name="projects_ready_title">Projects hazır</string>
-    <string name="projects_ready_body">Kurulum bitti. Başlatmak için Oyna\'ya bas.</string>
-    <string name="projects_files_failed_network">Oyun dosyaları indirilemedi. İnternet bağlantını kontrol edip tekrar dene.</string>
-    <string name="projects_files_failed_generic">Oyun dosyaları hazırlanamadı. Tekrar dene. Sorun sürerse ayrıntıları destek ekibine gönder.</string>
+    <string name="projects_ready_body">Kurulum bitti. Başlatmak için Oyna\'ya basın.</string>
+    <string name="projects_files_failed_network">Oyun dosyaları indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="projects_files_failed_generic">Oyun dosyaları hazırlanamadı. Tekrar deneyin. Sorun sürerse ayrıntıları destek ekibine gönderin.</string>
     <!-- M17: Minecraft's own updates and the event card's "Join". -->
-    <string name="projects_minecraft_read">minecraft.net\'te Oku</string>
-    <string name="projects_event_join">Katıl</string>
+    <string name="projects_minecraft_read">minecraft.net\'te Okuyun</string>
+    <string name="projects_event_join">Katılın</string>
     <!-- M17: Settings, under About: small and quiet. -->
     <string name="projects_not_affiliated">Resmî bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve onlarla bağlantılı değildir.</string>
     <!-- M18: the channel of "Projects hazır" and its failure (Android's notification settings). -->
@@ -381,12 +381,12 @@
     <string name="projects_ready_channel_description">Projects oynamaya hazır olunca ya da hazırlanamayınca haber verir.</string>
     <string name="projects_notify_reason">Projects hazır olunca bildirimle haber verelim.</string>
     <string name="projects_notify_offer_title">İndirme bitince haber verelim mi?</string>
-    <string name="projects_notify_offer_allow">İzin Ver</string>
+    <string name="projects_notify_offer_allow">İzin Verin</string>
     <!-- M18: Play on a profile of the player's own with a mod loader and no mods. -->
     <string name="projects_modless_title">Bu profilde mod yok</string>
     <string name="projects_modless_body">Projects modları yalnız Projects profilinde çalışır.</string>
-    <string name="projects_modless_play_projects">Projects ile Oyna</string>
-    <string name="projects_modless_play_anyway">Yine de Oyna</string>
+    <string name="projects_modless_play_projects">Projects ile Oynayın</string>
+    <string name="projects_modless_play_anyway">Yine de Oynayın</string>
     <!-- M18: another profile's game files could not be prepared (upstream's dialog showed its stack trace). -->
     <string name="projects_game_failed_title">Oyun hazırlanamadı</string>
 </resources>

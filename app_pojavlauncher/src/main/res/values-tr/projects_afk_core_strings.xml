@@ -40,14 +40,14 @@
     <!-- Taslak sorunları (AfkProblem) -->
     <string name="projects_afk_problem_name_invalid">Oyuncu adı 3 ile 16 karakter arası olmalı ve yalnızca harf, rakam ya da alt çizgi içermeli.</string>
     <string name="projects_afk_problem_name_taken">Bu adla bir AFK hesabı zaten var.</string>
-    <string name="projects_afk_problem_address_missing">Sunucu adresini yaz.</string>
+    <string name="projects_afk_problem_address_missing">Sunucu adresini yazın.</string>
     <string name="projects_afk_problem_address_invalid">Bu sunucu adresi geçerli değil.</string>
     <string name="projects_afk_problem_port_invalid">Port 1 ile 65535 arasında olmalı.</string>
     <string name="projects_afk_problem_local_address">Yerel ağdaki sunucular henüz desteklenmiyor.</string>
-    <string name="projects_afk_problem_too_many_commands">En çok 5 giriş komutu ekleyebilirsin.</string>
+    <string name="projects_afk_problem_too_many_commands">En çok 5 giriş komutu ekleyebilirsiniz.</string>
     <string name="projects_afk_problem_command_too_long">Bir giriş komutu en çok 256 karakter olabilir.</string>
-    <string name="projects_afk_problem_too_many_accounts">En çok 20 AFK hesabı ekleyebilirsin.</string>
-    <string name="projects_afk_problem_not_saved">Kaydedilemedi. Tekrar dene.</string>
+    <string name="projects_afk_problem_too_many_accounts">En çok 20 AFK hesabı ekleyebilirsiniz.</string>
+    <string name="projects_afk_problem_not_saved">Kaydedilemedi. Tekrar deneyin.</string>
 
     <!-- Başlatma ve gönderme cevapları (AfkStartResult, AfkSendResult) -->
     <string name="projects_afk_start_started">Başlatılıyor</string>
@@ -55,11 +55,11 @@
     <string name="projects_afk_start_limit_reached">Aynı anda en çok 3 hesap AFK\'da kalabilir.</string>
     <string name="projects_afk_start_not_available">Bu telefonda AFK kullanılamıyor.</string>
     <string name="projects_afk_start_no_account">Bu hesap artık yok.</string>
-    <string name="projects_afk_start_not_allowed">AFK başlatılamadı. Uygulamayı açıp tekrar dene.</string>
+    <string name="projects_afk_start_not_allowed">AFK başlatılamadı. Uygulamayı açıp tekrar deneyin.</string>
     <string name="projects_afk_send_sent">Gönderildi</string>
-    <string name="projects_afk_send_empty">Önce bir şey yaz.</string>
+    <string name="projects_afk_send_empty">Önce bir şey yazın.</string>
     <string name="projects_afk_send_too_long">Mesaj çok uzun.</string>
-    <string name="projects_afk_send_too_fast">Çok hızlı gönderiyorsun. Biraz bekle.</string>
+    <string name="projects_afk_send_too_fast">Çok hızlı gönderiyorsunuz. Biraz bekleyin.</string>
     <string name="projects_afk_send_not_in_game">Hesap şu an oyunda değil.</string>
     <string name="projects_afk_send_not_running">Hesap AFK\'da değil.</string>
 
@@ -86,23 +86,23 @@
         <item quantity="other">%1$d hesap oyunda</item>
     </plurals>
     <string name="projects_afk_notify_starting">Başlatılıyor</string>
-    <string name="projects_afk_notify_stop_all">Hepsini Durdur</string>
+    <string name="projects_afk_notify_stop_all">Hepsini Durdurun</string>
     <!-- Açılmış bildirimde hesap satırı: "SleepyFox_42: Oyunda" -->
     <string name="projects_afk_notify_account_line">%1$s: %2$s</string>
     <string name="projects_afk_alert_dropped">%1$s oyundan düştü</string>
     <string name="projects_afk_alert_dropped_text">%1$s. Yeniden bağlanmaya çalışıyor.</string>
     <string name="projects_afk_alert_stopped">%1$s: AFK durdu</string>
-    <string name="projects_afk_alert_mention">Sohbette adın geçti: %1$s</string>
+    <string name="projects_afk_alert_mention">Sohbette adınız geçti: %1$s</string>
     <string name="projects_afk_alert_private">%1$s özel mesaj aldı</string>
     <string name="projects_afk_alert_window">Sunucu %1$s için bir pencere açtı</string>
-    <string name="projects_afk_alert_battery" formatted="false">Pil %15\'e düştü, AFK durdu. Sürmesi için telefonu şarja tak.</string>
-    <string name="projects_afk_alert_hot">Telefon çok ısındı, AFK durdu. Biraz soğumasını bekle.</string>
+    <string name="projects_afk_alert_battery" formatted="false">Pil %15\'e düştü, AFK durdu. Sürmesi için telefonu şarja takın.</string>
+    <string name="projects_afk_alert_hot">Telefon çok ısındı, AFK durdu. Biraz soğumasını bekleyin.</string>
     <!-- Telefon AFK'yı kapattıktan sonraki sabah bildirimi. %1$s: zaman ve eki ("03:12'de", "dün 03:12'de", "5 Kasım 03:12'de") -->
     <string name="projects_afk_end_title">AFK durdu</string>
-    <string name="projects_afk_end_closed_by_phone">Telefonun AFK\'yı %1$s kapattı.</string>
+    <string name="projects_afk_end_closed_by_phone">Telefonunuz AFK\'yı %1$s kapattı.</string>
     <string name="projects_afk_end_low_memory">Telefonun belleği azaldı, AFK %1$s kapandı.</string>
     <string name="projects_afk_end_crashed">AFK %1$s beklenmedik şekilde kapandı.</string>
     <string name="projects_afk_end_app_updated">Uygulama %1$s güncellendi, AFK durdu.</string>
     <string name="projects_afk_end_unknown">AFK %1$s durdu.</string>
-    <string name="projects_afk_end_fix">Ayarı Aç</string>
+    <string name="projects_afk_end_fix">Ayarı Açın</string>
 </resources>

@@ -5,7 +5,7 @@
 <resources>
     <string name="projects_cloud_title">7/24 Bulut</string>
     <string name="projects_cloud_notifications">Bildirimler</string>
-    <string name="projects_cloud_refresh">Yenile</string>
+    <string name="projects_cloud_refresh">Yenileyin</string>
 
     <!-- Ana menünün satırı -->
     <plurals name="projects_cloud_home_in_game">
@@ -27,21 +27,21 @@
     <string name="projects_cloud_home_loading">Yükleniyor</string>
     <string name="projects_cloud_home_unavailable">Şu an yüklenemiyor</string>
     <string name="projects_cloud_home_maintenance">Bakımda</string>
-    <string name="projects_cloud_home_sign_in">Hesaplarını görmek için giriş yap</string>
-    <string name="projects_cloud_home_none">Bilgisayarın kapalıyken de AFK\'da kal</string>
+    <string name="projects_cloud_home_sign_in">Hesaplarınızı görmek için giriş yapın</string>
+    <string name="projects_cloud_home_none">Bilgisayarınız kapalıyken de AFK\'da kalın</string>
 
     <!-- Hesap listesi -->
-    <string name="projects_cloud_signed_out">7/24 Bulut hesapların Discord hesabınla açılır.</string>
+    <string name="projects_cloud_signed_out">7/24 Bulut hesaplarınız Discord hesabınızla açılır.</string>
     <!-- M053: Microsoft ile giriş de açıkken -->
-    <string name="projects_cloud_signed_out_both">7/24 Bulut hesapların Discord ya da Microsoft hesabınla açılır.</string>
-    <string name="projects_cloud_load_failed">Bulut hesapların şu an yüklenemedi.</string>
+    <string name="projects_cloud_signed_out_both">7/24 Bulut hesaplarınız Discord ya da Microsoft hesabınızla açılır.</string>
+    <string name="projects_cloud_load_failed">Bulut hesaplarınız şu an yüklenemedi.</string>
     <string name="projects_cloud_maintenance">Bakımdayız. Hesaplar bakım bitince kendiliğinden döner.</string>
-    <string name="projects_cloud_empty_title">Henüz bulut hesabın yok</string>
-    <string name="projects_cloud_empty_body">Bilgisayarın ve telefonun kapalıyken de hesabın sunucuda kalır.</string>
-    <string name="projects_cloud_start_site">afk.projects.gg\'de Başla</string>
-    <string name="projects_cloud_buy">Yeni Hesap Al</string>
-    <string name="projects_cloud_restricted">7/24 Bulut\'tan uzaklaştırıldın.</string>
-    <string name="projects_cloud_restricted_until">%1$s tarihine kadar 7/24 Bulut\'tan uzaklaştırıldın.</string>
+    <string name="projects_cloud_empty_title">Henüz bulut hesabınız yok</string>
+    <string name="projects_cloud_empty_body">Bilgisayarınız ve telefonunuz kapalıyken de hesabınız sunucuda kalır.</string>
+    <string name="projects_cloud_start_site">afk.projects.gg\'de Başlayın</string>
+    <string name="projects_cloud_buy">Yeni Hesap Alın</string>
+    <string name="projects_cloud_restricted">7/24 Bulut\'tan uzaklaştırıldınız.</string>
+    <string name="projects_cloud_restricted_until">%1$s tarihine kadar 7/24 Bulut\'tan uzaklaştırıldınız.</string>
     <string name="projects_cloud_plus_mark">AFK+</string>
 
     <!-- Durumlar (masaüstünün) -->
@@ -56,7 +56,7 @@
     <string name="projects_cloud_state_unknown">Durumu şu an alınamıyor</string>
     <string name="projects_cloud_state_expired">Süresi doldu</string>
     <string name="projects_cloud_state_suspended">Yetkililer durdurdu</string>
-    <string name="projects_cloud_state_restricted">7/24 Bulut\'tan uzaklaştırıldın</string>
+    <string name="projects_cloud_state_restricted">7/24 Bulut\'tan uzaklaştırıldınız</string>
     <string name="projects_cloud_state_no_host">Yer bekliyor</string>
     <string name="projects_cloud_state_paused">Bakım nedeniyle durdu</string>
     <string name="projects_cloud_state_off">Hizmet kapalı olduğu için durdu</string>
@@ -79,22 +79,22 @@
     <string name="projects_cloud_cause_forbiddenTarget">Bu sunucu adresine bağlanılamıyor</string>
     <string name="projects_cloud_cause_other">Bağlantı kesildi</string>
 
-    <string name="projects_cloud_hint_wrong_password">Ayarlar\'da giriş şifresini düzelt, sonra başlat.</string>
-    <string name="projects_cloud_hint_secret_unreadable">Ayarlar\'da gizli komutlarını yeniden yaz, sonra başlat.</string>
-    <string name="projects_cloud_hint_unreadable_command_row">Ayarlar\'da %1$d. komutu yeniden yaz, sonra başlat.</string>
-    <string name="projects_cloud_hint_unreadable_reply_row">Ayarlar\'da %1$d. otomatik yanıtı yeniden yaz, sonra başlat.</string>
-    <string name="projects_cloud_hint_invalid_command">Ayarlar\'da ters bölüyle başlayan satırı düzelt, sonra başlat.</string>
-    <string name="projects_cloud_hint_invalid_command_row">Ayarlar\'da %1$d. komutu düzelt, sonra başlat.</string>
-    <string name="projects_cloud_hint_invalid_reply_row">Ayarlar\'da %1$d. otomatik yanıtı düzelt, sonra başlat.</string>
-    <string name="projects_cloud_hint_premium_only">Ayarlar\'dan başka bir sunucu seç.</string>
-    <string name="projects_cloud_hint_not_whitelisted">Sunucunun beyaz listesine eklenmen gerek.</string>
-    <string name="projects_cloud_hint_logged_in_elsewhere">Aynı adla oyundaysan çık, sonra başlat.</string>
-    <string name="projects_cloud_hint_login_timeout">Sunucu giriş istiyorsa Ayarlar\'da giriş komutunu ekle.</string>
-    <string name="projects_cloud_hint_unsupported_version">Ayarlar\'dan başka bir sürüm seç.</string>
-    <string name="projects_cloud_hint_crash_loop">Ayarlarını kontrol et, sonra başlat.</string>
-    <string name="projects_cloud_hint_forbidden_target">Ayarlar\'dan başka bir sunucu seç.</string>
+    <string name="projects_cloud_hint_wrong_password">Ayarlar\'da giriş şifresini düzeltin, sonra başlatın.</string>
+    <string name="projects_cloud_hint_secret_unreadable">Ayarlar\'da gizli komutlarınızı yeniden yazın, sonra başlatın.</string>
+    <string name="projects_cloud_hint_unreadable_command_row">Ayarlar\'da %1$d. komutu yeniden yazın, sonra başlatın.</string>
+    <string name="projects_cloud_hint_unreadable_reply_row">Ayarlar\'da %1$d. otomatik yanıtı yeniden yazın, sonra başlatın.</string>
+    <string name="projects_cloud_hint_invalid_command">Ayarlar\'da ters bölüyle başlayan satırı düzeltin, sonra başlatın.</string>
+    <string name="projects_cloud_hint_invalid_command_row">Ayarlar\'da %1$d. komutu düzeltin, sonra başlatın.</string>
+    <string name="projects_cloud_hint_invalid_reply_row">Ayarlar\'da %1$d. otomatik yanıtı düzeltin, sonra başlatın.</string>
+    <string name="projects_cloud_hint_premium_only">Ayarlar\'dan başka bir sunucu seçin.</string>
+    <string name="projects_cloud_hint_not_whitelisted">Sunucunun beyaz listesine eklenmeniz gerek.</string>
+    <string name="projects_cloud_hint_logged_in_elsewhere">Aynı adla oyundaysanız çıkın, sonra başlatın.</string>
+    <string name="projects_cloud_hint_login_timeout">Sunucu giriş istiyorsa Ayarlar\'da giriş komutunu ekleyin.</string>
+    <string name="projects_cloud_hint_unsupported_version">Ayarlar\'dan başka bir sürüm seçin.</string>
+    <string name="projects_cloud_hint_crash_loop">Ayarlarınızı kontrol edin, sonra başlatın.</string>
+    <string name="projects_cloud_hint_forbidden_target">Ayarlar\'dan başka bir sunucu seçin.</string>
     <string name="projects_cloud_hint_no_host">Boş yer açılınca kendiliğinden başlar.</string>
-    <string name="projects_cloud_open_settings">Ayarları Aç</string>
+    <string name="projects_cloud_open_settings">Ayarları Açın</string>
 
     <plurals name="projects_cloud_days_left">
         <item quantity="one">%d gün kaldı</item>
@@ -114,44 +114,44 @@
     </plurals>
 
     <!-- İşlemler -->
-    <string name="projects_cloud_start">Başlat</string>
-    <string name="projects_cloud_stop">Durdur</string>
-    <string name="projects_cloud_reconnect">Yeniden Bağlan</string>
+    <string name="projects_cloud_start">Başlatın</string>
+    <string name="projects_cloud_stop">Durdurun</string>
+    <string name="projects_cloud_reconnect">Yeniden Bağlanın</string>
     <string name="projects_cloud_console">Konsol</string>
     <string name="projects_cloud_settings">Ayarlar</string>
-    <string name="projects_cloud_renew">Süreyi Uzat</string>
-    <string name="projects_cloud_reactivate">Yeniden Etkinleştir</string>
-    <string name="projects_cloud_open_site">afk.projects.gg\'de Aç</string>
+    <string name="projects_cloud_renew">Süreyi Uzatın</string>
+    <string name="projects_cloud_reactivate">Yeniden Etkinleştirin</string>
+    <string name="projects_cloud_open_site">afk.projects.gg\'de Açın</string>
     <string name="projects_cloud_started">%1$s başlatıldı</string>
     <string name="projects_cloud_stopped_toast">%1$s durduruldu</string>
     <string name="projects_cloud_reconnecting">%1$s yeniden bağlanıyor</string>
-    <string name="projects_cloud_failed">İşlem yapılamadı. Tekrar dene.</string>
+    <string name="projects_cloud_failed">İşlem yapılamadı. Tekrar deneyin.</string>
 
     <!-- Hesap ekranı -->
     <string name="projects_cloud_time">Süre</string>
     <string name="projects_cloud_ends_on">%1$s bitiyor</string>
-    <string name="projects_cloud_renew_opens">Süreyi %1$s itibaren uzatabilirsin.</string>
+    <string name="projects_cloud_renew_opens">Süreyi %1$s itibaren uzatabilirsiniz.</string>
     <string name="projects_cloud_site_more">Satın alma, iade ve hesap silme işleri afk.projects.gg\'de.</string>
     <string name="projects_cloud_inventory">Envanter</string>
 
     <!-- Moderasyon (services/cloud-afk README "Moderation player API") -->
     <string name="projects_cloud_mod_warn">%1$s için uyarı: %2$s. Bir daha olursa hesap durdurulur.</string>
-    <string name="projects_cloud_mod_rows">%1$s: bir satırın durduruldu (%2$s). Düzelt ya da sil.</string>
-    <string name="projects_cloud_mod_ai">%1$s: AFK+ yapay zekâsı durduruldu (%2$s). Hesabın AFK\'de kalıyor.</string>
-    <string name="projects_cloud_mod_suspend">%1$s durduruldu: %2$s. Yanlışlık olduğunu düşünüyorsan itiraz et.</string>
-    <string name="projects_cloud_mod_appeal_received">İtirazın alındı. En geç 3 gün içinde bakacağız.</string>
-    <string name="projects_cloud_mod_overturned">İtirazın kabul edildi. %1$s yeniden açıldı, durduğu süre eklendi.</string>
-    <string name="projects_cloud_mod_upheld">İtirazını inceledik. Karar değişmedi.</string>
-    <string name="projects_cloud_mod_appeal">İtiraz Et</string>
+    <string name="projects_cloud_mod_rows">%1$s: bir satırınız durduruldu (%2$s). Düzeltin ya da silin.</string>
+    <string name="projects_cloud_mod_ai">%1$s: AFK+ yapay zekâsı durduruldu (%2$s). Hesabınız AFK\'da kalıyor.</string>
+    <string name="projects_cloud_mod_suspend">%1$s durduruldu: %2$s. Yanlışlık olduğunu düşünüyorsanız itiraz edin.</string>
+    <string name="projects_cloud_mod_appeal_received">İtirazınız alındı. En geç 3 gün içinde bakacağız.</string>
+    <string name="projects_cloud_mod_overturned">İtirazınız kabul edildi. %1$s yeniden açıldı, durduğu süre eklendi.</string>
+    <string name="projects_cloud_mod_upheld">İtirazınızı inceledik. Karar değişmedi.</string>
+    <string name="projects_cloud_mod_appeal">İtiraz Edin</string>
     <string name="projects_cloud_mod_paused_row">Durduruldu</string>
-    <string name="projects_cloud_mod_overturned_other">İtirazın kabul edildi. %1$s için verilen karar kaldırıldı.</string>
+    <string name="projects_cloud_mod_overturned_other">İtirazınız kabul edildi. %1$s için verilen karar kaldırıldı.</string>
     <string name="projects_cloud_mod_lifted_suspend">%1$s yeniden açıldı, durduğu süre eklendi.</string>
     <string name="projects_cloud_mod_lifted">%1$s için verilen karar kaldırıldı.</string>
-    <string name="projects_cloud_report">Yanlışsa Bildir</string>
+    <string name="projects_cloud_report">Yanlışsa Bildirin</string>
     <string name="projects_cloud_report_sending">Gönderiliyor</string>
-    <string name="projects_cloud_report_sent">Sağ ol, bir yetkili bakacak. Bu arada satırı düzeltip kaydedebilirsin.</string>
+    <string name="projects_cloud_report_sent">Sağ olun, bir yetkili bakacak. Bu arada satırı düzeltip kaydedebilirsiniz.</string>
     <string name="projects_cloud_report_not_needed">Bu satır artık kaydedilebilir.</string>
-    <string name="projects_cloud_report_limit">Bugün en çok 3 kez bildirebilirsin.</string>
+    <string name="projects_cloud_report_limit">Bugün en çok 3 kez bildirebilirsiniz.</string>
     <string name="projects_cloud_category_advertising">reklam</string>
     <string name="projects_cloud_category_spam">spam</string>
     <string name="projects_cloud_category_scam">dolandırıcılık</string>
@@ -168,16 +168,16 @@
 
     <!-- Konsol -->
     <string name="projects_cloud_console_input">Komut ya da sohbet mesajı</string>
-    <string name="projects_cloud_console_send">Gönder</string>
-    <string name="projects_cloud_console_offline">Hesap oyunda değil. Başlatınca yazabilirsin.</string>
+    <string name="projects_cloud_console_send">Gönderin</string>
+    <string name="projects_cloud_console_offline">Hesap oyunda değil. Başlatınca yazabilirsiniz.</string>
     <string name="projects_cloud_console_empty">Henüz mesaj yok.</string>
     <string name="projects_cloud_console_earlier">Önceki Satırlar</string>
     <string name="projects_cloud_console_sealed">Bu satır şifrelenip gönderilir.</string>
     <string name="projects_cloud_console_connecting">Konsola bağlanılıyor</string>
     <string name="projects_cloud_console_link_lost">Canlı bağlantı koptu. Yeniden bağlanılıyor.</string>
     <string name="projects_cloud_console_replaced">Konsol başka bir yerde açıldı.</string>
-    <string name="projects_cloud_console_reopen">Burada Aç</string>
-    <string name="projects_cloud_console_ended">Oturumun kapandı. Discord ile yeniden giriş yap.</string>
+    <string name="projects_cloud_console_reopen">Burada Açın</string>
+    <string name="projects_cloud_console_ended">Oturumunuz kapandı. Discord ile yeniden giriş yapın.</string>
     <string name="projects_cloud_console_refused">Bu hesabın konsolu şu an açılamıyor.</string>
     <string name="projects_cloud_console_host_offline">AFK sunucusu şu an bağlı değil. Hesap çalışmaya devam ediyor olabilir.</string>
     <string name="projects_cloud_console_no_host">Hesap bir AFK sunucusuna yerleşince konsol açılır.</string>
@@ -198,22 +198,22 @@
     <string name="projects_cloud_settings_version">Oyun Sürümü</string>
     <string name="projects_cloud_settings_version_auto">Otomatik</string>
     <string name="projects_cloud_settings_recommended">Önerilen</string>
-    <string name="projects_cloud_settings_version_search">Sürüm ara</string>
+    <string name="projects_cloud_settings_version_search">Sürüm arayın</string>
     <string name="projects_cloud_settings_version_none">Bu aramayla eşleşen sürüm yok.</string>
     <string name="projects_cloud_settings_lang">Konsol Dili</string>
     <string name="projects_cloud_settings_server_changes">Bu saat içinde %1$d/%2$d sunucu değişikliği</string>
     <string name="projects_cloud_settings_anti_afk">AFK Engelleme</string>
-    <string name="projects_cloud_settings_anti_afk_help">Sunucu seni AFK saymasın diye arada bir eğilir.</string>
+    <string name="projects_cloud_settings_anti_afk_help">Sunucu sizi AFK saymasın diye arada bir eğilir.</string>
     <string name="projects_cloud_settings_anti_afk_interval">Eğilme Aralığı</string>
     <string name="projects_cloud_settings_at_least">En Az</string>
     <string name="projects_cloud_settings_at_most">En Çok</string>
-    <string name="projects_cloud_settings_owner">Oynadığın Hesabın Adı</string>
-    <string name="projects_cloud_settings_owner_help">\"Yalnız bana yanıt versin\" açık olan kurallar yalnız bu ad yazınca çalışır.</string>
+    <string name="projects_cloud_settings_owner">Oynadığınız Hesabın Adı</string>
+    <string name="projects_cloud_settings_owner_help">\"Yalnız Size Yanıt Versin\" açık olan kurallar yalnız bu ad yazınca çalışır.</string>
     <!-- MOB-POLISH: "Genel" holds the launcher's two sections, each under its own heading. -->
     <string name="projects_cloud_settings_section_connection">Bağlantı</string>
     <string name="projects_cloud_settings_section_game">Oyun İçi</string>
     <string name="projects_cloud_settings_seconds">sn</string>
-    <string name="projects_cloud_command_add">Komut Ekle</string>
+    <string name="projects_cloud_command_add">Komut Ekleyin</string>
     <string name="projects_cloud_command_empty">Henüz komut yok.</string>
     <string name="projects_cloud_command_count">%1$d/%2$d komut</string>
     <string name="projects_cloud_command_title">Komut</string>
@@ -232,15 +232,15 @@
     <string name="projects_cloud_command_delay">Bekleme</string>
     <string name="projects_cloud_command_times">Saatler</string>
     <string name="projects_cloud_command_times_help">Türkiye saatiyle.</string>
-    <string name="projects_cloud_command_add_time">Saat Ekle</string>
-    <string name="projects_cloud_command_remove_time">%1$s Saatini Kaldır</string>
+    <string name="projects_cloud_command_add_time">Saat Ekleyin</string>
+    <string name="projects_cloud_command_remove_time">%1$s Saatini Kaldırın</string>
     <string name="projects_cloud_command_text">Komut</string>
     <string name="projects_cloud_command_text_hint">/kit ya da merhaba</string>
-    <string name="projects_cloud_command_use">Komutu Kullan</string>
-    <string name="projects_cloud_command_remove">Komutu Sil</string>
-    <string name="projects_cloud_command_move_up">Yukarı Taşı</string>
-    <string name="projects_cloud_command_move_down">Aşağı Taşı</string>
-    <string name="projects_cloud_rule_add">Kural Ekle</string>
+    <string name="projects_cloud_command_use">Komut Kullanılsın</string>
+    <string name="projects_cloud_command_remove">Komutu Silin</string>
+    <string name="projects_cloud_command_move_up">Yukarı Taşıyın</string>
+    <string name="projects_cloud_command_move_down">Aşağı Taşıyın</string>
+    <string name="projects_cloud_rule_add">Kural Ekleyin</string>
     <string name="projects_cloud_rule_empty">Henüz kural yok.</string>
     <string name="projects_cloud_rule_count">%1$d/%2$d kural</string>
     <string name="projects_cloud_rule_title">Otomatik Yanıt</string>
@@ -248,92 +248,92 @@
     <!-- A plain phrase by default; the one advanced way is a pattern of the player's own (SHEET-UX 21). -->
     <string name="projects_cloud_rule_pattern">Özel Kalıp</string>
     <string name="projects_cloud_rule_pattern_hint">(?i)^!davet \\w+$</string>
-    <string name="projects_cloud_rule_pattern_help">Düzenli ifade. Büyük küçük harf fark etmesin diye başına (?i) yaz.</string>
+    <string name="projects_cloud_rule_pattern_help">Düzenli ifade. Büyük küçük harf fark etmesin diye başına (?i) yazın.</string>
     <string name="projects_cloud_rule_write_myself">Kalıbı Kendim Yazacağım</string>
-    <string name="projects_cloud_rule_to_plain">Düz Söze Dön</string>
+    <string name="projects_cloud_rule_to_plain">Düz Söze Dönün</string>
     <string name="projects_cloud_rule_match_hint">selam</string>
     <string name="projects_cloud_rule_from">Kimden</string>
     <string name="projects_cloud_rule_from_any">Her Yerden</string>
     <string name="projects_cloud_rule_from_player">Oyuncu Sohbeti</string>
     <string name="projects_cloud_rule_from_private">Özel Mesaj</string>
     <string name="projects_cloud_rule_from_server">Sunucu Mesajı</string>
-    <string name="projects_cloud_rule_owner_only">Yalnız Bana Yanıt Versin</string>
+    <string name="projects_cloud_rule_owner_only">Yalnız Size Yanıt Versin</string>
     <string name="projects_cloud_rule_owner_help">Yalnız %1$s yazınca çalışır.</string>
     <string name="projects_cloud_rule_cooldown">İki Yanıt Arası</string>
     <string name="projects_cloud_rule_reply">Yanıt</string>
     <string name="projects_cloud_rule_reply_hint">Şu an klavye başında değilim.</string>
-    <string name="projects_cloud_rule_use">Kuralı Kullan</string>
-    <string name="projects_cloud_rule_remove">Kuralı Sil</string>
+    <string name="projects_cloud_rule_use">Kural Kullanılsın</string>
+    <string name="projects_cloud_rule_remove">Kuralı Silin</string>
     <string name="projects_cloud_rule_line">%1$s, %2$s arayla</string>
     <string name="projects_cloud_secret_mark">Gizli</string>
     <string name="projects_cloud_secret_help">Gizli satırlar bu telefonda şifrelenip gönderilir.</string>
     <string name="projects_cloud_secret_auto">Şifre içerdiği için gizli.</string>
     <string name="projects_cloud_secret_sealed">Bulutta saklı</string>
-    <string name="projects_cloud_secret_show">Göster</string>
-    <string name="projects_cloud_secret_hide">Gizle</string>
-    <string name="projects_cloud_secret_change">Değiştir</string>
+    <string name="projects_cloud_secret_show">Gösterin</string>
+    <string name="projects_cloud_secret_hide">Gizleyin</string>
+    <string name="projects_cloud_secret_change">Değiştirin</string>
     <string name="projects_cloud_secret_offline">7/24 Bulut\'a şu an ulaşılamıyor. Bu satır gösterilemiyor.</string>
-    <string name="projects_cloud_secret_limited">Çok sık gösterildi. Biraz sonra tekrar dene.</string>
-    <string name="projects_cloud_secret_unreadable">Bu satır gösterilemiyor. Yeniden yaz.</string>
-    <string name="projects_cloud_secret_reseal">Yeni sunucu için yeniden yaz.</string>
+    <string name="projects_cloud_secret_limited">Çok sık gösterildi. Biraz sonra tekrar deneyin.</string>
+    <string name="projects_cloud_secret_unreadable">Bu satır gösterilemiyor. Yeniden yazın.</string>
+    <string name="projects_cloud_secret_reseal">Yeni sunucu için yeniden yazın.</string>
     <string name="projects_cloud_settings_restart_note">Kaydedince hesap yeni ayarlarla yeniden bağlanır.</string>
-    <string name="projects_cloud_settings_dirty">Kaydedilmemiş değişikliklerin var.</string>
-    <string name="projects_cloud_settings_fix_first">Kaydetmeden önce işaretli alanları düzelt.</string>
-    <string name="projects_cloud_settings_save">Kaydet</string>
+    <string name="projects_cloud_settings_dirty">Kaydedilmemiş değişiklikleriniz var.</string>
+    <string name="projects_cloud_settings_fix_first">Kaydetmeden önce işaretli alanları düzeltin.</string>
+    <string name="projects_cloud_settings_save">Kaydedin</string>
     <string name="projects_cloud_settings_saving">Kaydediliyor</string>
-    <string name="projects_cloud_settings_cancel">Vazgeç</string>
+    <string name="projects_cloud_settings_cancel">Vazgeçin</string>
     <string name="projects_cloud_settings_done">Tamam</string>
     <string name="projects_cloud_settings_saved">%1$s ayarları kaydedildi</string>
     <string name="projects_cloud_settings_conflict">Hesap başka bir yerde değişti.</string>
-    <string name="projects_cloud_settings_load_latest">Son Hâlini Yükle</string>
+    <string name="projects_cloud_settings_load_latest">Son Hâlini Yükleyin</string>
     <string name="projects_cloud_discard_title">Değişiklikler kaydedilmedi</string>
-    <string name="projects_cloud_discard_body">Kaydetmeden çıkarsan yaptığın değişiklikler silinir.</string>
-    <string name="projects_cloud_discard_keep">Düzenlemeye Dön</string>
-    <string name="projects_cloud_discard_confirm">Kaydetmeden Çık</string>
-    <string name="projects_cloud_issue_empty">Bunu yaz ya da satırı sil.</string>
+    <string name="projects_cloud_discard_body">Kaydetmeden çıkarsanız yaptığınız değişiklikler silinir.</string>
+    <string name="projects_cloud_discard_keep">Düzenlemeye Dönün</string>
+    <string name="projects_cloud_discard_confirm">Kaydetmeden Çıkın</string>
+    <string name="projects_cloud_issue_empty">Bunu yazın ya da satırı silin.</string>
     <string name="projects_cloud_issue_length">En çok 256 karakter olabilir.</string>
     <string name="projects_cloud_issue_space">Başında ya da sonunda boşluk olamaz.</string>
-    <string name="projects_cloud_issue_control">Satır sonu ve görünmeyen karakter kullanma.</string>
+    <string name="projects_cloud_issue_control">Satır sonu ve görünmeyen karakter kullanmayın.</string>
     <string name="projects_cloud_issue_backslash">Ters bölü (\\) ile başlayamaz.</string>
-    <string name="projects_cloud_issue_unicode">Bozuk bir karakter var. Satırı yeniden yaz.</string>
+    <string name="projects_cloud_issue_unicode">Bozuk bir karakter var. Satırı yeniden yazın.</string>
     <string name="projects_cloud_issue_variable" formatted="false">Yalnız %username%, %serverip%, %serverport% ve %datetime% kullanılabilir.</string>
     <string name="projects_cloud_issue_secret">Şifre içeren komut gizli olmalı.</string>
     <string name="projects_cloud_issue_range">Bu değer kabul edilmiyor.</string>
     <string name="projects_cloud_issue_order">En çok, en azdan küçük olamaz.</string>
-    <string name="projects_cloud_issue_delay">0 ile 60 saniye arasında gir.</string>
+    <string name="projects_cloud_issue_delay">0 ile 60 saniye arasında girin.</string>
     <string name="projects_cloud_issue_every">En az %1$d saniye, en çok bir gün.</string>
-    <string name="projects_cloud_issue_anti_afk">10 ile 3600 saniye arasında gir. En çok, en azdan küçük olamaz.</string>
-    <string name="projects_cloud_issue_times_format">Saati SS:DD biçiminde yaz.</string>
+    <string name="projects_cloud_issue_anti_afk">10 ile 3600 saniye arasında girin. En çok, en azdan küçük olamaz.</string>
+    <string name="projects_cloud_issue_times_format">Saati SS:DD biçiminde yazın.</string>
     <string name="projects_cloud_issue_times_duplicate">Bu saat zaten var.</string>
-    <string name="projects_cloud_issue_times_empty">En az bir saat ekle.</string>
+    <string name="projects_cloud_issue_times_empty">En az bir saat ekleyin.</string>
     <string name="projects_cloud_issue_times_many">En çok 6 saat eklenebilir.</string>
     <string name="projects_cloud_issue_invalid">Geçersiz düzenli ifade.</string>
-    <string name="projects_cloud_issue_too_complex">Bu ifade fazla karmaşık. Daha sade yaz.</string>
-    <string name="projects_cloud_issue_owner">Önce yukarıda oynadığın hesabın adını yaz.</string>
+    <string name="projects_cloud_issue_too_complex">Bu ifade fazla karmaşık. Daha sade yazın.</string>
+    <string name="projects_cloud_issue_owner">Önce yukarıda oynadığınız hesabın adını yazın.</string>
     <string name="projects_cloud_issue_owner_server">Sunucu mesajları bir oyuncudan gelmez. Bu kuralda kullanılamaz.</string>
     <string name="projects_cloud_issue_name">Oyuncu adı 3-16 karakter olmalı: harf, rakam ya da alt çizgi.</string>
-    <string name="projects_cloud_issue_name_duplicate">Aynı ad ve sunucuyla başka bir bulut hesabın var.</string>
-    <string name="projects_cloud_issue_name_protected">Bu ad sunucuda yetkililer için korunuyor.\nBaşka bir ad seç.</string>
+    <string name="projects_cloud_issue_name_duplicate">Aynı ad ve sunucuyla başka bir bulut hesabınız var.</string>
+    <string name="projects_cloud_issue_name_protected">Bu ad sunucuda yetkililer için korunuyor.\nBaşka bir ad seçin.</string>
     <string name="projects_cloud_issue_host">Adres yalnız harf, rakam, nokta, tire ve alt çizgi içerebilir.</string>
-    <string name="projects_cloud_issue_host_dot">Tam adresi yaz. Örnek: play.projects.gg</string>
+    <string name="projects_cloud_issue_host_dot">Tam adresi yazın. Örnek: play.projects.gg</string>
     <string name="projects_cloud_issue_host_private">Bu adrese bağlanılamaz.</string>
     <string name="projects_cloud_issue_port">Bu porta bağlanılamaz.</string>
     <string name="projects_cloud_issue_port_range">İki nokta üst üsteden (:) sonraki sayı 1 ile 65535 arasında olmalı.</string>
     <string name="projects_cloud_issue_blocked">Bu sunucuya girilemiyor.</string>
     <string name="projects_cloud_issue_full">Bu sunucuda bulut hesapları için yer kalmadı.</string>
-    <string name="projects_cloud_issue_change_limit">Bu saat içinde sunucu değiştirme hakkın doldu.</string>
+    <string name="projects_cloud_issue_change_limit">Bu saat içinde sunucu değiştirme hakkınız doldu.</string>
     <string name="projects_cloud_issue_version">Bu sürüm şu an desteklenmiyor.</string>
-    <string name="projects_cloud_issue_limit">Satır sınırına ulaştın.</string>
-    <string name="projects_cloud_issue_content">Bu satır %1$s içeriyor gibi görünüyor. Düzelt ya da sil.</string>
-    <string name="projects_cloud_issue_other">Bu alanı düzelt.</string>
+    <string name="projects_cloud_issue_limit">Satır sınırına ulaştınız.</string>
+    <string name="projects_cloud_issue_content">Bu satır %1$s içeriyor gibi görünüyor. Düzeltin ya da silin.</string>
+    <string name="projects_cloud_issue_other">Bu alanı düzeltin.</string>
 
     <!-- Bildirim ayarları -->
     <string name="projects_cloud_notify_accounts">Bulut Hesapları</string>
     <string name="projects_cloud_notify_stopped">Hesap Durdu</string>
-    <string name="projects_cloud_notify_renewal">Süre Bitmek üzere</string>
+    <string name="projects_cloud_notify_renewal">Süre Bitmek Üzere</string>
     <string name="projects_cloud_notify_expired">Süre Bitti</string>
     <string name="projects_cloud_notify_approval">Onay Bekleniyor</string>
-    <string name="projects_cloud_notify_found">Aradığın Eşya Bulundu</string>
+    <string name="projects_cloud_notify_found">Aradığınız Eşya Bulundu</string>
     <string name="projects_cloud_notify_deal_done">Takas Tamamlandı</string>
     <string name="projects_cloud_notify_deal_failed">Takas Tamamlanamadı</string>
     <string name="projects_cloud_notify_message">Yeni Mesaj</string>
@@ -345,10 +345,10 @@
     <string name="projects_cloud_notify_paused">ProBot AI Duraklatıldı</string>
     <string name="projects_cloud_notify_incident">Şüpheli Mesaj Engellendi</string>
     <string name="projects_cloud_notify_quiet">Sessiz Saatler</string>
-    <string name="projects_cloud_notify_quiet_help">Sessiz saatlerde telefona bildirim gelmez. Kaçırdıkların sessiz saat bitince tek bildirimde gelir.</string>
+    <string name="projects_cloud_notify_quiet_help">Sessiz saatlerde telefona bildirim gelmez. Kaçırdıklarınız sessiz saat bitince tek bildirimde gelir.</string>
     <string name="projects_cloud_notify_from">Başlangıç</string>
     <string name="projects_cloud_notify_to">Bitiş</string>
-    <string name="projects_cloud_notify_load_failed">Bildirim ayarların yüklenemedi.</string>
+    <string name="projects_cloud_notify_load_failed">Bildirim ayarlarınız yüklenemedi.</string>
     <string name="projects_cloud_channel_group">7/24 Bulut</string>
     <string name="projects_cloud_channel_alerts">7/24 Bulut Uyarıları</string>
     <string name="projects_cloud_channel_deals">AFK+ Onay ve Anlaşmalar</string>
@@ -367,13 +367,13 @@
     <string name="projects_cloud_notice_bought">%1$s: %2$s %3$s alındı.</string>
     <string name="projects_cloud_notice_sold">%1$s: %2$s %3$s satıldı.</string>
     <string name="projects_cloud_notice_deal_failed">%1$s: %2$s takası olmadı.</string>
-    <string name="projects_cloud_notice_quota_full">Kontörün bitti, %1$s yenilenir.</string>
-    <string name="projects_cloud_notice_quota_full_plain">Kontörün bitti.</string>
+    <string name="projects_cloud_notice_quota_full">Kontörünüz bitti, %1$s yenilenir.</string>
+    <string name="projects_cloud_notice_quota_full_plain">Kontörünüz bitti.</string>
     <string name="projects_cloud_notice_quota_80">%1$s: Kontörün çoğu kullanıldı.</string>
-    <string name="projects_cloud_notice_gift_ending">Hediye kontörün %1$s bitiyor.</string>
+    <string name="projects_cloud_notice_gift_ending">Hediye kontörünüz %1$s bitiyor.</string>
     <string name="projects_cloud_notice_summary">%1$s: bugün %2$d mesaj, %3$d anlaşma.</string>
     <string name="projects_cloud_notice_paused_staff">%1$s: AFK+ yetkililerce duraklatıldı.</string>
-    <string name="projects_cloud_notice_paused_service">AFK+ bakımda. Hesapların AFK\'da kalıyor.</string>
+    <string name="projects_cloud_notice_paused_service">AFK+ bakımda. Hesaplarınız AFK\'da kalıyor.</string>
     <string name="projects_cloud_notice_paused_outage">%1$s: AFK+ şu an cevap veremiyor. Hesap AFK\'da kalıyor.</string>
     <string name="projects_cloud_notice_incident">%1$s: uygunsuz mesajlar geldi. O oyuncuya artık cevap verilmiyor.</string>
     <string name="projects_cloud_notice_message">%1$s: yeni mesaj.</string>
@@ -409,15 +409,15 @@
     <string name="projects_cloud_today">bugün</string>
     <string name="projects_cloud_tomorrow">yarın</string>
     <string name="projects_cloud_on_day">%1$s</string>
-    <string name="projects_cloud_reject">Reddet</string>
+    <string name="projects_cloud_reject">Reddedin</string>
     <string name="projects_cloud_rejected">Reddedildi.</string>
 
     <!-- Sorunlar (kodlar hiç gösterilmez) -->
-    <string name="projects_cloud_error_unavailable">7/24 Bulut şu an kullanılamıyor. Biraz sonra tekrar dene.</string>
-    <string name="projects_cloud_error_signed_out">Oturumun kapandı. Discord ile yeniden giriş yap.</string>
-    <string name="projects_cloud_error_rate_limited">Çok sık denendi. Biraz sonra tekrar dene.</string>
-    <string name="projects_cloud_error_host_offline">AFK sunucusu şu an bağlı değil. Biraz sonra tekrar dene.</string>
-    <string name="projects_cloud_error_paused">7/24 Bulut bakımda. Bakım bitince tekrar dene.</string>
+    <string name="projects_cloud_error_unavailable">7/24 Bulut şu an kullanılamıyor. Biraz sonra tekrar deneyin.</string>
+    <string name="projects_cloud_error_signed_out">Oturumunuz kapandı. Discord ile yeniden giriş yapın.</string>
+    <string name="projects_cloud_error_rate_limited">Çok sık denendi. Biraz sonra tekrar deneyin.</string>
+    <string name="projects_cloud_error_host_offline">AFK sunucusu şu an bağlı değil. Biraz sonra tekrar deneyin.</string>
+    <string name="projects_cloud_error_paused">7/24 Bulut bakımda. Bakım bitince tekrar deneyin.</string>
     <string name="projects_cloud_error_plus_off">AFK+ şu an kapalı.</string>
     <string name="projects_cloud_error_not_running">Hesap oyunda değil.</string>
     <string name="projects_cloud_error_suspended">Bu hesap yetkililerce durduruldu.</string>
@@ -426,42 +426,42 @@
     <string name="projects_cloud_error_plus_not_active">Bu hesap AFK+ değil.</string>
     <string name="projects_cloud_error_feature_off">Bu şu an kapalı.</string>
     <string name="projects_cloud_error_approval_closed">Bu onay artık geçerli değil.</string>
-    <string name="projects_cloud_error_invalid">Bazı ayarlar kabul edilmedi. İşaretli alanları düzelt.</string>
-    <string name="projects_cloud_error_downgrade_limit">7/24 Bulut\'a 30 günde bir geçebilirsin.</string>
-    <string name="projects_cloud_error_seal">Satır şifrelenemedi. Tekrar dene.</string>
+    <string name="projects_cloud_error_invalid">Bazı ayarlar kabul edilmedi. İşaretli alanları düzeltin.</string>
+    <string name="projects_cloud_error_downgrade_limit">7/24 Bulut\'a 30 günde bir geçebilirsiniz.</string>
+    <string name="projects_cloud_error_seal">Satır şifrelenemedi. Tekrar deneyin.</string>
 
     <!-- Hesap ekranında AFK+ -->
     <string name="projects_plus_title">AFK+</string>
     <string name="projects_plus_assistant_switch">ProBot AI</string>
     <string name="projects_plus_ai_on">ProBot AI çalışıyor</string>
-    <string name="projects_plus_ai_notify_only">Harcama sınırı koymadığın için ProBot AI almıyor. Bulunca haber veriyor.</string>
-    <string name="projects_plus_ai_trade_halted">ProBot AI takasları durdurdu: tanımadığı bir takas penceresi gördü. Takasları şimdilik sen yaparsın.</string>
+    <string name="projects_plus_ai_notify_only">Harcama sınırı koymadığınız için ProBot AI almıyor. Bulunca haber veriyor.</string>
+    <string name="projects_plus_ai_trade_halted">ProBot AI takasları durdurdu: tanımadığı bir takas penceresi gördü. Takasları şimdilik siz yaparsınız.</string>
     <string name="projects_plus_ai_break">ProBot AI %1$s kadar molada</string>
     <string name="projects_plus_ai_break_plain">ProBot AI molada</string>
     <string name="projects_plus_ai_schedule">Çalışma saatleri dışında. %1$s döner</string>
     <string name="projects_plus_ai_schedule_plain">Çalışma saatleri dışında</string>
-    <string name="projects_plus_ai_quota">Kontörün bitti. %1$s yenilenir</string>
-    <string name="projects_plus_ai_quota_plain">Kontörün bitti</string>
-    <string name="projects_plus_ai_quota_5h">5 saatlik kontörün bitti, %1$s yenilenir</string>
-    <string name="projects_plus_ai_quota_5h_plain">5 saatlik kontörün bitti</string>
-    <string name="projects_plus_ai_quota_week">Haftalık kontörün bitti, %1$s yenilenir</string>
-    <string name="projects_plus_ai_quota_week_plain">Haftalık kontörün bitti</string>
+    <string name="projects_plus_ai_quota">Kontörünüz bitti. %1$s yenilenir</string>
+    <string name="projects_plus_ai_quota_plain">Kontörünüz bitti</string>
+    <string name="projects_plus_ai_quota_5h">5 saatlik kontörünüz bitti, %1$s yenilenir</string>
+    <string name="projects_plus_ai_quota_5h_plain">5 saatlik kontörünüz bitti</string>
+    <string name="projects_plus_ai_quota_week">Haftalık kontörünüz bitti, %1$s yenilenir</string>
+    <string name="projects_plus_ai_quota_week_plain">Haftalık kontörünüz bitti</string>
     <string name="projects_plus_ai_budget">Bugün için duraklatıldı. Yarın kendiliğinden döner</string>
-    <string name="projects_plus_ai_outage">ProBot AI şu an cevap veremiyor. Hesabın AFK\'da kalıyor.</string>
+    <string name="projects_plus_ai_outage">ProBot AI şu an cevap veremiyor. Hesabınız AFK\'da kalıyor.</string>
     <string name="projects_plus_ai_host">Kısa süreliğine duraklatıldı</string>
     <string name="projects_plus_ai_service">AFK+ bakımda</string>
     <string name="projects_plus_ai_paused">Şimdilik duraklatıldı</string>
-    <string name="projects_plus_ai_player">ProBot AI\'ı sen durdurdun</string>
+    <string name="projects_plus_ai_player">ProBot AI\'ı siz durdurdunuz</string>
     <string name="projects_plus_ai_staff">Yetkililer durdurdu</string>
-    <string name="projects_plus_ai_restricted">AFK+\'dan uzaklaştırıldın</string>
+    <string name="projects_plus_ai_restricted">AFK+\'dan uzaklaştırıldınız</string>
     <string name="projects_plus_ai_service_off">AFK+ şu an kapalı</string>
-    <string name="projects_plus_ai_server">ProBot AI bu sunucuda çalışmıyor. Hesabın AFK\'da kalıyor.</string>
-    <string name="projects_plus_ai_gate">ProBot AI güvenlik için durdu. Yeniden başlatabilirsin.</string>
-    <string name="projects_plus_ai_muted">Sunucu hesabı susturdu, ProBot AI durdu. Yeniden başlatabilirsin.</string>
+    <string name="projects_plus_ai_server">ProBot AI bu sunucuda çalışmıyor. Hesabınız AFK\'da kalıyor.</string>
+    <string name="projects_plus_ai_gate">ProBot AI güvenlik için durdu. Yeniden başlatabilirsiniz.</string>
+    <string name="projects_plus_ai_muted">Sunucu hesabı susturdu, ProBot AI durdu. Yeniden başlatabilirsiniz.</string>
     <string name="projects_plus_ai_moderation">ProBot AI\'ı yetkililer durdurdu</string>
     <string name="projects_plus_ai_off">ProBot AI kapalı</string>
     <string name="projects_plus_ai_unknown">ProBot AI\'ın durumu şu an alınamıyor</string>
-    <string name="projects_plus_set_limits">Sınırları gir</string>
+    <string name="projects_plus_set_limits">Sınırları Girin</string>
     <string name="projects_plus_quota_5h">5 Saatlik</string>
     <string name="projects_plus_quota_week">Haftalık</string>
     <string name="projects_plus_quota_title">Kontör</string>
@@ -471,9 +471,9 @@
     <string name="projects_plus_quota_resets_day">%1$s yenilenir</string>
     <string name="projects_plus_quota_unused">Kullanılmadı</string>
     <string name="projects_plus_quota_gift">%1$s tarihine kadar hediye kontör</string>
-    <string name="projects_plus_quota_gift_open">Hediye kontörün var</string>
-    <string name="projects_plus_quota_frozen">Kontörün yetkililerce donduruldu.</string>
-    <string name="projects_plus_approvals">Seni Bekleyenler</string>
+    <string name="projects_plus_quota_gift_open">Hediye kontörünüz var</string>
+    <string name="projects_plus_quota_frozen">Kontörünüz yetkililerce donduruldu.</string>
+    <string name="projects_plus_approvals">Sizi Bekleyenler</string>
     <string name="projects_plus_rules">Siparişler</string>
     <string name="projects_plus_assistant">ProBot AI</string>
     <string name="projects_plus_schedule">Çalışma saatleri</string>
@@ -481,31 +481,31 @@
     <string name="projects_plus_activity">Etkinlik</string>
     <string name="projects_plus_report">Özet</string>
     <string name="projects_plus_history">Ayar Geçmişi</string>
-    <string name="projects_plus_upgrade">AFK+\'ya Yükselt</string>
-    <string name="projects_plus_downgrade">AFK+\'yı Bırak</string>
-    <string name="projects_plus_downgrade_note">AFK+ biter, kalan süren 7/24 Bulut süresine çevrilir.</string>
+    <string name="projects_plus_upgrade">AFK+\'ya Yükseltin</string>
+    <string name="projects_plus_downgrade">AFK+\'yı Bırakın</string>
+    <string name="projects_plus_downgrade_note">AFK+ biter, kalan süreniz 7/24 Bulut süresine çevrilir.</string>
     <string name="projects_plus_downgrade_title">AFK+ bırakılsın mı?</string>
-    <string name="projects_plus_downgrade_body">AFK+ biter, kalan süren 7/24 Bulut\'ta %1$s olur. ProBot AI hemen durur.</string>
+    <string name="projects_plus_downgrade_body">AFK+ biter, kalan süreniz 7/24 Bulut\'ta %1$s olur. ProBot AI hemen durur.</string>
     <string name="projects_plus_downgrade_done">Hesap 7/24 Bulut\'a geçti.</string>
     <string name="projects_plus_load_failed">AFK+ ayarları yüklenemedi.</string>
 
     <!-- Onaylar -->
-    <string name="projects_plus_approvals_empty">Şu an seni bekleyen bir şey yok.</string>
+    <string name="projects_plus_approvals_empty">Şu an sizi bekleyen bir şey yok.</string>
     <string name="projects_plus_approvals_recent">Kapananlar</string>
     <string name="projects_plus_buying_from">%1$s ile alım</string>
     <string name="projects_plus_selling_to">%1$s ile satış</string>
     <string name="projects_plus_left">%1$s kaldı</string>
     <string name="projects_plus_minutes_short">%1$d dk</string>
     <string name="projects_plus_left_under">1 dakikadan az kaldı</string>
-    <string name="projects_plus_approve">Onayla</string>
-    <string name="projects_plus_lower">Fiyatı Düşür</string>
+    <string name="projects_plus_approve">Onaylayın</string>
+    <string name="projects_plus_lower">Fiyatı Düşürün</string>
     <string name="projects_plus_lower_title">En fazla ne kadar ödesin?</string>
     <string name="projects_plus_lower_help">ProBot AI bu tutara kadar yeniden pazarlık eder.</string>
     <string name="projects_plus_lower_label">En Fazla</string>
-    <string name="projects_plus_lower_go">Pazarlığa Devam Et</string>
-    <string name="projects_plus_lower_range">Şimdiki fiyattan düşük bir tutar gir.</string>
+    <string name="projects_plus_lower_go">Pazarlığa Devam Etsin</string>
+    <string name="projects_plus_lower_range">Şimdiki fiyattan düşük bir tutar girin.</string>
     <string name="projects_plus_approved">Onaylandı. Takas başlıyor.</string>
-    <string name="projects_plus_why_above">Onay sınırının üstünde</string>
+    <string name="projects_plus_why_above">Onay sınırınızın üstünde</string>
     <string name="projects_plus_why_new">Bu oyuncuyla ilk anlaşma</string>
     <string name="projects_plus_why_always">Bu eşyada her seferinde sorar</string>
     <string name="projects_plus_why_price">Fiyat alışılmadık</string>
@@ -518,39 +518,39 @@
     <string name="projects_plus_approval_with">%1$s ile %2$s</string>
 
     <!-- Mesajlar (QoL Q1) -->
-    <string name="projects_plus_inbox_reply">Cevap yaz</string>
-    <string name="projects_plus_inbox_send">Gönder</string>
-    <string name="projects_plus_inbox_first">Sen yazınca ProBot AI bu konuşmada 30 dakika susar.</string>
+    <string name="projects_plus_inbox_reply">Cevap yazın</string>
+    <string name="projects_plus_inbox_send">Gönderin</string>
+    <string name="projects_plus_inbox_first">Siz yazınca ProBot AI bu konuşmada 30 dakika susar.</string>
     <string name="projects_plus_inbox_quiet">ProBot AI %1$s kadar bu konuşmada sessiz.</string>
-    <string name="projects_plus_inbox_hand_back">Şimdi Devret</string>
-    <string name="projects_plus_inbox_cannot">Yalnız son 24 saatte sana yazanlara cevap verebilirsin.</string>
+    <string name="projects_plus_inbox_hand_back">Şimdi Devredin</string>
+    <string name="projects_plus_inbox_cannot">Yalnız son 24 saatte size yazanlara cevap verebilirsiniz.</string>
     <string name="projects_plus_inbox_rejected">Telefon, e-posta, banka bilgisi ve bağlantı paylaşılamaz.</string>
     <string name="projects_plus_inbox_too_long">En çok 200 karakter.</string>
     <string name="projects_plus_inbox_marker">[AFK+] yazılamaz.</string>
     <string name="projects_plus_inbox_hidden">Uygunsuz mesaj gizlendi.</string>
-    <string name="projects_plus_inbox_show">Göster</string>
-    <string name="projects_plus_inbox_you">Sen</string>
+    <string name="projects_plus_inbox_show">Gösterin</string>
+    <string name="projects_plus_inbox_you">Siz</string>
     <string name="projects_plus_inbox_assistant">ProBot AI</string>
 
     <!-- Alım ve satım (QoL Q2) -->
-    <string name="projects_plus_parse_field">Ne almak ya da satmak istiyorsun?</string>
+    <string name="projects_plus_parse_field">Ne almak ya da satmak istiyorsunuz?</string>
     <string name="projects_plus_parse_hint">Örnek: Elytra alırım, en fazla 40 bin</string>
-    <string name="projects_plus_parse_go">Listeye ekle</string>
-    <string name="projects_plus_parse_add">Kaydet</string>
-    <string name="projects_plus_parse_edit">Düzenle</string>
-    <string name="projects_plus_parse_discard">Vazgeç</string>
+    <string name="projects_plus_parse_go">Listeye Ekleyin</string>
+    <string name="projects_plus_parse_add">Kaydedin</string>
+    <string name="projects_plus_parse_edit">Düzenleyin</string>
+    <string name="projects_plus_parse_discard">Vazgeçin</string>
     <string name="projects_plus_parse_which">Hangisi?</string>
-    <string name="projects_plus_parse_no_item">Eşya bulunamadı. Listeden seç.</string>
-    <string name="projects_plus_parse_no_amount">Fiyatı karta yaz.</string>
-    <string name="projects_plus_parse_many">Her eşyayı ayrı yaz.</string>
+    <string name="projects_plus_parse_no_item">Eşya bulunamadı. Listeden seçin.</string>
+    <string name="projects_plus_parse_no_amount">Fiyatı karta yazın.</string>
+    <string name="projects_plus_parse_many">Her eşyayı ayrı yazın.</string>
     <string name="projects_plus_parse_unsafe">Bu metin listeye eklenemez.</string>
-    <string name="projects_plus_parse_daily">Bugün daha fazla yazarak eklenemez. Listeden ekle.</string>
+    <string name="projects_plus_parse_daily">Bugün daha fazla yazarak eklenemez. Listeden ekleyin.</string>
     <string name="projects_plus_buy_list">Alınacaklar</string>
     <string name="projects_plus_sell_list">Satılacaklar</string>
     <string name="projects_plus_buy_empty">Henüz alınacak yok.</string>
     <string name="projects_plus_sell_empty">Henüz satılacak yok.</string>
-    <string name="projects_plus_buy_add">Alınacak ekle</string>
-    <string name="projects_plus_sell_add">Satılacak ekle</string>
+    <string name="projects_plus_buy_add">Alınacak Ekleyin</string>
+    <string name="projects_plus_sell_add">Satılacak Ekleyin</string>
     <string name="projects_plus_buy_line">Hedef %1$s, en fazla %2$s</string>
     <string name="projects_plus_sell_line">Hedef %1$s, en az %2$s</string>
     <string name="projects_plus_each_line">Tanesi: %1$s</string>
@@ -558,8 +558,8 @@
     <string name="projects_plus_row_buy_title">Alım</string>
     <string name="projects_plus_row_sell_title">Satım</string>
     <string name="projects_plus_row_item">Eşya</string>
-    <string name="projects_plus_row_pick">Eşya seç</string>
-    <string name="projects_plus_row_search">Eşya ara</string>
+    <string name="projects_plus_row_pick">Eşya seçin</string>
+    <string name="projects_plus_row_search">Eşya arayın</string>
     <string name="projects_plus_row_qty">Adet</string>
     <string name="projects_plus_row_unit">Fiyat</string>
     <string name="projects_plus_row_unit_total">Hepsine</string>
@@ -577,18 +577,18 @@
     <string name="projects_plus_approval_above">Onay sınırının üstünde sorar</string>
     <string name="projects_plus_approval_always">Her seferinde sorar</string>
     <string name="projects_plus_row_daily">Günde en çok</string>
-    <string name="projects_plus_row_notify">Bulunca haber ver</string>
+    <string name="projects_plus_row_notify">Bulunca Haber Versin</string>
     <string name="projects_plus_row_durability">En az dayanıklılık</string>
     <string name="projects_plus_row_custom_name">Adı değiştirilmiş olabilir</string>
     <string name="projects_plus_row_curses">Lanetli olabilir</string>
-    <string name="projects_plus_row_use">Kullan</string>
-    <string name="projects_plus_row_remove">Listeden çıkar</string>
+    <string name="projects_plus_row_use">Kullanın</string>
+    <string name="projects_plus_row_remove">Listeden Çıkarın</string>
     <string name="projects_plus_row_ten_times">En fazla, hedefin on katından fazla. Doğru mu?</string>
     <string name="projects_plus_row_ten_times_yes">Evet, Böyle Kalsın</string>
     <string name="projects_plus_problem_order_buy">En fazla, hedeften az olamaz.</string>
     <string name="projects_plus_problem_order_sell">En az, hedeften fazla olamaz.</string>
     <string name="projects_plus_problem_range">Bu değer kabul edilmiyor.</string>
-    <string name="projects_plus_problem_item">Listeden bir eşya seç.</string>
+    <string name="projects_plus_problem_item">Listeden bir eşya seçin.</string>
     <string name="projects_plus_problem_limit">Bir listede en çok %1$d satır olabilir.</string>
 
     <!-- ProBot AI -->
@@ -599,7 +599,7 @@
     <string name="projects_plus_preset_playful">Esprili</string>
     <string name="projects_plus_intro">Tanıtım</string>
     <string name="projects_plus_intro_hint">KaraKartal\'ın ProBot AI\'ı</string>
-    <string name="projects_plus_intro_help">İlk mesajında kendini böyle tanıtır.</string>
+    <string name="projects_plus_intro_help">İlk mesajında kendisini böyle tanıtır.</string>
     <string name="projects_plus_status">Uzaktayken ne desin?</string>
     <string name="projects_plus_status_back_soon">Biraz sonra dönerim</string>
     <string name="projects_plus_status_back_evening">Akşam dönerim</string>
@@ -613,22 +613,22 @@
     <string name="projects_plus_scope_all">Her Özel Mesaja</string>
     <string name="projects_plus_scope_trade">Yalnız Takas Mesajlarına</string>
     <string name="projects_plus_scope_off">Her Mesaja Yalnız Hazır Cevapla</string>
-    <string name="projects_plus_away">Diğer Mesajlara Uzakta Olduğunu Söylesin</string>
+    <string name="projects_plus_away">Diğer Mesajlara Uzakta Olduğunuzu Söylesin</string>
     <string name="projects_plus_lang">Dil</string>
     <string name="projects_plus_lang_auto">Yazana göre</string>
     <string name="projects_plus_lang_tr">Türkçe</string>
     <string name="projects_plus_lang_en">İngilizce</string>
-    <string name="projects_plus_saver">Kontörün Azalınca Sohbeti Kısa Tutsun</string>
+    <string name="projects_plus_saver">Kontörünüz Azalınca Sohbeti Kısa Tutsun</string>
     <string name="projects_plus_saver_80" formatted="false">%80 Kullanılınca</string>
     <string name="projects_plus_saver_50" formatted="false">%50 Kullanılınca</string>
     <string name="projects_plus_saver_off">Kapalı</string>
     <string name="projects_plus_proactive">Bulunca satıcıya bir kez yazsın</string>
     <string name="projects_plus_summary_at">Günlük Özet Saati</string>
     <string name="projects_plus_blocked">Engellenen Oyuncular</string>
-    <string name="projects_plus_blocked_empty">Engellediğin oyuncu yok.</string>
-    <string name="projects_plus_blocked_add">Engelle</string>
-    <string name="projects_plus_blocked_hint">Oyuncu adı</string>
-    <string name="projects_plus_unblock">Engeli Kaldır</string>
+    <string name="projects_plus_blocked_empty">Engellediğiniz oyuncu yok.</string>
+    <string name="projects_plus_blocked_add">Engelleyin</string>
+    <string name="projects_plus_blocked_hint">Oyuncu Adı</string>
+    <string name="projects_plus_unblock">Engeli Kaldırın</string>
     <string name="projects_plus_judge_pending">İnceleniyor</string>
     <string name="projects_plus_judge_inappropriate">Bu metin uygunsuz bulundu.</string>
     <string name="projects_plus_judge_impersonation">Bu metin başkasını taklit ediyor gibi.</string>
@@ -639,9 +639,9 @@
 
     <!-- Çalışma saatleri (QoL Q3) -->
     <string name="projects_plus_schedule_switch">Yalnız Bu Saatlerde Cevap Versin</string>
-    <string name="projects_plus_schedule_help">Bu saatler dışında yalnız uzakta olduğunu söyler, takas başlatmaz.</string>
-    <string name="projects_plus_schedule_add">Saat Aralığı Ekle</string>
-    <string name="projects_plus_schedule_remove">Aralığı Sil</string>
+    <string name="projects_plus_schedule_help">Bu saatler dışında yalnız uzakta olduğunuzu söyler, takas başlatmaz.</string>
+    <string name="projects_plus_schedule_add">Saat Aralığı Ekleyin</string>
+    <string name="projects_plus_schedule_remove">Aralığı Silin</string>
     <string name="projects_plus_schedule_from">Başlangıç</string>
     <string name="projects_plus_schedule_to">Bitiş</string>
     <string name="projects_plus_day_1">Pzt</string>
@@ -651,10 +651,10 @@
     <string name="projects_plus_day_5">Cum</string>
     <string name="projects_plus_day_6">Cmt</string>
     <string name="projects_plus_day_7">Paz</string>
-    <string name="projects_plus_break">Mola Ver</string>
+    <string name="projects_plus_break">Mola Verin</string>
     <string name="projects_plus_break_until">Şu tarihe kadar</string>
     <string name="projects_plus_break_on">ProBot AI %1$s kadar molada.</string>
-    <string name="projects_plus_break_end">Molayı Bitir</string>
+    <string name="projects_plus_break_end">Molayı Bitirin</string>
 
     <!-- Harcama sınırları -->
     <string name="projects_plus_limit_perDealMax">Tek anlaşmada en fazla</string>
@@ -663,12 +663,12 @@
     <string name="projects_plus_limit_balanceFloor">En az kalacak bakiye</string>
     <string name="projects_plus_limit_approvalAbove">Onay sınırı</string>
     <string name="projects_plus_limit_newCounterpartApprovalAbove">Yeni oyuncuda onay sınırı</string>
-    <string name="projects_plus_limit_approvalTimeoutMin">Onaya cevap vermezsen</string>
+    <string name="projects_plus_limit_approvalTimeoutMin">Onaya cevap vermezseniz</string>
     <string name="projects_plus_limit_minutes">dk</string>
     <string name="projects_plus_limit_timeout_help">Bu kadar dakika sonra hayır sayılır.</string>
     <string name="projects_plus_limit_none">Sınır yok</string>
     <string name="projects_plus_limit_order">Onay sınırı, tek anlaşmadaki en fazla tutardan büyük olamaz.</string>
-    <string name="projects_plus_reset_spent">Harcananı Sıfırla</string>
+    <string name="projects_plus_reset_spent">Harcananı Sıfırlayın</string>
     <string name="projects_plus_reset_spent_body">Toplam sınırdan kullanılan sıfırlanır. Bugün harcanan aynı kalır.</string>
     <string name="projects_plus_reset_spent_done">Harcanan sıfırlandı.</string>
 
@@ -686,8 +686,8 @@
     <string name="projects_plus_feed_offer">%1$s, %2$s için %3$s teklif etti</string>
     <string name="projects_plus_feed_counter">%1$s oyuncusuna karşı teklif: %2$s</string>
     <string name="projects_plus_feed_deal">%1$s ile anlaşıldı: %2$s = %3$s</string>
-    <string name="projects_plus_feed_approval">Sana soruldu: %1$s</string>
-    <string name="projects_plus_feed_approval_answer">Cevabın ProBot AI\'a ulaştı</string>
+    <string name="projects_plus_feed_approval">Size soruldu: %1$s</string>
+    <string name="projects_plus_feed_approval_answer">Cevabınız ProBot AI\'a ulaştı</string>
     <string name="projects_plus_feed_trade_started">%1$s ile takas başladı</string>
     <string name="projects_plus_feed_trade_done">%1$s ile takas tamamlandı</string>
     <string name="projects_plus_feed_trade_failed">%1$s ile takas olmadı</string>
@@ -705,21 +705,21 @@
     <string name="projects_plus_trade_cancelled">İptal edildi</string>
     <string name="projects_plus_trade_review">İncelemede</string>
     <string name="projects_plus_trade_auto">Kendiliğinden</string>
-    <string name="projects_plus_trade_approved">Sen onayladın</string>
+    <string name="projects_plus_trade_approved">Siz onayladınız</string>
     <string name="projects_plus_week_pms">Cevaplanan Mesaj</string>
     <string name="projects_plus_week_spent">Harcanan</string>
     <string name="projects_plus_week_earned">Kazanılan</string>
-    <string name="projects_plus_week_below">Pazarlıkla Cebinde Kalan</string>
-    <string name="projects_plus_week_above">Pazarlıkla Fazladan Kazandığın</string>
+    <string name="projects_plus_week_below">Pazarlıkla Cebinizde Kalan</string>
+    <string name="projects_plus_week_above">Pazarlıkla Fazladan Kazandığınız</string>
     <string name="projects_plus_week_blocked">Engellenen Şüpheli Mesaj</string>
     <string name="projects_plus_week_allowance">Kullanılan Kontör</string>
     <string name="projects_plus_week_empty">Geçen hafta bu hesapta takas ya da cevap olmadı.</string>
 
     <!-- Ayar geçmişi (QoL Q7) -->
     <string name="projects_plus_history_empty">Henüz kayıtlı ayar yok.</string>
-    <string name="projects_plus_history_restore">Bu Hale Dön</string>
-    <string name="projects_plus_history_restore_body">Ayarların bu hale döner, sonraki değişiklikler geçmişte kalır.</string>
-    <string name="projects_plus_history_restored">Ayarların geri döndü.</string>
+    <string name="projects_plus_history_restore">Bu Hâle Dönün</string>
+    <string name="projects_plus_history_restore_body">Ayarlarınız bu hâle döner, sonraki değişiklikler geçmişte kalır.</string>
+    <string name="projects_plus_history_restored">Ayarlarınız geri döndü.</string>
     <string name="projects_plus_history_by_restore">Geri dönüldü</string>
     <string name="projects_plus_change_bound_buy">%1$s: en fazla %2$s yerine %3$s</string>
     <string name="projects_plus_change_bound_sell">%1$s: en az %2$s yerine %3$s</string>
@@ -750,23 +750,23 @@
     <string name="projects_plus_change_other">Ayarlar değişti</string>
     <string name="projects_plus_saved">AFK+ ayarları kaydedildi</string>
     <!-- Ekranların ek sözleri -->
-    <string name="projects_cloud_open">Aç</string>
-    <string name="projects_cloud_retry">Tekrar Dene</string>
+    <string name="projects_cloud_open">Açın</string>
+    <string name="projects_cloud_retry">Tekrar Deneyin</string>
     <string name="projects_cloud_selected">Seçili</string>
-    <string name="projects_cloud_notify_os_open">Bildirimleri Aç</string>
+    <string name="projects_cloud_notify_os_open">Bildirimleri Açın</string>
     <string name="projects_plus_break_1h">1 Saat</string>
     <string name="projects_plus_break_4h">4 Saat</string>
     <string name="projects_plus_break_morning">Yarın Sabaha kadar</string>
-    <string name="projects_plus_break_pick">Saat Seç</string>
+    <string name="projects_plus_break_pick">Saat Seçin</string>
     <string name="projects_plus_row_none">Bu aramaya uyan eşya yok.</string>
     <string name="projects_cloud_today_at">Bugün %1$s</string>
     <string name="projects_cloud_yesterday_at">Dün %1$s</string>
     <!-- MOB-POLISH: a command or rule turned off, before its usual line, apart by a gap (CloudSettingsFragment.offLine). -->
     <string name="projects_cloud_row_off">Kapalı</string>
     <!-- QA-TASTE / AFK-CLEAR: a refused login password: one way on, the settings on the login line, "save and start". -->
-    <string name="projects_cloud_fix_password">Şifreyi Düzelt</string>
-    <string name="projects_cloud_settings_save_start">Kaydet ve Başlat</string>
+    <string name="projects_cloud_fix_password">Şifreyi Düzeltin</string>
+    <string name="projects_cloud_settings_save_start">Kaydedin ve Başlatın</string>
     <string name="projects_cloud_settings_saved_starting">%1$s kaydedildi, başlatılıyor.</string>
-    <string name="projects_cloud_issue_wrong_password">Sunucu bu şifreyi kabul etmedi. Doğrusunu yaz.</string>
-    <string name="projects_cloud_issue_wrong_password_sealed">Sunucu bu şifreyi kabul etmedi. \"Değiştir\"e bas, doğrusunu yaz.</string>
+    <string name="projects_cloud_issue_wrong_password">Sunucu bu şifreyi kabul etmedi. Doğrusunu yazın.</string>
+    <string name="projects_cloud_issue_wrong_password_sealed">Sunucu bu şifreyi kabul etmedi. \"Değiştirin\"e basın, doğrusunu yazın.</string>
 </resources>

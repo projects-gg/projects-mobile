@@ -4,18 +4,18 @@
      is put after the name: "%1$s silindi", "%1$s silinsin mi?". -->
 <resources>
     <string name="mob_profile_delete_title">%1$s silinsin mi?</string>
-    <string name="mob_profile_delete_projects">Dünyaların ve modların telefonda kalır, resmî paketi istediğin zaman yeniden kurabilirsin.</string>
-    <string name="mob_profile_delete_cancel">Vazgeç</string>
+    <string name="mob_profile_delete_projects">Dünyalarınız ve modlarınız telefonda kalır, resmî paketi istediğiniz zaman yeniden kurabilirsiniz.</string>
+    <string name="mob_profile_delete_cancel">Vazgeçin</string>
     <string name="mob_profile_deleted">%1$s silindi</string>
     <string name="mob_profile_restored">%1$s geri geldi</string>
     <string name="mob_profile_unnamed">Profil</string>
-    <string name="mob_profile_delete_failed">Profil silinemedi. Tekrar dene.</string>
+    <string name="mob_profile_delete_failed">Profil silinemedi. Tekrar deneyin.</string>
     <string name="mob_profile_undo_failed">Profil geri alınamadı.</string>
-    <string name="mob_profile_official_install">Resmî Paketi Kur</string>
+    <string name="mob_profile_official_install">Resmî Paketi Kurun</string>
     <string name="mob_profile_official_missing">Kurulu değil</string>
-    <string name="mob_profile_official_failed">Resmî paket kurulamadı. Tekrar dene.</string>
+    <string name="mob_profile_official_failed">Resmî paket kurulamadı. Tekrar deneyin.</string>
     <!-- The profile editor's closed section with the engine's settings (JVM arguments, folder, Java, renderer). -->
     <string name="projects_profile_advanced">Gelişmiş</string>
     <!-- The profile editor's delete action (red words left of "Kaydet"). -->
-    <string name="projects_profile_delete">Profili Sil</string>
+    <string name="projects_profile_delete">Profili Silin</string>
 </resources>

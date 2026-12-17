@@ -36,16 +36,16 @@
         <item quantity="one">%1$d hesap, %2$d tanesi oyunda</item>
         <item quantity="other">%1$d hesap, %2$d tanesi oyunda</item>
     </plurals>
-    <string name="projects_afk_ui_connect">Bağla</string>
-    <string name="projects_afk_ui_stop">Durdur</string>
-    <string name="projects_afk_ui_fix_password">Şifreyi Düzelt</string>
-    <string name="projects_afk_ui_fix_login">Girişi Düzelt</string>
-    <string name="projects_afk_ui_connect_all">Hepsini Bağla</string>
-    <string name="projects_afk_ui_stop_all">Hepsini Durdur</string>
-    <string name="projects_afk_ui_bulk_skipped">Sunucunun durdurduğu hesap toplu bağlanmaz. Önce kendi satırından düzelt.</string>
-    <string name="projects_afk_ui_add">Hesap Ekle</string>
-    <string name="projects_afk_ui_empty_title">Henüz AFK hesabın yok</string>
-    <string name="projects_afk_ui_empty_body">Bir oyuncu adı ekle. Telefonun açıkken uygulama onu sunucuda tutar, düşerse yeniden bağlar.</string>
+    <string name="projects_afk_ui_connect">Bağlayın</string>
+    <string name="projects_afk_ui_stop">Durdurun</string>
+    <string name="projects_afk_ui_fix_password">Şifreyi Düzeltin</string>
+    <string name="projects_afk_ui_fix_login">Girişi Düzeltin</string>
+    <string name="projects_afk_ui_connect_all">Hepsini Bağlayın</string>
+    <string name="projects_afk_ui_stop_all">Hepsini Durdurun</string>
+    <string name="projects_afk_ui_bulk_skipped">Sunucunun durdurduğu hesap toplu bağlanmaz. Önce kendi satırından düzeltin.</string>
+    <string name="projects_afk_ui_add">Hesap Ekleyin</string>
+    <string name="projects_afk_ui_empty_title">Henüz AFK hesabınız yok</string>
+    <string name="projects_afk_ui_empty_body">Bir oyuncu adı ekleyin. Telefonunuz açıkken uygulama onu sunucuda tutar, düşerse yeniden bağlar.</string>
     <!-- %1$s: ne kadar süredir ("2 saat 5 dakika") -->
     <string name="projects_afk_ui_state_in_game">Oyunda, %1$s</string>
     <!-- %1$s: neden ("Giriş şifresi yanlış") -->
@@ -63,21 +63,21 @@
         <item quantity="other">%1$d saat</item>
     </plurals>
     <plurals name="projects_afk_ui_span_days">
-        <item quantity="one">%1$d gün</item>
-        <item quantity="other">%1$d gün</item>
+        <item quantity="one">%1$d Gün</item>
+        <item quantity="other">%1$d Gün</item>
     </plurals>
-    <string name="projects_afk_ui_reconnect">Yeniden Bağlan</string>
+    <string name="projects_afk_ui_reconnect">Yeniden Bağlanın</string>
     <string name="projects_afk_ui_console">Konsol</string>
     <string name="projects_afk_ui_settings">Ayarlar</string>
-    <string name="projects_afk_ui_delete">Sil</string>
+    <string name="projects_afk_ui_delete">Silin</string>
     <string name="projects_afk_ui_remove_title">%1$s silinsin mi?</string>
     <string name="projects_afk_ui_remove_body">Hesabın ayarları ve kayıtlı giriş komutları bu telefondan silinir. Bu işlem geri alınamaz.</string>
-    <string name="projects_afk_ui_remove_confirm">Hesabı Sil</string>
+    <string name="projects_afk_ui_remove_confirm">Hesabı Silin</string>
     <string name="projects_afk_ui_removed">%1$s silindi</string>
-    <string name="projects_afk_ui_alert_mention">Sohbette adın geçti</string>
+    <string name="projects_afk_ui_alert_mention">Sohbette adınız geçti</string>
     <string name="projects_afk_ui_alert_private">Özel mesaj geldi</string>
-    <string name="projects_afk_ui_cloud_line">Telefonun kapalıyken de oyunda kalmak için 7/24 Bulut.</string>
-    <string name="projects_afk_ui_cloud_link">7/24 Bulut\'u Gör</string>
+    <string name="projects_afk_ui_cloud_line">Telefonunuz kapalıyken de oyunda kalmak için 7/24 Bulut.</string>
+    <string name="projects_afk_ui_cloud_link">7/24 Bulut\'u Görün</string>
 
     <!-- Telefonun kendi ayarları: pil ve bildirimler -->
     <string name="projects_afk_ui_phone">Telefon</string>
@@ -85,13 +85,13 @@
     <string name="projects_afk_ui_notifications">Bildirimler</string>
     <string name="projects_afk_ui_on">Açık</string>
     <string name="projects_afk_ui_off">Kapalı</string>
-    <string name="projects_afk_ui_allow">İzin Ver</string>
-    <string name="projects_afk_ui_battery_body">Telefonun AFK\'yı kapatmasın diye pil ayarından izin ver. Gece şarja takılı bırakmanı öneririz.</string>
+    <string name="projects_afk_ui_allow">İzin Verin</string>
+    <string name="projects_afk_ui_battery_body">Telefonunuz AFK\'yı kapatmasın diye pil ayarından izin verin. Gece şarja takılı bırakmanızı öneririz.</string>
     <string name="projects_afk_ui_not_now">Şimdi Değil</string>
     <string name="projects_afk_ui_maker_title">Bir Ayar Daha</string>
     <!-- %1$s: telefonun markası ("Xiaomi"); %2$s: uygulamanın adı -->
-    <string name="projects_afk_ui_maker_body">%1$s telefonlar uygulamaları arka planda kapatabiliyor. Açılan ayarda %2$s uygulamasına izin ver.</string>
-    <string name="projects_afk_ui_maker_open">Ayarı Aç</string>
+    <string name="projects_afk_ui_maker_body">%1$s telefonlar uygulamaları arka planda kapatabiliyor. Açılan ayarda %2$s uygulamasına izin verin.</string>
+    <string name="projects_afk_ui_maker_open">Ayarı Açın</string>
 
     <!-- Hesap ekleme ve düzenleme -->
     <!-- %1$s: hesabın adı -->
@@ -101,45 +101,45 @@
     <string name="projects_afk_ui_phone_names">Bu Telefondaki Adlar</string>
     <string name="projects_afk_ui_connection">Bağlantı</string>
     <string name="projects_afk_ui_address">Sunucu Adresi</string>
-    <string name="projects_afk_ui_address_help">Boş bırakırsan play.projects.gg kullanılır.</string>
+    <string name="projects_afk_ui_address_help">Boş bırakırsanız play.projects.gg kullanılır.</string>
     <string name="projects_afk_ui_commands">Komutlar</string>
     <string name="projects_afk_ui_login">Giriş komutları</string>
     <string name="projects_afk_ui_login_intro">Hesap oyuna girince sırayla yazdığı komutlar ya da sohbet mesajları.</string>
     <!-- %1$d: komutun sırası -->
     <string name="projects_afk_ui_login_line">%1$d. Komut</string>
     <string name="projects_afk_ui_login_placeholder">/kit ya da herkese merhaba</string>
-    <string name="projects_afk_ui_login_add">Komut Ekle</string>
-    <string name="projects_afk_ui_login_remove">Komutu Sil</string>
-    <string name="projects_afk_ui_secret_show">Göster</string>
-    <string name="projects_afk_ui_secret_hide">Gizle</string>
+    <string name="projects_afk_ui_login_add">Komut Ekleyin</string>
+    <string name="projects_afk_ui_login_remove">Komutu Silin</string>
+    <string name="projects_afk_ui_secret_show">Gösterin</string>
+    <string name="projects_afk_ui_secret_hide">Gizleyin</string>
     <string name="projects_afk_ui_secret_note">Kaydedince şifre gizlenir ve bu telefonda güvenle saklanır.</string>
-    <string name="projects_afk_ui_login_unreadable">Kayıtlı giriş komutları bu telefonda açılamadı. Yeniden yaz.</string>
-    <string name="projects_afk_ui_only_first">Yalnız İlk Girişte Çalıştır</string>
-    <string name="projects_afk_ui_only_first_help">Kapalıyken her girişte çalışır. Sunucu her girişte şifre istiyorsa kapalı bırak.</string>
+    <string name="projects_afk_ui_login_unreadable">Kayıtlı giriş komutları bu telefonda açılamadı. Yeniden yazın.</string>
+    <string name="projects_afk_ui_only_first">Yalnız İlk Girişte Çalışsın</string>
+    <string name="projects_afk_ui_only_first_help">Kapalıyken her girişte çalışır. Sunucu her girişte şifre istiyorsa kapalı bırakın.</string>
     <string name="projects_afk_ui_game">Oyun İçi</string>
     <string name="projects_afk_ui_sneak">AFK Engelleme</string>
-    <string name="projects_afk_ui_sneak_help">Sunucunun seni AFK saymaması için arada bir eğilir.</string>
+    <string name="projects_afk_ui_sneak_help">Sunucunun sizi AFK saymaması için arada bir eğilir.</string>
     <string name="projects_afk_ui_mobile_data">Mobil Veride Sürsün</string>
     <string name="projects_afk_ui_mobile_data_help">Kapalıyken yalnız Wi-Fi\'da bağlı kalır.</string>
-    <string name="projects_afk_ui_dirty">Kaydedilmemiş değişikliklerin var.</string>
-    <string name="projects_afk_ui_discard">Vazgeç</string>
-    <string name="projects_afk_ui_save">Kaydet</string>
-    <string name="projects_afk_ui_save_only">Yalnız Kaydet</string>
-    <string name="projects_afk_ui_save_reconnect">Kaydet ve Yeniden Bağlan</string>
+    <string name="projects_afk_ui_dirty">Kaydedilmemiş değişiklikleriniz var.</string>
+    <string name="projects_afk_ui_discard">Vazgeçin</string>
+    <string name="projects_afk_ui_save">Kaydedin</string>
+    <string name="projects_afk_ui_save_only">Yalnız Kaydedin</string>
+    <string name="projects_afk_ui_save_reconnect">Kaydedin ve Yeniden Bağlanın</string>
     <string name="projects_afk_ui_reconnecting">%1$s yeniden bağlanıyor</string>
-    <string name="projects_afk_ui_fix_errors">Önce işaretli alanları düzelt.</string>
+    <string name="projects_afk_ui_fix_errors">Önce işaretli alanları düzeltin.</string>
     <string name="projects_afk_ui_saved">%1$s ayarları kaydedildi</string>
     <string name="projects_afk_ui_added">%1$s eklendi</string>
     <string name="projects_afk_ui_discard_title">Değişiklikler kaydedilmedi</string>
-    <string name="projects_afk_ui_discard_body">Kaydetmeden çıkarsan yaptığın değişiklikler silinir.</string>
-    <string name="projects_afk_ui_discard_confirm">Kaydetmeden Çık</string>
+    <string name="projects_afk_ui_discard_body">Kaydetmeden çıkarsanız yaptığınız değişiklikler silinir.</string>
+    <string name="projects_afk_ui_discard_confirm">Kaydetmeden Çıkın</string>
 
     <!-- Konsol -->
     <string name="projects_afk_ui_console_title">%1$s Konsolu</string>
     <string name="projects_afk_ui_console_empty">Henüz mesaj yok.</string>
     <string name="projects_afk_ui_console_input">Komut ya da sohbet mesajı</string>
     <string name="projects_afk_ui_console_offline">Hesap bağlı değil</string>
-    <string name="projects_afk_ui_console_send">Gönder</string>
+    <string name="projects_afk_ui_console_send">Gönderin</string>
     <string name="projects_afk_ui_console_new">Yeni Mesajlar</string>
     <string name="projects_afk_ui_console_secret">Şifre konsolda gizli kalır.</string>
     <string name="projects_afk_ui_console_send_failed">Mesaj gönderilemedi.</string>
@@ -147,18 +147,18 @@
 
     <!-- Aynı ad AFK'dayken OYNA (masaüstünün afkGuard'ı) ve bellek denetimi -->
     <string name="projects_afk_ui_guard_title">%1$s şu an AFK\'da</string>
-    <string name="projects_afk_ui_guard_body">AFK\'yı durdurursan oyun kapanınca yeniden başlar.</string>
-    <string name="projects_afk_ui_guard_stop">AFK\'yı Durdur ve Oyna</string>
+    <string name="projects_afk_ui_guard_body">AFK\'yı durdurursanız oyun kapanınca yeniden başlar.</string>
+    <string name="projects_afk_ui_guard_stop">AFK\'yı Durdurun ve Oynayın</string>
     <string name="projects_afk_ui_guard_keep">AFK Açık Kalsın</string>
-    <string name="projects_afk_ui_cancel">Vazgeç</string>
+    <string name="projects_afk_ui_cancel">Vazgeçin</string>
     <string name="projects_afk_ui_restarted">%1$s yeniden AFK\'ya bağlanıyor</string>
     <plurals name="projects_afk_ui_restarted_many">
         <item quantity="one">%1$d hesap yeniden AFK\'ya bağlanıyor</item>
         <item quantity="other">%1$d hesap yeniden AFK\'ya bağlanıyor</item>
     </plurals>
-    <string name="projects_afk_ui_memory_title">Telefonunda boş bellek az</string>
+    <string name="projects_afk_ui_memory_title">Telefonunuzda boş bellek az</string>
     <string name="projects_afk_ui_memory_body">Oyun açılırsa telefon AFK\'yı kapatabilir.</string>
-    <string name="projects_afk_ui_memory_play">Yine de Oyna</string>
+    <string name="projects_afk_ui_memory_play">Yine de Oynayın</string>
 
     <!-- Hesap listesinde bu telefonda AFK'da olan adın yanındaki işaret -->
     <string name="projects_afk_ui_mark">AFK\'da</string>

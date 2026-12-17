@@ -28,6 +28,7 @@ public class EditorNoteTest {
     private static final File ENGLISH = new File("src/main/assets/default_en.json");
     private static final File OLD_TURKISH = new File("src/test/resources/controls/default-0.4.8.json");
     private static final File OLD_ENGLISH = new File("src/test/resources/controls/default_en-0.4.8.json");
+    private static final File TURKISH_057 = new File("src/test/resources/controls/default-0.5.7.json");
 
     private static byte[] bytes(File file) throws IOException {
         return AtomicFiles.read(file, 4L << 20);
@@ -89,6 +90,19 @@ public class EditorNoteTest {
             }
         }
         assertEquals(now, before);
+    }
+
+    /** 0.5.8: the Turkish welcome key of 0.4.9 to 0.5.7 said "sen"; untouched or edited, its words alone change. */
+    @Test
+    public void theTurkishDefaultOf057GivesWayToThePoliteOne() throws IOException {
+        assertTrue(ControlLabels.isOldDefault(bytes(TURKISH_057)));
+        assertFalse(ControlLabels.isOldDefault(bytes(TURKISH)));
+        JsonObject before = JsonParser.parseString(text(TURKISH_057)).getAsJsonObject();
+        assertTrue(ControlLabels.OLD_EDITOR_NOTES.contains(note(before)));
+        JsonObject upgraded = JsonParser.parseString(ControlLabels.translate(text(TURKISH_057), true)).getAsJsonObject();
+        assertEquals(JsonParser.parseString(text(TURKISH)), upgraded);
+        assertEquals(ControlLabels.EDITOR_NOTE_ENGLISH,
+                note(JsonParser.parseString(ControlLabels.translate(text(TURKISH_057), false)).getAsJsonObject()));
     }
 
     @Test

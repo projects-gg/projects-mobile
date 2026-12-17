@@ -52,13 +52,14 @@ public final class ControlLabels {
      * where upstream's gear was, so the earlier texts ({@link #OLD_EDITOR_NOTES}, which send the player to the gear)
      * become this one in an edited layout too.
      */
-    static final String EDITOR_NOTE_TURKISH = "DÜZENLEYİCİYE HOŞ GELDİN.\nAYARLARI İÇİN BİR TUŞA DOKUN.\nDAHA FAZLASI ÜSTTEKİ MENÜDE.";
+    static final String EDITOR_NOTE_TURKISH = "DÜZENLEYİCİYE HOŞ GELDİNİZ.\nAYARI İÇİN BİR TUŞA DOKUNUN.\nDAHA FAZLASI ÜSTTEKİ MENÜDE.";
     static final String EDITOR_NOTE_ENGLISH = "WELCOME TO THE EDITOR.\nTAP A BUTTON TO SEE ITS SETTINGS.\nMORE IS IN THE MENU AT THE TOP.";
-    /** The welcome texts of 0.1.0 to 0.4.8 (upstream's English one, then ours in both languages). */
+    /** The welcome texts of 0.1.0 to 0.5.7 (upstream's English one, then ours; 0.4.9's Turkish one said "sen"). */
     static final Set<String> OLD_EDITOR_NOTES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "Welcome to the Editor.\nTap a button to see what you can do!\nTap the gear at the top to see more options.",
             "DÜZENLEYİCİYE HOŞ GELDİN.\nAYARLARI İÇİN BİR TUŞA DOKUN.\nDAHA FAZLASI İÇİN ÜSTTEKİ DİŞLİYE DOKUN.",
-            "WELCOME TO THE EDITOR.\nTAP A BUTTON TO SEE ITS SETTINGS.\nTAP THE GEAR AT THE TOP FOR MORE.")));
+            "WELCOME TO THE EDITOR.\nTAP A BUTTON TO SEE ITS SETTINGS.\nTAP THE GEAR AT THE TOP FOR MORE.",
+            "DÜZENLEYİCİYE HOŞ GELDİN.\nAYARLARI İÇİN BİR TUŞA DOKUN.\nDAHA FAZLASI ÜSTTEKİ MENÜDE.")));
 
     static {
         Map<String, String> labels = new LinkedHashMap<>();
@@ -120,8 +121,9 @@ public final class ControlLabels {
      * 0.1.3, the Turkish one of 0.1.4 and 0.1.5 and the English one of 0.1.5 (the layout before the
      * M15 redesign), and TABLET-M: the Turkish and English ones of 0.1.7 to 0.4.6 (the same places in
      * every landscape window; 0.4.7 adds those of a window taller than wide), and CTRL-SAVE: the Turkish and English
-     * ones of 0.4.7 and 0.4.8 (their editor welcome key sends the player to the gear that "Menü" replaced). An
-     * untouched one of these is replaced by this version's layout.
+     * ones of 0.4.7 and 0.4.8 (their editor welcome key sends the player to the gear that "Menü" replaced), and the
+     * Turkish one of 0.4.9 to 0.5.7 (its welcome key said "sen"). An untouched one of these is replaced by this
+     * version's layout.
      */
     private static final Set<String> OLD_DEFAULTS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "d92a182bde65a19c1c9edb1291f8dde2ff9efcbb95b9a7745c3e591b85f7516a",
@@ -130,7 +132,8 @@ public final class ControlLabels {
             "53cbe0a1eeeba8cad3476b5d89a94de1a8fc06a56d57f03b557a1c86604b509c",
             "92c31961324430ccde44c183c3eadefe49c4cbb3e7170bf8a368bfcf85e68423",
             "abd1012a88a000bc5c6385132d116fb6fe453561a3d5b737e859c9dc631d5ace",
-            "23ff7e79f013138cd177075e38d1316806e2470f3e21e8084ab82494cd492693")));
+            "23ff7e79f013138cd177075e38d1316806e2470f3e21e8084ab82494cd492693",
+            "1b6c7e04bccfd44e40093b8e595406015ad58b7cff4f6a9afae5e7c36b5944df")));
 
     /**
      * True when {@code installed} is an earlier version's default layout, byte for byte apart from
