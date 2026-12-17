@@ -31,6 +31,7 @@ import com.google.gson.JsonObject;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 
+import gg.projects.mobile.mods.Motion;
 import gg.projects.mobile.social.IdentityDays;
 import gg.projects.mobile.social.MergeOffer;
 import gg.projects.mobile.social.PushMessage;
@@ -65,6 +66,9 @@ public class SocialSettingsFragment extends Fragment implements SocialService.Li
     /** HESAP-KURTARMA: the merge card brought into view once. */
     @Nullable
     private MergeOffer mMergeShown;
+    /** PHONE-058: the merge card or the browser step not in view yet (a render can rebuild the list first). */
+    private boolean mBringMerge;
+    private boolean mWaitingInView;
     /** BADGES: "Rozetler". */
     private final OwnMarks mOwnMarks = new OwnMarks();
     /** MOB-PARITY: "Profil fotoğrafı" and "Oturumlar". */
@@ -610,18 +614,21 @@ public class SocialSettingsFragment extends Fragment implements SocialService.Li
         if (busy) {
             View waiting = identityWaiting(context, service, status);
             mList.addView(waiting);
-            bringIntoView(waiting);
+            if (!mWaitingInView) bringIntoView(waiting, () -> mWaitingInView = true);
             return;
         }
+        mWaitingInView = false;
         MergeOffer taken = service.mergeCard().offer();
         if (taken != null) {
             View card = MergeCardView.build(requireActivity(), service, taken);
             mList.addView(card);
-            if (taken != mMergeShown) bringIntoView(card);
+            if (taken != mMergeShown) mBringMerge = true;
             mMergeShown = taken;
+            if (mBringMerge) bringIntoView(card, () -> mBringMerge = false);
             return;
         }
         mMergeShown = null;
+        mBringMerge = false;
         for (String provider : new String[]{SignInFlow.DISCORD, SignInFlow.MICROSOFT}) {
             if (me.identity(provider) != null || !service.signInOptions().offers(provider)) continue;
             final String way = provider;
@@ -636,9 +643,18 @@ public class SocialSettingsFragment extends Fragment implements SocialService.Li
         }
     }
 
-    /** The player comes back from the browser to the top of this screen: what became of the link is further down. */
-    private static void bringIntoView(final View view) {
-        view.post(() -> view.requestRectangleOnScreen(new android.graphics.Rect(0, 0, view.getWidth(), view.getHeight())));
+    /**
+     * The player comes back from the browser to the top of this screen: what became of the link is further down. The
+     * sessions' answer right after a claim renders the list again before this runs; then {@code done} waits for the
+     * next render's view.
+     */
+    private void bringIntoView(final View view, final Runnable done) {
+        final boolean immediate = !Motion.enabled(view.getContext());
+        view.post(() -> {
+            if (!isAdded() || view.getParent() == null || view.getHeight() == 0) return;
+            view.requestRectangleOnScreen(new android.graphics.Rect(0, 0, view.getWidth(), view.getHeight()), immediate);
+            done.run();
+        });
     }
 
     /** A way in's own mark: Microsoft's four squares, Discord's symbol in Blurple; {@code widthDp} wide. */
