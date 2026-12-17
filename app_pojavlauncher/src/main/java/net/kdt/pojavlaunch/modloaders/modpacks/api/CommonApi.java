@@ -16,8 +16,6 @@ import net.kdt.pojavlaunch.modloaders.modpacks.models.SearchFilters;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.SearchResult;
 import net.kdt.pojavlaunch.utils.ZipUtils;
 
-import org.jdom2.IllegalDataException;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
