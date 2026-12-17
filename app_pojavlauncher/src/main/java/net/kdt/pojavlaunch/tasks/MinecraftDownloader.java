@@ -54,6 +54,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import gg.projects.mobile.launch.CheckedFiles;
 import gg.projects.mobile.launch.JnaVersions;
+import gg.projects.mobile.net.Patience;
 
 public class MinecraftDownloader {
     // Projects fork (M16): the start's file check in two passes. Upstream hashed every file (some
@@ -304,9 +305,17 @@ public class MinecraftDownloader {
                 R.string.projects_check_files, checked, mTotalFileCount);
     }
 
+    /** Projects fork (PHONE-058): the line while every download waits for the connection to come back. */
+    private static boolean reportLineGone(int progress) {
+        if (!Patience.lineGone()) return false;
+        ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress, R.string.projects_files_waiting);
+        return true;
+    }
+
     private void reportProgressFileCounter(double speed) {
         long dlFileCounter = mProcessedFileCounter.get();
         int progress = (int)((dlFileCounter * 100L) / Math.max(1, mTotalFileCount));
+        if (reportLineGone(progress)) return;
         ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
                 R.string.newdl_downloading_game_files, dlFileCounter,
                 mTotalFileCount, speed);
@@ -317,6 +326,7 @@ public class MinecraftDownloader {
         double dlSizeMegabytes = (double) dlFileSize / ONE_MEGABYTE;
         double dlTotalMegabytes = (double) mTotalSize / ONE_MEGABYTE;
         int progress = (int)((dlFileSize * 100L) / mTotalSize);
+        if (reportLineGone(progress)) return;
         ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
                 R.string.newdl_downloading_game_files_size, dlSizeMegabytes, dlTotalMegabytes, speed);
     }
@@ -845,7 +855,8 @@ public class MinecraftDownloader {
         public void updateProgress(int curr, int max) {
             int delta = curr - mLastCurr;
             mProcessedSizeCounter.addAndGet(delta);
-            mInternetUsageCounter.addAndGet(delta);
+            // Projects fork (PHONE-058): a file that starts over gives its bytes back, but they were fetched.
+            if (delta > 0) mInternetUsageCounter.addAndGet(delta);
             mLastCurr = curr;
         }
     }

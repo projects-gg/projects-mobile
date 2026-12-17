@@ -901,6 +901,68 @@ public class PackSyncTest {
     }
 
     @Test
+    public void downloaderWaitsForALineThatBroke() throws Exception {
+        final String content = "mod bytes";
+        PackManifest.PackFile entry = file("mods/a.jar", content);
+        entry.downloads = list("https://cdn.test/a.jar", "https://mirror.test/a.jar");
+        PackManifest manifest = TestPacks.manifest(list(entry), TestPacks.ext());
+        File game = tmp.newFolder("broken");
+        final List<String> tried = new ArrayList<>();
+        PackDownloader.Transport transport = (url, destination, maxBytes, progress) -> {
+            tried.add(url);
+            if (tried.size() <= 4) throw new java.net.UnknownHostException(url);
+            try (FileOutputStream out = new FileOutputStream(destination)) {
+                out.write(content.getBytes(StandardCharsets.UTF_8));
+            }
+        };
+        Waits waits = new Waits();
+        PackDownloader.downloadAll(game, plan(manifest, game, null).downloads, transport, null, 2, waits);
+        assertEquals(sha1(content), Hashes.fileHex(new File(game, "mods/a.jar"), "SHA-1"));
+        assertEquals("both addresses, twice, then the first again", 5, tried.size());
+        assertEquals("[500, 1000]", waits.waited.toString());
+
+        // A file nobody has is not waited for, and neither is one that came wrong.
+        File other = tmp.newFolder("missing");
+        tried.clear();
+        waits.waited.clear();
+        for (PackDownloader.Transport refusing : new PackDownloader.Transport[]{
+                (url, destination, maxBytes, progress) -> {
+                    tried.add(url);
+                    throw new HttpStatusException(404, url);
+                },
+                (url, destination, maxBytes, progress) -> {
+                    tried.add(url);
+                    try (FileOutputStream out = new FileOutputStream(destination)) {
+                        out.write("tampered!".getBytes(StandardCharsets.UTF_8));
+                    }
+                }}) {
+            try {
+                PackDownloader.downloadAll(other, plan(manifest, other, null).downloads, refusing, null, 1, waits);
+                fail("downloaded");
+            } catch (IOException e) {
+                assertTrue(e.getMessage(), e.getMessage().contains("mods/a.jar"));
+            }
+        }
+        assertEquals(4, tried.size());
+        assertTrue(waits.waited.isEmpty());
+    }
+
+    /** A clock for the downloader's waits that does not wait. */
+    private static final class Waits implements gg.projects.mobile.net.Patience.Clock {
+        final List<Long> waited = java.util.Collections.synchronizedList(new ArrayList<>());
+
+        @Override
+        public long now() {
+            return 0;
+        }
+
+        @Override
+        public void sleep(long ms) {
+            waited.add(ms);
+        }
+    }
+
+    @Test
     public void downloaderRejectsWrongContent() throws Exception {
         PackManifest manifest = TestPacks.manifest(list(file("mods/a.jar", "expected")), TestPacks.ext());
         File game = tmp.newFolder("bad");

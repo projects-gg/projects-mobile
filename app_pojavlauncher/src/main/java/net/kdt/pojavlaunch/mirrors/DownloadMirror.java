@@ -4,6 +4,8 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
+import gg.projects.mobile.content.HttpStatusException;
+
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
@@ -37,11 +39,12 @@ public class DownloadMirror {
      */
     public static void downloadFileMirrored(int downloadClass, String urlInput, File outputFile,
                                             @Nullable byte[] buffer, Tools.DownloaderFeedback monitor) throws IOException {
-        try {
-            DownloadUtils.downloadFileMonitored(getMirrorMapping(downloadClass, urlInput),
-                    outputFile, buffer, monitor);
+        // Projects fork (PHONE-058): without a mirror a missing file is not asked for twice.
+        String mirrorUrl = getMirrorMapping(downloadClass, urlInput);
+        if (!mirrorUrl.equals(urlInput)) try {
+            DownloadUtils.downloadFileMonitored(mirrorUrl, outputFile, buffer, monitor);
             return;
-        }catch (FileNotFoundException e) {
+        }catch (FileNotFoundException | HttpStatusException e) {
             Log.w("DownloadMirror", "Cannot find the file on the mirror", e);
             Log.i("DownloadMirror", "Falling back to default source");
         }
@@ -57,15 +60,8 @@ public class DownloadMirror {
      * @param outputFile The output file for the download
      */
     public static void downloadFileMirrored(int downloadClass, String urlInput, File outputFile) throws IOException {
-        try {
-            DownloadUtils.downloadFile(getMirrorMapping(downloadClass, urlInput),
-                    outputFile);
-            return;
-        }catch (FileNotFoundException e) {
-            Log.w("DownloadMirror", "Cannot find the file on the mirror", e);
-            Log.i("DownloadMirror", "Falling back to default source");
-        }
-        DownloadUtils.downloadFile(urlInput, outputFile);
+        // Projects fork (PHONE-058): these small files ride out a broken line like the big ones.
+        downloadFileMirrored(downloadClass, urlInput, outputFile, null, (curr, max) -> {});
     }
 
     /**

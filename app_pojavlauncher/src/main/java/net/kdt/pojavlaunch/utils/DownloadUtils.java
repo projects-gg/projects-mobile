@@ -9,6 +9,8 @@ import java.net.*;
 import java.nio.charset.*;
 import java.util.concurrent.Callable;
 
+import gg.projects.mobile.content.HttpStatusException;
+import gg.projects.mobile.net.PatientDownload;
 import net.kdt.pojavlaunch.*;
 import org.apache.commons.io.*;
 
@@ -32,8 +34,7 @@ public class DownloadUtils {
             conn.setDoInput(true);
             conn.connect();
             if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
-                throw new IOException("Server returned HTTP " + conn.getResponseCode()
-                        + ": " + conn.getResponseMessage());
+                throw new HttpStatusException(conn.getResponseCode(), url.toString());
             }
             is = conn.getInputStream();
             IOUtils.copy(is, os);
@@ -73,24 +74,13 @@ public class DownloadUtils {
     public static void downloadFileMonitored(String urlInput, File outputFile, @Nullable byte[] buffer,
                                              Tools.DownloaderFeedback monitor) throws IOException {
         FileUtils.ensureParentDirectory(outputFile);
-
-        HttpURLConnection conn = (HttpURLConnection) new URL(urlInput).openConnection();
-        conn.setConnectTimeout(TIME_OUT);
-        conn.setReadTimeout(TIME_OUT);
-        InputStream readStr = conn.getInputStream();
-        try (FileOutputStream fos = new FileOutputStream(outputFile)) {
-            int current;
-            int overall = 0;
-            int length = conn.getContentLength();
-
-            if (buffer == null) buffer = new byte[65535];
-
-            while ((current = readStr.read(buffer)) != -1) {
-                overall += current;
-                fos.write(buffer, 0, current);
-                monitor.updateProgress(overall, length);
-            }
-            conn.disconnect();
+        // Projects fork (PHONE-058): a line that breaks is ridden out and the file goes on from where it stopped;
+        // upstream gave up at the first dropped transfer, and the whole game download with it.
+        try {
+            PatientDownload.toFile(urlInput, outputFile, buffer,
+                    (done, total) -> monitor.updateProgress((int) done, (int) total));
+        } catch (FileNotFoundException | HttpStatusException e) {
+            throw e; // the server's answer, for the mirror's fallback
         } catch (IOException e) {
             throw new IOException("Unable to download from " + urlInput, e);
         }

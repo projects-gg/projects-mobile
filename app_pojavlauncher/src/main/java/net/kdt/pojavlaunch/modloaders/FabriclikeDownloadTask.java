@@ -44,7 +44,9 @@ public class FabriclikeDownloadTask implements Runnable, Tools.DownloaderFeedbac
     }
 
     private boolean runCatching() throws IOException{
-        String fabricJson = DownloadUtils.downloadString(mUtils.createJsonDownloadUrl(mGameVersion, mLoaderVersion));
+        // Projects fork (PHONE-058): a connection that drops here is waited for.
+        String fabricJson = gg.projects.mobile.net.Patience.retry(
+                () -> DownloadUtils.downloadString(mUtils.createJsonDownloadUrl(mGameVersion, mLoaderVersion)));
         String versionId;
         try {
             JSONObject fabricJsonObject = new JSONObject(fabricJson);

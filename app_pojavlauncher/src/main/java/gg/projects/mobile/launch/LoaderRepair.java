@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 import gg.projects.mobile.content.AtomicFiles;
+import gg.projects.mobile.net.Patience;
 
 /**
  * M18: puts a Fabric or Quilt version JSON in place from the loader's own server ({@link LoaderJson}),
@@ -35,7 +36,7 @@ public final class LoaderRepair {
         LoaderJson.Id id = LoaderJson.parse(versionId);
         if (id == null) throw new IOException("not a Fabric or Quilt version: " + versionId);
         FabriclikeUtils utils = id.quilt ? FabriclikeUtils.QUILT_UTILS : FabriclikeUtils.FABRIC_UTILS;
-        String json = DownloadUtils.downloadString(utils.createJsonDownloadUrl(id.minecraft, id.loader));
+        String json = Patience.retry(() -> DownloadUtils.downloadString(utils.createJsonDownloadUrl(id.minecraft, id.loader)));
         if (!LoaderJson.usable(json, versionId)) {
             throw new IOException("the " + utils.getName() + " server sent no usable version JSON for " + versionId);
         }

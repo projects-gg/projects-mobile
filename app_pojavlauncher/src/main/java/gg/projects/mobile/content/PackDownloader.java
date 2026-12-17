@@ -1,5 +1,9 @@
 package gg.projects.mobile.content;
 
+import androidx.annotation.Nullable;
+
+import gg.projects.mobile.net.Patience;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -17,7 +21,8 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Downloads planned pack files: every URL of a file is tried in order, the result is verified
- * (size, SHA-1 and SHA-512 when the manifest has it) and moved into place atomically. Either all
+ * (size, SHA-1 and SHA-512 when the manifest has it) and moved into place atomically. When the line
+ * broke on the way the URLs are gone through again after a wait ({@link Patience}). Either all
  * downloads succeed or the call fails; renames, deletions and the new pack state are the next
  * step ({@link PackSyncApplier}).
  */
@@ -33,8 +38,13 @@ public final class PackDownloader {
         void download(String url, File destination, long maxBytes, Progress progress) throws IOException;
     }
 
-    public static void downloadAll(final File gameDir, List<PackSyncPlanner.Download> downloads, final Transport transport,
-                                   final Progress progress, int threads) throws IOException {
+    public static void downloadAll(File gameDir, List<PackSyncPlanner.Download> downloads, Transport transport,
+                                   Progress progress, int threads) throws IOException {
+        downloadAll(gameDir, downloads, transport, progress, threads, null);
+    }
+
+    static void downloadAll(final File gameDir, List<PackSyncPlanner.Download> downloads, final Transport transport,
+                            final Progress progress, int threads, @Nullable final Patience.Clock clock) throws IOException {
         long total = 0;
         for (PackSyncPlanner.Download download : downloads) total += Math.max(0, download.size);
         final long totalBytes = total;
@@ -56,7 +66,7 @@ public final class PackDownloader {
                                 reported = fileBytes;
                                 if (progress != null) progress.onProgress(done.get(), totalBytes);
                             }
-                        });
+                        }, clock);
                     } catch (IOException e) {
                         failed.set(true);
                         throw e;
@@ -84,7 +94,8 @@ public final class PackDownloader {
         }
     }
 
-    private static void fetch(File gameDir, PackSyncPlanner.Download download, Transport transport, Progress progress) throws IOException {
+    private static void fetch(File gameDir, PackSyncPlanner.Download download, Transport transport, Progress progress,
+                              @Nullable Patience.Clock clock) throws IOException {
         File target = new File(gameDir, download.path);
         File parent = target.getParentFile();
         if (parent != null && !parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) {
@@ -93,19 +104,33 @@ public final class PackDownloader {
         File tmp = new File(parent, target.getName() + ".projects-download");
         long maxBytes = download.size > 0 ? download.size : 1L << 31;
         IOException last = null;
-        for (String url : download.urls) {
-            try {
-                transport.download(url, tmp, maxBytes, progress);
-                verify(tmp, download);
-                if (target.exists() && !target.delete()) throw new IOException("cannot replace " + target);
-                if (!tmp.renameTo(target)) throw new IOException("cannot move " + tmp + " to " + target);
-                return;
-            } catch (IOException e) {
-                last = e;
-                //noinspection ResultOfMethodCallIgnored
-                tmp.delete();
-                progress.onProgress(0, 0);
+        try (Patience patience = new Patience(clock)) {
+            while (true) {
+                IOException passing = null;
+                for (String url : download.urls) {
+                    try {
+                        transport.download(url, tmp, maxBytes, (done, total) -> {
+                            patience.alive();
+                            progress.onProgress(done, total);
+                        });
+                        verify(tmp, download);
+                        if (target.exists() && !target.delete()) throw new IOException("cannot replace " + target);
+                        if (!tmp.renameTo(target)) throw new IOException("cannot move " + tmp + " to " + target);
+                        return;
+                    } catch (IOException e) {
+                        last = e;
+                        if (Patience.mayPass(e)) passing = e;
+                        //noinspection ResultOfMethodCallIgnored
+                        tmp.delete();
+                        progress.onProgress(0, 0);
+                    }
+                }
+                if (passing == null) break;
+                last = passing;
+                patience.failed(passing);
             }
+        } catch (IOException e) {
+            last = e;
         }
         throw new IOException("could not download " + download.path + (last == null ? "" : ": " + last.getMessage()), last);
     }

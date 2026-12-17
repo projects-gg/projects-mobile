@@ -321,6 +321,8 @@
     <string name="projects_modkey_no_mod">%1$s bu profilde yüklü değil.</string>
     <!-- M16: the start's file check before the game opens (files only checked, nothing downloaded). -->
     <string name="projects_check_files">Oyun dosyaları denetleniyor… (%1$d/%2$d)</string>
+    <!-- PHONE-058: the same line while every download waits for the connection to come back. -->
+    <string name="projects_files_waiting">Bağlantı koptu, yeniden bağlanılıyor…</string>
     <!-- M17: one tap fixes the mods' clashing keys an options.txt saved before 0.1.6 still has. -->
     <string name="projects_keyfix_title">Bazı mod tuşları çakışıyor</string>
     <string name="projects_keyfix_body">Bir tuşa basınca iki eylem birden çalışıyor.</string>
