@@ -438,7 +438,7 @@ public final class Tools {
         String[] launchArgs = getMinecraftClientArgs(minecraftAccount, versionInfo, gamedir);
         // Projects fork: the Projects profile joins play.projects.gg on start
         launchArgs = gg.projects.mobile.launch.ProjectsLaunchHook.applyAutoJoin(launchArgs, versionInfo);
-        // Projects fork: 26.2 and 26.3 try Vulkan first, as they always ended up with on a phone
+        // Projects fork: 26.3 tries Vulkan first, as it always ended up with on a phone
         launchArgs = gg.projects.mobile.launch.GraphicsBackend.apply(launchArgs,
                 versionInfo.inheritsFrom != null ? versionInfo.inheritsFrom : versionInfo.id, gamedir);
 

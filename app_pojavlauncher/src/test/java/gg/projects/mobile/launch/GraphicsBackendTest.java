@@ -20,14 +20,14 @@ public class GraphicsBackendTest {
 
     @Test
     public void theVersionsThatTryOpenGlFirstAreToldVulkanFirst() {
-        for (String version : new String[] {"26.2", "26.2.1", "26.3", "26.3.2", "26.3-pre-2", "26.2-snapshot-4"}) {
+        for (String version : new String[] {"26.3", "26.3.2", "26.3-pre-2", "26.3-snapshot-4"}) {
             assertArrayEquals(version, VULKAN_FIRST, GraphicsBackend.apply(ARGS, version, ""));
         }
     }
 
     @Test
     public void everyOtherVersionIsLeftAlone() {
-        for (String version : new String[] {"26.1.2", "26.4", "26.4.1", "26.20", "26.30.1", "27.2", "1.21.11", "1.8.9", "25w41a", ""}) {
+        for (String version : new String[] {"26.2", "26.2.1", "26.1.2", "26.4", "26.4.1", "26.20", "26.30.1", "27.2", "1.21.11", "1.8.9", "25w41a", ""}) {
             assertSame(version, ARGS, GraphicsBackend.apply(ARGS, version, ""));
         }
         assertSame(ARGS, GraphicsBackend.apply(ARGS, null, ""));
