@@ -41,6 +41,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -52,6 +53,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 import gg.projects.mobile.launch.CheckedFiles;
+import gg.projects.mobile.launch.JnaVersions;
 
 public class MinecraftDownloader {
     // Projects fork (M16): the start's file check in two passes. Upstream hashed every file (some
@@ -342,13 +344,26 @@ public class MinecraftDownloader {
     }
 
     private void extractNatives(String versionName) throws IOException {
-        if(mDeclaredNatives.isEmpty()) return;
+        File targetDirectory = new File(Tools.DIR_CACHE, "natives/"+versionName);
+        // Projects fork (PHONE-058): these downloads may fail without stopping the start (skipIfFailed), but
+        // upstream then stopped it here at the missing file. Without one the game uses the JNA natives in the
+        // app, as long as no empty folder takes their place (jna.boot.library.path, set in Tools).
+        for (Iterator<File> i = mDeclaredNatives.iterator(); i.hasNext(); ) {
+            File source = i.next();
+            if (source.isFile()) continue;
+            Log.w("MinecraftDownloader", "No natives in " + source.getName() + ": the app's own are used");
+            i.remove();
+        }
+        if(mDeclaredNatives.isEmpty()) {
+            //noinspection ResultOfMethodCallIgnored
+            targetDirectory.delete(); // Only an empty folder (a start that stopped here before) goes.
+            return;
+        }
         int totalCount = mDeclaredNatives.size();
 
         ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 0,
                 R.string.newdl_extracting_native_libraries, 0, totalCount);
 
-        File targetDirectory = new File(Tools.DIR_CACHE, "natives/"+versionName);
         FileUtils.ensureDirectory(targetDirectory);
         NativesExtractor nativesExtractor = new NativesExtractor(targetDirectory);
         int extractedCount = 0;
@@ -467,14 +482,16 @@ public class MinecraftDownloader {
     }
 
     /**
-     * Schedule the download of an AAR library containing the required natives, for later extraction
+     * Schedule the download of the AAR with a JNA library's Android natives, for later extraction
      * and adding to the library path.
+     * Projects fork (PHONE-058): Mojang's own build ("5.19.1-mojang", Minecraft 26.4) has no AAR, so
+     * a vendor's build takes the natives of the version it was built from (JnaVersions).
      * @param baseRepository the source Maven repository to download from.
-     * @param dependentLibrary the DependentLibrary to get the path from
+     * @param dependentLibrary the JNA library
      * @throws IOException in case if download scheduling fails.
      */
     private void scheduleNativeLibraryDownload(String baseRepository, DependentLibrary dependentLibrary) throws IOException {
-        String path = FileUtils.removeExtension(Tools.artifactToPath(dependentLibrary)) + ".aar";
+        String path = JnaVersions.nativesPath(dependentLibrary.name.split(":")[2]);
         String downloadUrl = baseRepository + path;
         File targetPath = new File(Tools.DIR_HOME_LIBRARY, path);
         mDeclaredNatives.add(targetPath);

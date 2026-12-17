@@ -2,6 +2,9 @@ package gg.projects.mobile.launch;
 
 import androidx.annotation.Nullable;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
  * M8 (mobile.md "16 KB page size"): the JNA a game version runs on the phone ({@code Tools.preProcessLibraries}). Its
  * Android natives come from the JNA AAR of the same version, which the downloader takes per game version and the game
@@ -10,6 +13,7 @@ import androidx.annotation.Nullable;
  * compat mode); 5.17.0 and later are. So JNA 5.14 to 5.16, whose native interface is 7.0.x like 5.17's, run as 5.17.0
  * (its jar and its natives). Upstream's rule stays for the old ones: below 5.13, 5.13.0 (LabyMod 1.8.9, Forge 1.12.2,
  * oshi); 5.12 and 5.13 natives keep their RELRO page until a jar update (native interface 6.x). Pure, with tests.
+ * PHONE-058: a vendor's build of a JNA ("5.19.1-mojang") takes the natives of the version it was built from.
  */
 public final class JnaVersions {
     private JnaVersions() {}
@@ -31,6 +35,26 @@ public final class JnaVersions {
         if (v[0] < 5 || (v[0] == 5 && v[1] < 13)) return LEGACY;
         if (v[0] == 5 && v[1] >= 14 && v[1] <= 16) return ALIGNED;
         return null;
+    }
+
+    /** A vendor's build of a version: "5.19.1-mojang", "5.19.1+build.2". */
+    private static final Pattern VENDOR_BUILD = Pattern.compile("(\\d+(?:\\.\\d+)+)[-+].+");
+
+    /**
+     * The JNA version whose Android natives go with a {@code version}'s jar. Minecraft 26.4 and later ask for Mojang's
+     * own build, "5.19.1-mojang": the same classes and native interface as 5.19.1 with the Windows libraries signed
+     * again. It has no AAR anywhere, and the start of every 26.4 game stopped at the missing file (0.5.7 and before);
+     * 5.19.1's is the right one.
+     */
+    public static String nativesVersion(String version) {
+        Matcher vendor = VENDOR_BUILD.matcher(version.trim());
+        return vendor.matches() ? vendor.group(1) : version.trim();
+    }
+
+    /** The path in a Maven repository of the AAR with {@code version}'s Android natives. */
+    public static String nativesPath(String version) {
+        String natives = nativesVersion(version);
+        return "net/java/dev/jna/jna/" + natives + "/jna-" + natives + ".aar";
     }
 
     /** The SHA-1 of a replacement's jar ({@link #replacement} only gives these two). */

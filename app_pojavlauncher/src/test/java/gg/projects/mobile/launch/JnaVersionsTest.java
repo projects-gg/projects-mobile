@@ -34,6 +34,18 @@ public class JnaVersionsTest {
         assertEquals("a suffix after the minor", "5.17.0", JnaVersions.replacement("5.15-jpms"));
     }
 
+    /** PHONE-058: Minecraft 26.4 asks for Mojang's own build of JNA, which has no Android natives of its own. */
+    @Test
+    public void aVendorsBuildTakesTheNativesOfItsVersion() {
+        assertNull("the jar stays Mojang's", JnaVersions.replacement("5.19.1-mojang"));
+        assertEquals("5.19.1", JnaVersions.nativesVersion("5.19.1-mojang"));
+        assertEquals("net/java/dev/jna/jna/5.19.1/jna-5.19.1.aar", JnaVersions.nativesPath("5.19.1-mojang"));
+        assertEquals("5.20.0", JnaVersions.nativesVersion("5.20.0+build.2"));
+        assertEquals("net/java/dev/jna/jna/5.17.0/jna-5.17.0.aar", JnaVersions.nativesPath("5.17.0"));
+        assertEquals("net/java/dev/jna/jna/5.13.0/jna-5.13.0.aar", JnaVersions.nativesPath(" 5.13.0 "));
+        assertEquals("an odd one stays as it is", "five-mojang", JnaVersions.nativesVersion("five-mojang"));
+    }
+
     @Test
     public void theReplacementsJarIsTheOneAtMavenCentral() {
         assertEquals("net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar", JnaVersions.path("5.17.0"));
