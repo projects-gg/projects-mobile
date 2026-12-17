@@ -51,6 +51,8 @@
     <string name="projects_social_sign_in">Sign In with Discord</string>
     <string name="projects_social_waiting">Approve Discord in your browser</string>
     <string name="projects_social_waiting_note">Once you approve, you\'ll continue here.</string>
+    <!-- AUTH-HANDOFF: the waiting step takes long: the button on the browser's page. -->
+    <string name="projects_social_waiting_hint">If you approved it, press \"Back to Projects Launcher\" in your browser.</string>
     <string name="projects_social_reopen">Open the Browser Again</string>
     <string name="projects_social_cancel">Cancel</string>
     <string name="projects_social_signing_in">Signing in</string>
@@ -848,6 +850,7 @@
     <string name="projects_sign_in_body_both">You sign in with your Discord or Microsoft account. Your friends see your name, profile picture and what you\'re playing. Your email and password never reach us.</string>
     <string name="projects_sign_in_waiting_microsoft">Sign in to Microsoft in your browser</string>
     <string name="projects_sign_in_waiting_microsoft_note">Once you\'re in, you\'ll continue here.</string>
+    <string name="projects_sign_in_waiting_microsoft_hint">If you signed in, press \"Back to Projects Launcher\" in your browser.</string>
     <string name="projects_sign_in_microsoft_safety">Only enter your password on Microsoft\'s own page.</string>
     <string name="projects_sign_in_provider_off">You can\'t sign in with %1$s right now. Try another way.</string>
     <string name="projects_social_pill_sign_in">Sign In</string>
@@ -887,6 +890,48 @@
     <string name="projects_identity_note_removed">%1$s was removed from your account.</string>
     <string name="projects_identity_note_not_you">If it wasn\'t you, remove it.</string>
     <string name="projects_identity_open">See Linked Accounts</string>
+    <!-- HESAP-KURTARMA: the account a way in to link belongs to, and the merge into this one. -->
+    <string name="projects_merge_lead">This %1$s account is linked to another Projects account:</string>
+    <string name="projects_merge_created">Created on %1$s</string>
+    <string name="projects_merge_last_seen">Last used on %1$s</string>
+    <string name="projects_merge_ways">Signs in with %1$s</string>
+    <string name="projects_merge_two">%1$s and %2$s</string>
+    <string name="projects_merge_brings">Moves to This Account</string>
+    <string name="projects_merge_brings_way">Signing in with %1$s</string>
+    <plurals name="projects_merge_brings_friends">
+        <item quantity="one">%1$d friend</item>
+        <item quantity="other">%1$d friends</item>
+    </plurals>
+    <plurals name="projects_merge_brings_crews">
+        <item quantity="one">%1$d crew</item>
+        <item quantity="other">%1$d crews</item>
+    </plurals>
+    <plurals name="projects_merge_brings_badges">
+        <item quantity="one">%1$d badge</item>
+        <item quantity="other">%1$d badges</item>
+    </plurals>
+    <string name="projects_merge_brings_minecraft">Minecraft link and Projects skin</string>
+    <string name="projects_merge_action">Merge Accounts</string>
+    <string name="projects_merge_merging">Merging</string>
+    <string name="projects_merge_ok">OK</string>
+    <string name="projects_merge_confirm_title">Merge the accounts?</string>
+    <string name="projects_merge_confirm_body">%1$s will be closed, and its friends and crews move to this account. Its messages are deleted. This can\'t be undone.</string>
+    <string name="projects_merge_other_ways">That account also signs in with %1$s. To merge, first remove %2$s from it:</string>
+    <string name="projects_merge_other_ways_any">That account also signs in another way. To merge, first remove %1$s from it:</string>
+    <string name="projects_merge_step_sign_in">Sign in to that account with %1$s.</string>
+    <string name="projects_merge_step_sign_in_any">Sign in to that account its other way.</string>
+    <string name="projects_merge_step_remove">Remove %1$s under Linked Accounts.</string>
+    <string name="projects_merge_step_link">Come back to this account and link your %1$s account again.</string>
+    <string name="projects_merge_other_ways_help">If you can\'t get into that account, write to the support channel.</string>
+    <string name="projects_merge_restricted">One of the accounts is suspended or banned. Only staff can merge them, so write to the support channel.</string>
+    <string name="projects_merge_staff">Only staff can merge these accounts, so write to the support channel.</string>
+    <string name="projects_merge_support_discord">Go to the Discord Support Channel</string>
+    <string name="projects_merge_support_page">Go to the Support Page</string>
+    <string name="projects_merge_done">Accounts merged. %1$s is now linked to this account.</string>
+    <string name="projects_merge_stale">Something changed on one of the accounts meanwhile. Try linking your %1$s account again.</string>
+    <string name="projects_merge_too_many">Too many tries. Try again in a bit.</string>
+    <string name="projects_merge_offline">Can\'t connect right now. Try again in a moment.</string>
+    <string name="projects_merge_failed">Couldn\'t merge the accounts. Try again in a bit.</string>
     <string name="projects_limited_body_account">Because your account is new, until %1$s:</string>
     <plurals name="projects_limited_no_crew_account">
         <item quantity="one">Because your account is new, you can\'t create a crew yet. It opens in %d day.</item>

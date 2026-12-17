@@ -175,6 +175,19 @@ public final class SocialApi {
         return me;
     }
 
+    /**
+     * HESAP-KURTARMA: {@code POST /v1/me/identities/merge {offer}} → {@code {me}}: the account of a refused link's
+     * offer merged into this one.
+     */
+    @WorkerThread
+    public JsonObject mergeIdentities(String offer) throws SocialProblem {
+        JsonObject body = new JsonObject();
+        body.addProperty("offer", offer);
+        JsonObject me = Json.obj(require(send("POST", "v1/me/identities/merge", body, true, false)), "me");
+        if (me == null) throw SocialProblem.unavailable("merge without me");
+        return me;
+    }
+
     private static JsonObject identityBody(String provider, String challenge) {
         JsonObject body = new JsonObject();
         body.addProperty("provider", provider);

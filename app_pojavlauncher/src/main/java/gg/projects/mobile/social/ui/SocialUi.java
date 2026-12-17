@@ -310,6 +310,15 @@ public final class SocialUi {
         }
     }
 
+    /**
+     * Under "Tarayıcıda Discord'u onaylayın": what happens next; AUTH-HANDOFF: once it takes long, the button on the
+     * browser's page that brings the player back (a browser may ask first, and a dismissed question is lost).
+     */
+    public static int waitingNote(boolean microsoft, boolean late) {
+        if (late) return microsoft ? R.string.projects_sign_in_waiting_microsoft_hint : R.string.projects_social_waiting_hint;
+        return microsoft ? R.string.projects_sign_in_waiting_microsoft_note : R.string.projects_social_waiting_note;
+    }
+
     /** SOC-ID: the account's own age limits it ("Hesabın yeni olduğu için"), not a Discord account's. */
     public static boolean accountAge(Context context) {
         gg.projects.mobile.social.SocialModel.Me me = SocialService.get(context).state().me();

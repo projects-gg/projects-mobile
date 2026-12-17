@@ -231,6 +231,8 @@ public final class SocialService implements ProjectsContent.Listener, PresenceCo
     private boolean mAfterKeptRefresh;
     private boolean mAfterKeptForce;
 
+    /** HESAP-KURTARMA: the settings open under the browser's answer; after this the player is elsewhere. */
+    private static final long MERGE_LINE_AFTER_MS = 2_500;
     /** SOC-ID: how long the ways in read from the service count (the sign-in and "Bağlı hesaplar" read them again after). */
     private static final long OPTIONS_FRESH_MS = 10 * 60_000;
     /** SOC-ID: the ways in the service offers ({@code GET /v1/auth/providers}), as last read (kept between starts). */
@@ -253,6 +255,10 @@ public final class SocialService implements ProjectsContent.Listener, PresenceCo
     @Nullable
     private String mOwnIdentityNote;
     private long mOwnIdentityNoteSince;
+    /** HESAP-KURTARMA: the account a refused link's way in is on, while "Bağlı Hesaplar" shows its card. */
+    private final MergeCard mMerge = new MergeCard();
+    /** HESAP-KURTARMA: "Bağlı Hesaplar" is on screen (its card says what a refused link met). */
+    private boolean mIdentitiesShown;
 
     private SocialService(Context app) {
         mApp = app;
@@ -419,6 +425,16 @@ public final class SocialService implements ProjectsContent.Listener, PresenceCo
     /** Friends are on (the signed config or a debug override); nothing of the feature shows otherwise. */
     public boolean enabled() {
         return mConfigFriends || mDebug.forceFriends;
+    }
+
+    /** AUTH-HANDOFF: the browser step takes long: the waiting screens name the button on its page. */
+    public boolean signInLate() {
+        return mSignIn.late(nowSeconds());
+    }
+
+    /** The waiting screens look again once {@link #signInLate} may hold. */
+    private void sayWhenLate() {
+        mMain.postDelayed(this::changed, (SignInFlow.LATE_SECONDS + 1) * 1000);
     }
 
     public SignInStatus signInStatus() {
@@ -1273,6 +1289,7 @@ public final class SocialService implements ProjectsContent.Listener, PresenceCo
                     mStore.save(null, null, null, attempt);
                     mSignInStatus = SignInStatus.WAITING;
                     changed();
+                    sayWhenLate();
                     openSignInPage(pageHost(activity), attempt);
                 });
             } catch (SocialProblem problem) {
@@ -1474,8 +1491,10 @@ public final class SocialService implements ProjectsContent.Listener, PresenceCo
 
     private void startIdentity(final Activity activity, final String provider, final SignInFlow.Purpose purpose) {
         final String token = mToken;
-        if (token == null || !SignInFlow.isProvider(provider) || identityStatus() != IdentityStatus.IDLE) return;
+        if (token == null || !SignInFlow.isProvider(provider) || identityStatus() != IdentityStatus.IDLE || mMerge.busy()) return;
         final SignInFlow.Attempt made = SignInFlow.make(mRandom, nowSeconds(), provider, purpose);
+        // HESAP-KURTARMA: a new link brings its own answer.
+        if (purpose == SignInFlow.Purpose.LINK) mMerge.clear();
         mSignIn.reset();
         mIdentityStatus = IdentityStatus.STARTING;
         mIdentityProvider = provider;
@@ -1513,6 +1532,7 @@ public final class SocialService implements ProjectsContent.Listener, PresenceCo
                     mSignIn.waitFor(attempt);
                     keepSession(null, null);
                     changed();
+                    sayWhenLate();
                     openSignInPage(pageHost(activity), attempt);
                 });
             } catch (final SocialProblem problem) {
@@ -1563,6 +1583,10 @@ public final class SocialService implements ProjectsContent.Listener, PresenceCo
                     mIdentityStatus = IdentityStatus.IDLE;
                     if (mSignIn.phase() == SignInFlow.Phase.CLAIMING) mSignIn.reset();
                     if (!token.equals(mToken)) return;
+                    if (problem.merge != null && attempt.purpose == SignInFlow.Purpose.LINK) {
+                        mergeOffered(problem, attempt.provider);
+                        return;
+                    }
                     changed();
                     if (!sessionProblem(problem)) identityProblem(problem, attempt.provider);
                 });
@@ -1574,15 +1598,28 @@ public final class SocialService implements ProjectsContent.Listener, PresenceCo
 
     /** A link or a removal is done: the profile the service answered with, its own note quietly seen, a short line. */
     private void identityDone(SignInFlow.Attempt attempt, JsonObject meJson) {
+        boolean linked = attempt.purpose == SignInFlow.Purpose.LINK;
+        if (!identitiesChanged(linked ? SocialModel.ModNotice.IDENTITY_LINKED : SocialModel.ModNotice.IDENTITY_REMOVED,
+                attempt.provider, attempt.startedAt, meJson)) return;
+        Context context = LanguageManager.wrap(mApp);
+        String name = providerName(attempt.provider);
+        SocialUi.toast(context, linked ? context.getString(R.string.projects_identity_linked_toast, name)
+                : context.getString(R.string.projects_identity_removed_toast, name));
+    }
+
+    /**
+     * The profile after a change of the ways in made on this phone; the service's note about it ({@code note}, since
+     * {@code since}) is no news here. False when the answer held no profile (it is read again).
+     */
+    private boolean identitiesChanged(String note, String provider, long since, JsonObject meJson) {
         Me me = Me.read(meJson);
         if (me == null) {
             changed();
             refreshMeOnly();
-            return;
+            return false;
         }
-        boolean linked = attempt.purpose == SignInFlow.Purpose.LINK;
-        mOwnIdentityNote = (linked ? SocialModel.ModNotice.IDENTITY_LINKED : SocialModel.ModNotice.IDENTITY_REMOVED) + ":" + attempt.provider;
-        mOwnIdentityNoteSince = attempt.startedAt;
+        mOwnIdentityNote = note + ":" + provider;
+        mOwnIdentityNoteSince = since;
         mPrefs.setOwnIdentityNote(mOwnIdentityNote, mOwnIdentityNoteSince);
         mState.setMe(me);
         keepSession(me.profile.id, meJson);
@@ -1592,10 +1629,116 @@ public final class SocialService implements ProjectsContent.Listener, PresenceCo
         Set<String> own = new HashSet<>();
         for (SocialModel.ModNotice n : me.notices) if (ownIdentityNote(n)) own.add(n.id);
         hideOwnNotes(own);
+        return true;
+    }
+
+    // ---- HESAP-KURTARMA: the merge card under "Bağlı Hesaplar" ----
+
+    /** The card of the account a refused link's way in is on ({@link MergeCard#offer}: null while there is none). */
+    public MergeCard mergeCard() {
+        return mMerge;
+    }
+
+    /** "Bağlı Hesaplar" is on screen or not. */
+    @MainThread
+    public void setIdentitiesShown(boolean shown) {
+        mIdentitiesShown = shown;
+    }
+
+    /** The refused link's card; a player who is elsewhere by now gets the line with the way there. */
+    private void mergeOffered(final SocialProblem problem, final String provider) {
+        mMerge.show(problem.merge, provider, steadySeconds());
+        final MergeOffer offer = mMerge.offer();
+        changed();
+        mMain.postDelayed(() -> {
+            if (mIdentitiesShown || mMerge.offer() != offer) return;
+            Context context = LanguageManager.wrap(mApp);
+            SocialUi.toastAction(context, SocialUi.identityProblemText(context, problem, provider),
+                    context.getString(R.string.projects_identity_open), () -> {
+                        Activity activity = uiActivity();
+                        if (!(activity instanceof androidx.fragment.app.FragmentActivity)) return;
+                        SocialRoutes.set(SocialRoutes.SETTINGS, null);
+                        SocialRoutes.consume((androidx.fragment.app.FragmentActivity) activity);
+                    });
+        }, MERGE_LINE_AFTER_MS);
+    }
+
+    /** "Vazgeçin" or "Tamam" on the card. */
+    @MainThread
+    public void dismissMerge() {
+        if (mMerge.busy()) return;
+        mMerge.clear();
+        changed();
+    }
+
+    /** "Hesapları Birleştirin" after its question: the other account's way in, friends and crews come to this one. */
+    @MainThread
+    public void mergeAccounts() {
+        final String token = mToken;
+        if (token == null || mMerge.busy()) return;
+        final String provider = mMerge.provider();
+        if (mMerge.expired(steadySeconds())) {
+            mMerge.clear();
+            changed();
+            mergeProblem(MergeCard.Result.STALE, provider);
+            return;
+        }
+        final String offer = mMerge.begin(steadySeconds());
+        if (offer == null) return;
+        final long since = nowSeconds();
+        changed();
+        change(() -> mApi.mergeIdentities(offer), new Result<JsonObject>() {
+            @Override
+            public void ok(JsonObject me) {
+                // The other account's friends and crews are here now: the lists are read once more.
+                if (mFetching) {
+                    mListChanges++;
+                } else {
+                    mLastFetch = 0;
+                    refresh(false);
+                }
+                Context context = LanguageManager.wrap(mApp);
+                SocialUi.toastLong(context, context.getString(R.string.projects_merge_done, providerName(provider)));
+            }
+
+            @Override
+            public void failed(SocialProblem problem) {
+                MergeCard.Result result = mMerge.failed(problem);
+                changed();
+                // Signed out or restricted: the session's end has its own words.
+                if (problem.kind != SocialProblem.Kind.SIGNED_OUT && !problem.restricted()) mergeProblem(result, provider);
+            }
+        }, me -> {
+            mMerge.clear();
+            identitiesChanged(SocialModel.ModNotice.IDENTITY_LINKED, provider, since, me);
+        });
+    }
+
+    /** Why the accounts were not merged; a refusal is on the card itself. */
+    private void mergeProblem(MergeCard.Result result, String provider) {
         Context context = LanguageManager.wrap(mApp);
-        String name = providerName(attempt.provider);
-        SocialUi.toast(context, linked ? context.getString(R.string.projects_identity_linked_toast, name)
-                : context.getString(R.string.projects_identity_removed_toast, name));
+        switch (result) {
+            case STALE:
+                SocialUi.toastLong(context, context.getString(R.string.projects_merge_stale, providerName(provider)));
+                break;
+            case TOO_MANY:
+                SocialUi.toastLong(context, context.getString(R.string.projects_merge_too_many));
+                break;
+            case OFFLINE:
+                SocialUi.toastLong(context, context.getString(R.string.projects_merge_offline));
+                break;
+            case FAILED:
+                SocialUi.toastLong(context, context.getString(R.string.projects_merge_failed));
+                break;
+            case REFUSED:
+            default:
+                break;
+        }
+    }
+
+    /** Seconds of a clock the player cannot set. */
+    private static long steadySeconds() {
+        return SystemClock.elapsedRealtime() / 1000;
     }
 
     /** What went wrong with a link or a removal, in the player's words. */
@@ -1822,6 +1965,7 @@ public final class SocialService implements ProjectsContent.Listener, PresenceCo
         mMeJson = null;
         mIdentityStatus = IdentityStatus.IDLE;
         mOwnIdentityNote = null;
+        mMerge.clear();
         mUnavailable = false;
         mReplaced = false;
         mLastFetch = 0;

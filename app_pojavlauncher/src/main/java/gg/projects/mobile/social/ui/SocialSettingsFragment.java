@@ -32,6 +32,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 
 import gg.projects.mobile.social.IdentityDays;
+import gg.projects.mobile.social.MergeOffer;
 import gg.projects.mobile.social.PushMessage;
 import gg.projects.mobile.social.SignInFlow;
 import gg.projects.mobile.social.SocialGate;
@@ -61,6 +62,9 @@ public class SocialSettingsFragment extends Fragment implements SocialService.Li
 
     private LinearLayout mList;
     private String mShown = "";
+    /** HESAP-KURTARMA: the merge card brought into view once. */
+    @Nullable
+    private MergeOffer mMergeShown;
     /** BADGES: "Rozetler". */
     private final OwnMarks mOwnMarks = new OwnMarks();
     /** MOB-PARITY: "Profil fotoğrafı" and "Oturumlar". */
@@ -87,6 +91,7 @@ public class SocialSettingsFragment extends Fragment implements SocialService.Li
             return;
         }
         service.addListener(this);
+        service.setIdentitiesShown(true);
         // M053: the ignore list changes from the voice room's person sheet too.
         gg.projects.mobile.social.IgnoreList.addListener(mIgnoreListener);
         // SOC-ID: whether Microsoft can be linked now ("Bağlı hesaplar").
@@ -101,6 +106,7 @@ public class SocialSettingsFragment extends Fragment implements SocialService.Li
     public void onPause() {
         super.onPause();
         SocialService.get(requireContext()).removeListener(this);
+        SocialService.get(requireContext()).setIdentitiesShown(false);
         gg.projects.mobile.social.IgnoreList.removeListener(mIgnoreListener);
     }
 
@@ -142,7 +148,9 @@ public class SocialSettingsFragment extends Fragment implements SocialService.Li
             for (Identity i : me.identities) key.append(i.provider).append(i.linkedOn).append(i.isNew).append(i.hint).append(',');
         }
         key.append('|').append(service.identityStatus()).append(service.identityProvider()).append(service.identityPurpose())
-                .append(service.signInOptions().encode());
+                .append(service.signInOptions().encode()).append(service.signInLate());
+        // HESAP-KURTARMA: the merge card (another answer is another offer object).
+        key.append('|').append(System.identityHashCode(service.mergeCard().offer())).append(service.mergeCard().busy());
         if (key.toString().equals(mShown)) return;
         mShown = key.toString();
         mList.removeAllViews();
@@ -589,19 +597,31 @@ public class SocialSettingsFragment extends Fragment implements SocialService.Li
     /**
      * The account's ways in: each with its mark, its name, "Bu cihaz" on the one this phone signed in with, "Yeni" for 7
      * days after a link, the Discord username or the day it was linked, and "Kaldır" while another one stays; then a
-     * link or a removal on its way (the browser step), or "… hesabını bağla" for each way in the service offers that is
-     * not linked. One link or removal at a time.
+     * link or a removal on its way (the browser step), HESAP-KURTARMA's card after a link that met another account, or
+     * "… hesabını bağla" for each way in the service offers that is not linked. One link or removal at a time.
      */
     private void identities(Context context, final SocialService service, Me me) {
         section(R.string.projects_identity_title);
         SocialService.IdentityStatus status = service.identityStatus();
         boolean busy = status != SocialService.IdentityStatus.IDLE;
         boolean removable = me.identities.size() > 1;
-        for (Identity identity : me.identities) mList.addView(identityRow(context, service, me, identity, removable, busy));
+        boolean merging = service.mergeCard().busy();
+        for (Identity identity : me.identities) mList.addView(identityRow(context, service, me, identity, removable, busy || merging));
         if (busy) {
-            mList.addView(identityWaiting(context, service, status));
+            View waiting = identityWaiting(context, service, status);
+            mList.addView(waiting);
+            bringIntoView(waiting);
             return;
         }
+        MergeOffer taken = service.mergeCard().offer();
+        if (taken != null) {
+            View card = MergeCardView.build(requireActivity(), service, taken);
+            mList.addView(card);
+            if (taken != mMergeShown) bringIntoView(card);
+            mMergeShown = taken;
+            return;
+        }
+        mMergeShown = null;
         for (String provider : new String[]{SignInFlow.DISCORD, SignInFlow.MICROSOFT}) {
             if (me.identity(provider) != null || !service.signInOptions().offers(provider)) continue;
             final String way = provider;
@@ -614,6 +634,11 @@ public class SocialSettingsFragment extends Fragment implements SocialService.Li
             if (mark != null) link.setCompoundDrawablesRelative(mark, null, null, null);
             mList.addView(link);
         }
+    }
+
+    /** The player comes back from the browser to the top of this screen: what became of the link is further down. */
+    private static void bringIntoView(final View view) {
+        view.post(() -> view.requestRectangleOnScreen(new android.graphics.Rect(0, 0, view.getWidth(), view.getHeight())));
     }
 
     /** A way in's own mark: Microsoft's four squares, Discord's symbol in Blurple; {@code widthDp} wide. */
@@ -750,7 +775,7 @@ public class SocialSettingsFragment extends Fragment implements SocialService.Li
             note.setGravity(Gravity.CENTER);
             note.setTextSize(13);
             note.setTextColor(ContextCompat.getColor(context, R.color.projects_ash_400));
-            note.setText(microsoft ? R.string.projects_sign_in_waiting_microsoft_note : R.string.projects_social_waiting_note);
+            note.setText(SocialUi.waitingNote(microsoft, service.signInLate()));
             panel.addView(note);
             if (microsoft) {
                 TextView safety = new TextView(context);

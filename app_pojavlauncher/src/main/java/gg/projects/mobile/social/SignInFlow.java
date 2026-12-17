@@ -28,6 +28,8 @@ import java.util.Locale;
 public final class SignInFlow {
     /** The service's OAuth state lasts this long. */
     public static final long ATTEMPT_SECONDS = 10 * 60;
+    /** AUTH-HANDOFF: after this the waiting screen names the browser page's button (the desktop's 20 seconds). */
+    public static final long LATE_SECONDS = 20;
 
     /** SOC-ID: the ways in the service knows (its provider names). */
     public static final String DISCORD = "discord";
@@ -195,6 +197,11 @@ public final class SignInFlow {
             return false;
         }
         return true;
+    }
+
+    /** AUTH-HANDOFF: the browser has had long enough: the page's own button may be what is left to press. */
+    public boolean late(long nowSeconds) {
+        return waiting(nowSeconds) && mAttempt != null && nowSeconds - mAttempt.startedAt >= LATE_SECONDS;
     }
 
     /** SOC-ID: the attempt that waits for the browser and is about the signed-in account (null: none). */

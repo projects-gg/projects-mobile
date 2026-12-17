@@ -234,6 +234,20 @@ public final class LauncherConfig {
         return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isBoolean() && value.getAsBoolean();
     }
 
+    private static final String DISCORD_URL = "https://projects.gg/discord";
+
+    /** Where a player asks for help: Studio's support link, else the Discord invite. */
+    public static String supportUrl(@androidx.annotation.Nullable LauncherConfig config) {
+        if (config != null && config.links != null && ContentPaths.isHttpsUrl(config.links.support)) return config.links.support;
+        String discord = config == null ? null : config.discordUrl();
+        return discord == null ? DISCORD_URL : discord;
+    }
+
+    /** {@code url} opens Discord (its own addresses and projects.gg's short one). */
+    public static boolean isDiscord(String url) {
+        return url.matches("(?i)https://(([a-z0-9-]+\\.)*discord(app)?\\.(com|gg)(/.*)?|projects\\.gg/discord/?)");
+    }
+
     /** The Discord invite to open, or null when the config has no usable one. */
     public String discordUrl() {
         return links != null && ContentPaths.isHttpsUrl(links.discord) ? links.discord : null;

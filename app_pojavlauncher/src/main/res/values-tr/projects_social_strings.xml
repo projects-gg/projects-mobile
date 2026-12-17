@@ -47,7 +47,9 @@
     <string name="projects_social_privacy_url">https://projects.gg/gizlilik/#arkadaslar</string>
     <string name="projects_social_sign_in">Discord ile Giriş Yap</string>
     <string name="projects_social_waiting">Tarayıcıda Discord\'u onayla</string>
-    <string name="projects_social_waiting_note">Onaylayınca burada devam edersin.</string>
+    <string name="projects_social_waiting_note">Onaylayınca burada devam edersiniz.</string>
+    <!-- AUTH-HANDOFF: the waiting step takes long: the button on the browser's page. -->
+    <string name="projects_social_waiting_hint">Onayladıysanız tarayıcıdaki \"Projects Launcher\'a Dönün\" düğmesine basın.</string>
     <string name="projects_social_reopen">Tarayıcıyı Yeniden Aç</string>
     <string name="projects_social_cancel">Vazgeç</string>
     <string name="projects_social_signing_in">Giriş yapılıyor</string>
@@ -833,7 +835,8 @@
     <string name="projects_sign_in_linked">Microsoft hesabını bağladıysan</string>
     <string name="projects_sign_in_body_both">Discord ya da Microsoft hesabınla giriş yaparsın. Arkadaşların senin adını, profil fotoğrafını ve ne oynadığını görür. E-postan ve şifren bize gelmez.</string>
     <string name="projects_sign_in_waiting_microsoft">Tarayıcıda Microsoft\'a giriş yap</string>
-    <string name="projects_sign_in_waiting_microsoft_note">Giriş yapınca burada devam edersin.</string>
+    <string name="projects_sign_in_waiting_microsoft_note">Giriş yapınca burada devam edersiniz.</string>
+    <string name="projects_sign_in_waiting_microsoft_hint">Giriş yaptıysanız tarayıcıdaki \"Projects Launcher\'a Dönün\" düğmesine basın.</string>
     <string name="projects_sign_in_microsoft_safety">Şifreni yalnız Microsoft\'un kendi sayfasında gir.</string>
     <string name="projects_sign_in_provider_off">Şu an %1$s ile giriş yapılamıyor. Başka bir yolla dene.</string>
     <string name="projects_social_pill_sign_in">Giriş Yap</string>
@@ -872,7 +875,46 @@
     <string name="projects_identity_note_linked">Hesabına %1$s bağlandı.</string>
     <string name="projects_identity_note_removed">Hesabından %1$s bağlantısı kaldırıldı.</string>
     <string name="projects_identity_note_not_you">Sen yapmadıysan kaldır.</string>
-    <string name="projects_identity_open">Bağlı Hesaplara Bak</string>
+    <string name="projects_identity_open">Bağlı Hesaplara Bakın</string>
+    <!-- HESAP-KURTARMA: the account a way in to link belongs to, and the merge into this one. -->
+    <string name="projects_merge_lead">Bu %1$s hesabı başka bir Projects hesabına bağlı:</string>
+    <string name="projects_merge_created">%1$s açıldı</string>
+    <string name="projects_merge_last_seen">En son %1$s kullanıldı</string>
+    <string name="projects_merge_ways">%1$s ile giriliyor</string>
+    <string name="projects_merge_two">%1$s ve %2$s</string>
+    <string name="projects_merge_brings">Bu Hesaba Taşınanlar</string>
+    <string name="projects_merge_brings_way">%1$s ile giriş</string>
+    <plurals name="projects_merge_brings_friends">
+        <item quantity="other">%1$d arkadaş</item>
+    </plurals>
+    <plurals name="projects_merge_brings_crews">
+        <item quantity="other">%1$d ekip</item>
+    </plurals>
+    <plurals name="projects_merge_brings_badges">
+        <item quantity="other">%1$d rozet</item>
+    </plurals>
+    <string name="projects_merge_brings_minecraft">Minecraft bağlantısı ve Projects skini</string>
+    <string name="projects_merge_action">Hesapları Birleştirin</string>
+    <string name="projects_merge_merging">Birleştiriliyor</string>
+    <string name="projects_merge_ok">Tamam</string>
+    <string name="projects_merge_confirm_title">Hesaplar birleştirilsin mi?</string>
+    <string name="projects_merge_confirm_body">%1$s hesabı kapanır, arkadaşları ve ekipleri bu hesaba geçer. O hesabın mesajları silinir ve bu geri alınamaz.</string>
+    <string name="projects_merge_other_ways">O hesaba %1$s ile de giriliyor. Birleştirmek için önce o hesaptan %2$s bağlantısını kaldırın:</string>
+    <string name="projects_merge_other_ways_any">O hesaba başka bir yolla da giriliyor. Birleştirmek için önce o hesaptan %1$s bağlantısını kaldırın:</string>
+    <string name="projects_merge_step_sign_in">O hesaba %1$s ile giriş yapın.</string>
+    <string name="projects_merge_step_sign_in_any">O hesaba diğer giriş yoluyla girin.</string>
+    <string name="projects_merge_step_remove">Bağlı Hesaplar\'dan %1$s bağlantısını kaldırın.</string>
+    <string name="projects_merge_step_link">Bu hesaba dönüp %1$s hesabınızı yeniden bağlayın.</string>
+    <string name="projects_merge_other_ways_help">O hesaba giremiyorsanız destek kanalına yazın.</string>
+    <string name="projects_merge_restricted">Hesaplardan biri askıya alınmış ya da yasaklanmış. Bunları yalnız yetkililer birleştirebilir. Destek kanalına yazın.</string>
+    <string name="projects_merge_staff">Bu hesapları yalnız yetkililer birleştirebilir. Destek kanalına yazın.</string>
+    <string name="projects_merge_support_discord">Discord Destek Kanalına Gidin</string>
+    <string name="projects_merge_support_page">Destek Sayfasına Gidin</string>
+    <string name="projects_merge_done">Hesaplar birleştirildi. %1$s artık bu hesaba bağlı.</string>
+    <string name="projects_merge_stale">Bu arada hesaplardan birinde bir şey değişti. %1$s hesabınızı yeniden bağlamayı deneyin.</string>
+    <string name="projects_merge_too_many">Çok fazla denediniz. Biraz sonra tekrar deneyin.</string>
+    <string name="projects_merge_offline">Şu an bağlanılamıyor. Biraz sonra tekrar deneyin.</string>
+    <string name="projects_merge_failed">Hesaplar birleştirilemedi. Biraz sonra tekrar deneyin.</string>
     <string name="projects_limited_body_account">Hesabın yeni olduğu için %1$s tarihine kadar:</string>
     <plurals name="projects_limited_no_crew_account">
         <item quantity="one">Hesabın yeni olduğu için ekip kuramazsın. %d gün sonra açılır.</item>

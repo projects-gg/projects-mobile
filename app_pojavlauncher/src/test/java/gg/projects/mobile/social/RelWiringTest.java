@@ -31,6 +31,8 @@ public class RelWiringTest {
             "disbandTeam", "handOver", "inviteToTeam", "joinTeam", "leaveTeam", "patchMe", "patchTeam", "removeFriend",
             "removeMember", "request", "requestCrewmate", "requestFromBadge", "rotateFriendCode", "teamNotifications",
             "unblock", "withdrawJoinRequest",
+            // HESAP-KURTARMA: another account's friends and crews come to this one.
+            "mergeIdentities",
             // MOB-PARITY: crew editing, moderators, friend categories, joining from "Ekip bul".
             "discoverJoin", "editTeam", "saveFriendGroups", "setModerator"));
     /**
@@ -102,7 +104,7 @@ public class RelWiringTest {
                 "private void refreshMeOnly() {", // the profile read outside the list
                 "private void refreshTeam() {", // the crews read outside the list (a service without many crews)
                 "public void forgetJoinRequest(String teamId, String userId) {", // a join request that went elsewhere
-                "private void identityDone(")) { // a link's or a removal's profile
+                "private boolean identitiesChanged(")) { // a link's, a removal's or a merge's profile
             has(way, body(code, way), "forgetRel();");
         }
         // Moderators' notes seen here: when they go and again when the service has them (a read in between keeps none).

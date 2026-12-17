@@ -119,6 +119,10 @@ public final class SocialProblem extends Exception {
         LAST_IDENTITY,
         /** SOC-ID: that account is another Projects account's way in ({@code identity_taken}). */
         IDENTITY_TAKEN,
+        /** HESAP-KURTARMA: something changed since the merge offer, or it expired ({@code merge_stale}). */
+        MERGE_STALE,
+        /** HESAP-KURTARMA: the merge is not the player's to make ({@code merge_refused}; {@link #why}). */
+        MERGE_REFUSED,
         /** SOC-ID: the browser's proof was not one of the account's ways in ({@code proof_failed}). */
         PROOF_FAILED,
         /** SOC-ID: that account cannot be linked now (a removed way in, a restriction; {@code identity_unavailable}). */
@@ -154,6 +158,12 @@ public final class SocialProblem extends Exception {
     /** TEAM5: {@code plan} of a {@code plan_exists} (the plan at that time); null otherwise. */
     @Nullable
     public final String plan;
+    /** HESAP-KURTARMA: the account an {@code identity_taken} names and the offer to merge it; null: the plain refusal. */
+    @Nullable
+    public final transient MergeOffer merge;
+    /** HESAP-KURTARMA: {@code why} of a {@code merge_refused} ({@code other_ways}, {@code restricted}, …); null otherwise. */
+    @Nullable
+    public final String why;
 
     public SocialProblem(Kind kind, int status, @Nullable String code, long retryAfter) {
         this(kind, status, code, retryAfter, null, null, null);
@@ -166,6 +176,12 @@ public final class SocialProblem extends Exception {
 
     public SocialProblem(Kind kind, int status, @Nullable String code, long retryAfter, @Nullable Long until,
                          @Nullable String item, @Nullable String reason, @Nullable String plan) {
+        this(kind, status, code, retryAfter, until, item, reason, plan, null, null);
+    }
+
+    private SocialProblem(Kind kind, int status, @Nullable String code, long retryAfter, @Nullable Long until,
+                          @Nullable String item, @Nullable String reason, @Nullable String plan, @Nullable MergeOffer merge,
+                          @Nullable String why) {
         super(kind + (code == null ? "" : " (" + code + ")") + " HTTP " + status);
         this.kind = kind;
         this.status = status;
@@ -175,6 +191,8 @@ public final class SocialProblem extends Exception {
         this.item = item;
         this.reason = reason;
         this.plan = plan;
+        this.merge = merge;
+        this.why = why;
     }
 
     public static SocialProblem unavailable(@Nullable String why) {
@@ -243,7 +261,8 @@ public final class SocialProblem extends Exception {
         }
         // until: null means "for good" on account_restricted, so a present null stays null and a missing one too.
         return new SocialProblem(kindOf(code, status, teamText), status, code, retry, Json.numOrNull(error, "until"),
-                Json.str(error, "item"), Json.str(error, "reason"));
+                Json.str(error, "item"), Json.str(error, "reason"), null,
+                "identity_taken".equals(code) ? MergeOffer.read(error.get("merge")) : null, Json.str(error, "why"));
     }
 
     static Kind kindOf(String code, int status, boolean teamText) {
@@ -305,6 +324,8 @@ public final class SocialProblem extends Exception {
             case "identity_not_found": return Kind.IDENTITY_NOT_FOUND;
             case "last_identity": return Kind.LAST_IDENTITY;
             case "identity_taken": return Kind.IDENTITY_TAKEN;
+            case "merge_stale": return Kind.MERGE_STALE;
+            case "merge_refused": return Kind.MERGE_REFUSED;
             case "proof_failed": return Kind.PROOF_FAILED;
             case "identity_unavailable": return Kind.IDENTITY_UNAVAILABLE;
             case "auth_pending_not_found": return Kind.AUTH_PENDING_GONE;

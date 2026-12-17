@@ -401,7 +401,7 @@ public class SocialFragment extends Fragment implements SocialService.Listener {
         mWaitingTitle.setCompoundDrawablesRelative(mark, null, null, null);
         mWaitingTitle.setCompoundDrawablePadding(Math.round(8 * getResources().getDisplayMetrics().density));
         if (mWaitingNote instanceof TextView) {
-            ((TextView) mWaitingNote).setText(viaMicrosoft ? R.string.projects_sign_in_waiting_microsoft_note : R.string.projects_social_waiting_note);
+            ((TextView) mWaitingNote).setText(SocialUi.waitingNote(viaMicrosoft, service.signInLate()));
         }
         mWaitingNote.setVisibility(claiming ? View.GONE : View.VISIBLE);
         mWaitingSafety.setVisibility(!claiming && viaMicrosoft ? View.VISIBLE : View.GONE);
