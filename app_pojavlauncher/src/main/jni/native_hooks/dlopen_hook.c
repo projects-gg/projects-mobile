@@ -6,6 +6,8 @@
 #include <bytehook.h>
 #include <dlfcn.h>
 #include <jni.h>
+#include <stdbool.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 // WARNING: Hooking dlopen and dlsym does not work for all devices, seems to be a conflict with
@@ -122,6 +124,21 @@ static JNI_OnLoad_t get_jni_onload_wrapper(
     return NULL;
 }
 
+/*
+ * Projects fork (PHONE-058): LWJGL refuses to load its SPIRV-Tools binding when one function is missing, and our
+ * libshaderc.so leaves out some nobody calls (the version strings, the fuzzer's and the reducer's options).
+ * Minecraft 26.4 checks its shaders through that binding and closed before its first frame. The missing ones
+ * answer 0 instead.
+ */
+static intptr_t missing_spirv_tools_function(void) {
+    return 0;
+}
+
+// "spvContextCreate" and friends; SPIRV-Cross ("spvc_...") is another library and stays strict.
+static bool is_spirv_tools_function(const char *symbol) {
+    return symbol != NULL && strncmp(symbol, "spv", 3) == 0 && symbol[3] >= 'A' && symbol[3] <= 'Z';
+}
+
 void *custom_dlsym(void *handle, const char *symbol) {
     void *result = BYTEHOOK_CALL_PREV(
             custom_dlsym,
@@ -138,6 +155,15 @@ void *custom_dlsym(void *handle, const char *symbol) {
             return get_jni_onload_wrapper(redirect);
         }
     }
+    // Projects fork (PHONE-058): the game's windows share the one Android has (sdl_hook.c)
+    if (redirect == &libRedirectInfo[0] && symbol != NULL && result != NULL) {
+        void *shared = shared_sdl_window_function(symbol, result);
+        if (shared != NULL) {
+            BYTEHOOK_POP_STACK();
+            return shared;
+        }
+    }
+    if (result == NULL && is_spirv_tools_function(symbol)) result = (void *) &missing_spirv_tools_function;
     BYTEHOOK_POP_STACK();
     return result;
 }

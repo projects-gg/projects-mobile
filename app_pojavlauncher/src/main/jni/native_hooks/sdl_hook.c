@@ -9,6 +9,7 @@
 #include <dlfcn.h>
 #include <jni.h>
 #include <stdlib.h>
+#include <string.h>
 #include <pthread.h>
 
 DECL_DLSYM(SDL_InitSubSystem)
@@ -68,6 +69,60 @@ static bool custom_SDL_InitSubSystem_Func(SDL_InitFlags flags) {
 //    BYTEHOOK_POP_STACK();
 //    return r;
 //}
+
+/*
+ * Projects fork (PHONE-058): one Android window for all of the game's SDL windows.
+ *
+ * Minecraft's OpenGL backend (26.3 and newer) opens a hidden utility window for its context and a hidden
+ * test window before the real one. SDL has room for one on Android ("Android only supports one window"), so
+ * that backend never started, and only phones whose Vulkan driver has everything Minecraft asks for could run
+ * these versions. LWJGL takes SDL's functions with dlsym (custom_dlsym in dlopen_hook.c); for these two it
+ * gets ours, which hand the one window to everyone who asks and close it with its last user. SDL wants window
+ * functions on one thread, so nothing is locked here.
+ */
+DECL_DLSYM(SDL_CreateWindow)
+DECL_DLSYM(SDL_DestroyWindow)
+
+static SDL_CreateWindow_t original_SDL_CreateWindow;
+static SDL_DestroyWindow_t original_SDL_DestroyWindow;
+static SDL_Window *g_window = NULL;
+static int g_window_users = 0;
+
+static SDL_Window *shared_SDL_CreateWindow(const char *title, int w, int h, SDL_WindowFlags flags) {
+    if (g_window == NULL) {
+        // A hidden helper that comes first becomes the game's window, so it is opened like one.
+        if (flags & SDL_WINDOW_HIDDEN) {
+            flags &= ~(SDL_WINDOW_HIDDEN | SDL_WINDOW_UTILITY | SDL_WINDOW_NOT_FOCUSABLE);
+            flags |= SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+        }
+        g_window = original_SDL_CreateWindow(title, w, h, flags);
+        g_window_users = 0;
+    }
+    if (g_window != NULL) g_window_users++;
+    LOGI("SDL_CreateWindow(%s): %p, users: %d", title ? title : "", g_window, g_window_users);
+    return g_window;
+}
+
+static void shared_SDL_DestroyWindow(SDL_Window *window) {
+    if (window != NULL && window == g_window) {
+        LOGI("SDL_DestroyWindow(%p), users left: %d", window, g_window_users - 1);
+        if (--g_window_users > 0) return;
+        g_window = NULL;
+    }
+    original_SDL_DestroyWindow(window);
+}
+
+void *shared_sdl_window_function(const char *symbol, void *original) {
+    if (strcmp(symbol, "SDL_CreateWindow") == 0) {
+        original_SDL_CreateWindow = (SDL_CreateWindow_t) original;
+        return (void *) &shared_SDL_CreateWindow;
+    }
+    if (strcmp(symbol, "SDL_DestroyWindow") == 0) {
+        original_SDL_DestroyWindow = (SDL_DestroyWindow_t) original;
+        return (void *) &shared_SDL_DestroyWindow;
+    }
+    return NULL;
+}
 
 /*
  * Tracked handle lists
