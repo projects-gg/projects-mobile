@@ -61,6 +61,13 @@
         <item name="textAllCaps">false</item>
     </style>
 
+    <!-- AppCompat's own, for a dialog's message: the platform's parent names the system font, which outranks the
+         theme's. -->
+    <style name="TextAppearance.AppCompat.Subhead" parent="Base.TextAppearance.AppCompat.Subhead">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+
     <style name="TextAppearance.Projects.ListItem" parent="TextAppearance.AppCompat.Subhead">
         <item name="android:fontFamily">@font/figtree</item>
         <item name="fontFamily">@font/figtree</item>
