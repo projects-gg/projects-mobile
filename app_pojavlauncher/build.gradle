@@ -95,6 +95,10 @@ def projectsFirebase = { String packageName ->
 }
 def projectsFirebaseRelease = projectsFirebase('gg.projects.mobile')
 def projectsFirebaseDebug = projectsFirebase('gg.projects.mobile.debug')
+// 0.5.6 and 0.5.7 were signed without the file, and no phone on them got a notification.
+if (projectsKeystore != null && projectsFirebaseRelease == null) {
+    throw new GradleException('A signed build needs app_pojavlauncher/google-services.json: without it the phones get no notifications.')
+}
 
 def getCFApiKey = {
     String key = System.getenv("CURSEFORGE_API_KEY");
