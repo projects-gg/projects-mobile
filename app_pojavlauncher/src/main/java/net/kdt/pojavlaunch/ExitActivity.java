@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import gg.projects.mobile.launch.GameQuit;
 import gg.projects.mobile.launch.ProjectsRelaunch;
 import gg.projects.mobile.launch.SodiumFallback;
 
@@ -56,8 +57,17 @@ public class ExitActivity extends AppCompatActivity {
                 result = null;
             }
             final SodiumFallback.Result finalResult = result;
+            // The player quit and something failed while the game closed: back to the launcher, no message.
+            final boolean quit = (result == null || result.outcome == SodiumFallback.Outcome.NONE) && GameQuit.failedAfterQuit();
             runOnUiThread(() -> {
-                if (!isFinishing() && !isDestroyed()) show(finalResult);
+                if (isFinishing() || isDestroyed()) return;
+                if (quit) {
+                    Log.i("ExitActivity", "game exit " + exitCode + " after the player quit: no message");
+                    GameQuit.openLauncher(app);
+                    finish();
+                } else {
+                    show(finalResult);
+                }
             });
         }), SETTLE_MS);
     }

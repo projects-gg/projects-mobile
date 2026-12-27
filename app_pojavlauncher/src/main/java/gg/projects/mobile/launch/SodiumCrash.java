@@ -134,6 +134,12 @@ public final class SodiumCrash {
         return since <= SETTLE_MS;
     }
 
+    /** The first resource load brought the sound engine up: the game had started. */
+    static boolean soundWasUp(String log) {
+        for (String marker : SOUND_UP) if (log.contains(marker)) return true;
+        return false;
+    }
+
     /** The time of day ("[16:14:29]") of the log line holding {@code index}, in ms, or -1. */
     private static long timeBefore(String log, int index) {
         int lineStart = log.lastIndexOf('\n', index) + 1;
