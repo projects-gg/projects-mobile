@@ -74,6 +74,18 @@ public final class CloudAccountFragment extends CloudScreen implements CloudServ
     }
 
     @Override
+    protected void plusChanged() {
+        closeLive();
+        mQuotaAsked = false;
+        mInboxAsked = false;
+    }
+
+    private void closeLive() {
+        if (mLive != null) mLive.close();
+        mLive = null;
+    }
+
+    @Override
     protected void started() {
         CloudModel.Account a = account();
         boolean plus = a != null && a.plus(mService.nowSeconds()) && mService.plusOn();
@@ -117,10 +129,7 @@ public final class CloudAccountFragment extends CloudScreen implements CloudServ
     @Override
     public void onPause() {
         super.onPause();
-        if (mLive != null) {
-            mLive.close();
-            mLive = null;
-        }
+        closeLive();
         View view = getView();
         if (view != null) view.removeCallbacks(mTick);
     }

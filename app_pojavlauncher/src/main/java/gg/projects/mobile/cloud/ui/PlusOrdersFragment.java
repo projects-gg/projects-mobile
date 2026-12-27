@@ -163,17 +163,25 @@ public final class PlusOrdersFragment extends CloudScreen implements CloudServic
     @Override
     public void onPause() {
         super.onPause();
-        if (mLive != null) {
-            mLive.close();
-            mLive = null;
-        }
+        closeLive();
         View view = getView();
         if (view != null) view.removeCallbacks(mUndoEnd);
     }
 
+    @Override
+    protected void plusChanged() {
+        closeLive();
+        draw();
+    }
+
+    private void closeLive() {
+        if (mLive != null) mLive.close();
+        mLive = null;
+    }
+
     private void load() {
         final CloudModel.Account a = account();
-        if (a == null) return;
+        if (a == null || plusOver()) return;
         mFailed = false;
         mService.plus(a.id, new CloudService.Result<CloudModel.PlusDoc>() {
             @Override
@@ -286,24 +294,20 @@ public final class PlusOrdersFragment extends CloudScreen implements CloudServic
         if (content == null) return;
         Context c = ctx();
         CloudModel.PlusDoc doc = mDoc;
+        if (plusOver()) {
+            // Nothing looks for the orders now and none can be changed: they come back with AFK+. The trades are in Özet.
+            if (mBottom != null) mBottom.setVisibility(View.GONE);
+            drawPlusOver(content);
+            return;
+        }
         if (doc == null) {
-            if (mNotPlus) {
-                drawPlusOver(content);
-            } else if (mFailed) {
+            if (mFailed) {
                 content.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.FAILED, getString(R.string.projects_plus_load_failed)));
                 content.addView(CloudUi.textButton(c, getString(R.string.projects_cloud_retry), v -> load()),
                         new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             } else {
                 content.addView(CloudUi.loading(c));
             }
-            return;
-        }
-        if (plusOver()) {
-            // The orders as they were left; new ones start with AFK+ again.
-            content.addView(CloudUi.notice(c, R.drawable.projects_ic_info, R.color.projects_ash_300, plusOverWords()));
-            View again = plusAgain();
-            if (again != null) content.addView(again, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            lists(content);
             return;
         }
         // One note above the section for what holds everything (afkplus-free.md §7.1): maintenance, the server, the machine.

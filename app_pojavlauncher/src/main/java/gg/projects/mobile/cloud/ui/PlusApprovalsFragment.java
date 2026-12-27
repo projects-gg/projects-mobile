@@ -75,6 +75,16 @@ public final class PlusApprovalsFragment extends CloudScreen implements CloudSer
     }
 
     @Override
+    protected void plusChanged() {
+        closeLive();
+    }
+
+    private void closeLive() {
+        if (mLive != null) mLive.close();
+        mLive = null;
+    }
+
+    @Override
     protected void namesArrived() {
         mShape = "";
         render();
@@ -83,10 +93,7 @@ public final class PlusApprovalsFragment extends CloudScreen implements CloudSer
     @Override
     public void onPause() {
         super.onPause();
-        if (mLive != null) {
-            mLive.close();
-            mLive = null;
-        }
+        closeLive();
         View view = getView();
         if (view != null) view.removeCallbacks(mTick);
     }

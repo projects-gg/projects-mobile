@@ -103,6 +103,13 @@ public abstract class CloudScreen extends Fragment implements CloudService.Liste
         mService.addListener(this);
         mStarted = false;
         if (!stillValid()) return;
+        CloudModel.Account a = account();
+        if (mOverSeen != null && a != null && (mNotPlus || a.plusTime(mService.nowSeconds()) == PlusTime.ENDED)) {
+            // Back on the screen, perhaps from buying AFK+ again on the site: the list decides, not what was said before.
+            mNotPlus = false;
+            mService.refresh(true);
+        }
+        checkPlus();
         render();
         maybeStart();
     }
@@ -117,9 +124,25 @@ public abstract class CloudScreen extends Fragment implements CloudService.Liste
     public void onCloudChanged() {
         if (!isResumed() || getView() == null) return;
         if (!stillValid()) return;
+        checkPlus();
         render();
         maybeStart();
     }
+
+    /** AFK+ ended or came back with the screen open: what it read and drew before is not the answer any more. */
+    private void checkPlus() {
+        if (!needsAccount() || account() == null) return;
+        String over = plusOver() ? plusOverWords() : "";
+        if (over.equals(mOverSeen)) return;
+        boolean first = mOverSeen == null;
+        mOverSeen = over;
+        if (first) return;
+        mStarted = false;
+        plusChanged();
+    }
+
+    /** {@link #plusOver} changed while the screen is open; {@link #started} runs again after this. */
+    protected void plusChanged() {}
 
     /** Once per visit, as soon as the account is known (a screen opened from a notice may come before the list). */
     private void maybeStart() {
@@ -247,6 +270,9 @@ public abstract class CloudScreen extends Fragment implements CloudService.Liste
 
     /** The service said this account is not AFK+ now, whatever the list on the phone still says. */
     protected boolean mNotPlus;
+    /** What the screen last said about an ended AFK+ (empty: it runs; null: not looked at yet). */
+    @Nullable
+    private String mOverSeen;
 
     /** Notes a {@code plus_not_active} answer: the screen says so ({@link #plusOver}) and the list is read again. */
     protected boolean notPlus(CloudProblem problem) {

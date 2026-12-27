@@ -85,9 +85,6 @@ public final class PlusActivityFragment extends CloudScreen implements CloudServ
     private LinearLayout mSummaryPart;
     @Nullable
     private LinearLayout mListPart;
-    /** What the list last said about an ended AFK+ (empty: it runs; null: not drawn yet). */
-    @Nullable
-    private String mOverDrawn;
     /** The list after the search's letters stop for a moment (a redraw per letter stuttered the typing). */
     private final Runnable mSearchDraw = this::drawList;
 
@@ -107,6 +104,19 @@ public final class PlusActivityFragment extends CloudScreen implements CloudServ
     }
 
     @Override
+    protected void plusChanged() {
+        closeLive();
+        mAuditLoaded = false;
+        mAuditProblem = null;
+        drawList();
+    }
+
+    private void closeLive() {
+        if (mLive != null) mLive.close();
+        mLive = null;
+    }
+
+    @Override
     protected void namesArrived() {
         drawList();
     }
@@ -114,10 +124,7 @@ public final class PlusActivityFragment extends CloudScreen implements CloudServ
     @Override
     public void onPause() {
         super.onPause();
-        if (mLive != null) {
-            mLive.close();
-            mLive = null;
-        }
+        closeLive();
     }
 
     @Nullable
@@ -212,13 +219,6 @@ public final class PlusActivityFragment extends CloudScreen implements CloudServ
         if (a != null) mHeader.setCaption(a.name);
         if (getView() == null || mContent == null) return;
         if (mListPart == null || mListPart.getParent() != mContent) build();
-        // AFK+ ended with the screen open: the list says so once the account's new date is here.
-        String over = plusOver() ? plusOverWords() : "";
-        if (!over.equals(mOverDrawn)) {
-            boolean first = mOverDrawn == null;
-            mOverDrawn = over;
-            if (!first) drawList();
-        }
         drawWaiting();
     }
 
@@ -391,7 +391,7 @@ public final class PlusActivityFragment extends CloudScreen implements CloudServ
         boolean limited = !over && "rate_limited".equals(mAuditProblem);
         // The filters and the search only once there is something to filter (the site's rule).
         controls.setVisibility(mAudit.isEmpty() ? View.GONE : View.VISIBLE);
-        drawSummary(!mAudit.isEmpty());
+        drawSummary(!over && !mAudit.isEmpty());
         if (away || limited) {
             part.addView(CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_ash_300, getString(limited
                     ? R.string.projects_audit_limited : mAudit.isEmpty() ? R.string.projects_audit_offline_empty : R.string.projects_audit_offline)));
