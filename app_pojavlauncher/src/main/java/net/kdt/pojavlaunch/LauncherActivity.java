@@ -223,9 +223,24 @@ public class LauncherActivity extends BaseActivity implements gg.projects.mobile
     };
 
     private final ExtraListener<Boolean> mLaunchGameListener = (key, value) -> {
+        // PHONE-059: two home screens may be open (one stacked on the other); every one of them hears the press.
+        // The one on screen last acts, so one press never starts two file checks.
+        LauncherActivity front = sFront.get();
+        if (front != null && front != this) return false;
         launchGame(true);
         return false;
     };
+
+    /** PHONE-059: the home screen on screen last (the newest one until another comes to the front). */
+    private static WeakReference<LauncherActivity> sFront = new WeakReference<>(null);
+    /** PHONE-059: a start's file check runs, from the press until it ended; its progress line comes a moment later. */
+    private static final java.util.concurrent.atomic.AtomicBoolean sStarting = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /** This home screen takes the Play presses and the starts that go on while the player is away. */
+    private void toFront() {
+        sFront = new WeakReference<>(this);
+        gg.projects.mobile.join.JoinOutcome.setFilesStarter(this);
+    }
 
     /**
      * Play: the checks, then the file check and the game. Projects fork (M18): a method of its own, so a
@@ -237,7 +252,7 @@ public class LauncherActivity extends BaseActivity implements gg.projects.mobile
         // is refused (the haptic and a short shake tell the truth, the toast says why). M18: none for a
         // start the app goes on with by itself while the player is away.
         View feedback = pressed ? gg.projects.mobile.ui.PlayButtons.playButtonOf(this) : null;
-        if(ProgressLayout.hasProcesses()){
+        if(ProgressLayout.hasProcesses() || sStarting.get()){
             gg.projects.mobile.ui.PlayButtons.reject(feedback);
             Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             return false;
@@ -326,14 +341,22 @@ public class LauncherActivity extends BaseActivity implements gg.projects.mobile
             }
         }
 
-        mAccountSpinner.notePlayed(); // SWIPE-M: the account order's "last play"
-        gg.projects.mobile.ui.PlayButtons.confirm(feedback);
-        new MinecraftDownloader().start(
-                this,
-                mcVersion,
-                normalizedVersionId,
-                new ContextAwareDoneListener(this, normalizedVersionId)
-        );
+        if (!sStarting.compareAndSet(false, true)) return false;
+        boolean started = false;
+        try {
+            mAccountSpinner.notePlayed(); // SWIPE-M: the account order's "last play"
+            gg.projects.mobile.ui.PlayButtons.confirm(feedback);
+            new MinecraftDownloader().start(
+                    this,
+                    mcVersion,
+                    normalizedVersionId,
+                    new ContextAwareDoneListener(this, normalizedVersionId),
+                    () -> sStarting.set(false)
+            );
+            started = true;
+        } finally {
+            if (!started) sStarting.set(false);
+        }
         return true;
     }
 
@@ -430,7 +453,7 @@ public class LauncherActivity extends BaseActivity implements gg.projects.mobile
 
         ExtraCore.addExtraListener(ExtraConstants.LAUNCH_GAME, mLaunchGameListener);
         // Projects fork (M18): a Projects start that ends its pack away from the home screen runs its file check here.
-        gg.projects.mobile.join.JoinOutcome.setFilesStarter(this);
+        toFront();
 
         new AsyncVersionList().getVersionList(versions -> ExtraCore.setValue(ExtraConstants.RELEASE_TABLE, versions), false);
 
@@ -463,6 +486,7 @@ public class LauncherActivity extends BaseActivity implements gg.projects.mobile
     @Override
     protected void onResume() {
         super.onResume();
+        toFront();
         ContextExecutor.setActivity(this);
         mInstallTracker.attach();
         // Projects fork: "Otomatik" follows the time zone and the phone's language; a change made
@@ -514,6 +538,7 @@ public class LauncherActivity extends BaseActivity implements gg.projects.mobile
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.LAUNCH_GAME, mLaunchGameListener);
         gg.projects.mobile.join.JoinOutcome.clearFilesStarter(this);
+        if (sFront.get() == this) sFront.clear();
         gg.projects.mobile.social.SocialRoutes.launcherDestroyed();
 
         getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentCallbackListener);

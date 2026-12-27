@@ -43,7 +43,8 @@ public class FileUtils {
     public static boolean ensureDirectorySilently(File targetFile) {
         if(targetFile.isFile()) return false;
         if(targetFile.exists()) return targetFile.canWrite();
-        else return targetFile.mkdirs();
+        // Projects fork (PHONE-059): mkdirs() also says no when another thread made the directory meanwhile.
+        else return targetFile.mkdirs() || (targetFile.isDirectory() && targetFile.canWrite());
 
     }
 
@@ -67,7 +68,7 @@ public class FileUtils {
         if(targetFile.isFile()) throw new IOException("Target directory is a file");
         if(targetFile.exists()) {
             if(!targetFile.canWrite()) throw new IOException("Target directory is not writable");
-        }else if(!targetFile.mkdirs()) throw new IOException("Unable to create target directory");
+        }else if(!ensureDirectorySilently(targetFile)) throw new IOException("Unable to create target directory");
     }
 
     /**

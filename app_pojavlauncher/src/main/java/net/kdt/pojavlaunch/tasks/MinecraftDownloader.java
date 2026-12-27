@@ -100,6 +100,14 @@ public class MinecraftDownloader {
     public void start(@Nullable Activity activity, @Nullable JMinecraftVersionList.Version version,
                       @NonNull String realVersion,
                       @NonNull AsyncMinecraftDownloader.DoneListener listener) {
+        start(activity, version, realVersion, listener, null);
+    }
+
+    /** PHONE-059: like the other; {@code ended} runs once the check is over, however it went (on its thread). */
+    public void start(@Nullable Activity activity, @Nullable JMinecraftVersionList.Version version,
+                      @NonNull String realVersion,
+                      @NonNull AsyncMinecraftDownloader.DoneListener listener,
+                      @Nullable Runnable ended) {
         if(activity != null){
             isOnline = Tools.isOnline(activity);
             Tools.switchDemo(Tools.isDemoProfile(activity));
@@ -142,6 +150,8 @@ public class MinecraftDownloader {
                 }
             }catch (Exception e) {
                 listener.onDownloadFailed(e);
+            } finally {
+                if (ended != null) ended.run();
             }
             ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);
         });

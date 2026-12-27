@@ -20,7 +20,10 @@ public class NotificationDownloadListener implements ModloaderDownloadListener {
     public NotificationDownloadListener(Context context, ModLoader modLoader) {
         mModLoader = modLoader;
         mContext = context.getApplicationContext();
-        mIntent = new Intent(mContext, LauncherActivity.class);
+        // Projects fork (PHONE-059): back to the launcher that is open, instead of a second one on top of it
+        // (nothing above it is closed: the game may be there).
+        mIntent = new Intent(mContext, LauncherActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
     }
 
     @Override
