@@ -34,18 +34,27 @@ public final class AtomicFiles {
     /**
      * Writes {@code bytes} to a temporary sibling, syncs it, then renames it over {@code target}. The
      * sibling has a name of its own (M17), so two writers of one file never share it: the last
-     * rename wins and neither deletes what the other wrote.
+     * rename wins and neither deletes what the other wrote. A failure is this phone's, not the
+     * connection's ({@link LocalFileException}).
      */
     public static void write(File target, byte[] bytes) throws IOException {
         File parent = target.getAbsoluteFile().getParentFile();
         if (parent != null && !parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) {
-            throw new IOException("cannot create " + parent);
+            throw new LocalFileException("cannot create " + parent);
         }
-        File tmp = File.createTempFile(target.getName() + ".tmp", null, parent);
+        File tmp;
+        try {
+            tmp = File.createTempFile(target.getName() + ".tmp", null, parent);
+        } catch (IOException e) {
+            throw LocalFileException.of(target, e);
+        }
         try (FileOutputStream out = new FileOutputStream(tmp)) {
             out.write(bytes);
             out.getFD().sync();
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException e) {
+            tmp.delete();
+            throw LocalFileException.of(target, e);
+        } catch (RuntimeException e) {
             tmp.delete();
             throw e;
         }
@@ -53,11 +62,11 @@ public final class AtomicFiles {
             // Some file systems (Windows, used by unit tests) refuse to rename over a file.
             if (!target.delete() && target.exists()) {
                 tmp.delete();
-                throw new IOException("cannot replace " + target);
+                throw new LocalFileException("cannot replace " + target);
             }
             if (!tmp.renameTo(target)) {
                 tmp.delete();
-                throw new IOException("cannot move " + tmp + " to " + target);
+                throw new LocalFileException("cannot move " + tmp + " to " + target);
             }
         }
     }

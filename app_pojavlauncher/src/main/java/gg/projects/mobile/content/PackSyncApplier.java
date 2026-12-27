@@ -3,15 +3,19 @@ package gg.projects.mobile.content;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Applies a {@link PackSyncPlanner.Plan} (mirror of the desktop's apply_sync): downloads
  * (verified) into a folder of their own, then all of them into place, then disabled item files
  * renamed back, then deletions, then the new pack state. PHONE-059: until every file came nothing in
  * the game's folders changes, so a sync the network breaks off leaves the installed set whole (it
- * starts without internet), and the next one takes what came before from the folder. A rename or deletion that fails does not stop the sync: it is
- * reported and the state keeps the file's record, so the next sync tries again.
+ * starts without internet), and the next one takes what came before from the folder. One the phone ends
+ * while files move leaves no whole set, and no mark of one ({@link PackWhole}). A rename or deletion that
+ * fails does not stop the sync: it is reported and the state keeps the file's record, so the next sync
+ * tries again.
  */
 public final class PackSyncApplier {
     private PackSyncApplier() {}
@@ -48,18 +52,24 @@ public final class PackSyncApplier {
         }
 
         Report report = new Report();
+        File incoming = incoming(gameDir);
         if (!plan.downloads.isEmpty()) {
-            File incoming = incoming(gameDir);
+            Set<String> wanted = new HashSet<>();
+            for (PackSyncPlanner.Download download : plan.downloads) wanted.add(download.path);
+            dropOthers(incoming, "", wanted);
             PackDownloader.downloadAll(incoming, plan.downloads, transport, progress == null ? null : new PackDownloader.Progress() {
                 @Override
                 public void onProgress(long doneBytes, long totalBytes) {
                     progress.onProgress(Phase.DOWNLOADING, doneBytes, totalBytes);
                 }
             }, threads);
+        }
+        // Everything came: from the first change below until the new state is written this is no whole set.
+        if (plan.changesFiles()) PackWhole.clear(gameDir);
+        if (!plan.downloads.isEmpty()) {
             for (PackSyncPlanner.Download download : plan.downloads) {
                 putInPlace(new File(incoming, download.path), new File(gameDir, download.path));
             }
-            discard(incoming);
             report.downloaded = plan.downloads.size();
             for (PackSyncPlanner.Download download : plan.downloads) report.bytes += download.size;
         }
@@ -94,6 +104,8 @@ public final class PackSyncApplier {
         }
 
         state.save(gameDir);
+        PackWhole.mark(gameDir, state);
+        discard(incoming);
         if (progress != null) progress.onProgress(Phase.FINISHED, total, total);
         return report;
     }
@@ -106,16 +118,27 @@ public final class PackSyncApplier {
     private static void putInPlace(File staged, File target) throws IOException {
         File parent = target.getParentFile();
         if (parent != null && !parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) {
-            throw new IOException("cannot create " + parent);
+            throw new LocalFileException("cannot create " + parent);
         }
         if (staged.renameTo(target)) return;
         // Some file systems do not rename over an existing file.
-        if (target.exists() && !target.delete()) throw new IOException("cannot replace " + target);
-        if (!staged.renameTo(target)) throw new IOException("cannot move " + staged + " to " + target);
+        if (target.exists() && !target.delete()) throw new LocalFileException("cannot replace " + target);
+        if (!staged.renameTo(target)) throw new LocalFileException("cannot move " + staged + " to " + target);
     }
 
-    /** The folder of arriving files goes, with what an earlier version's sync left there. */
-    private static void discard(File file) {
+    /** What an earlier sync left in {@code dir} and this one does not bring goes, so it never piles up there. */
+    private static void dropOthers(File dir, String path, Set<String> wanted) {
+        File[] children = dir.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            String childPath = path + child.getName();
+            if (child.isDirectory()) dropOthers(child, childPath + "/", wanted);
+            else if (!wanted.contains(childPath)) discard(child);
+        }
+    }
+
+    /** {@code file} goes, a folder with what is in it. */
+    static void discard(File file) {
         File[] children = file.listFiles();
         if (children != null) for (File child : children) discard(child);
         //noinspection ResultOfMethodCallIgnored

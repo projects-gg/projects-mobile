@@ -17,11 +17,14 @@ import java.io.File;
 import java.io.IOException;
 
 import gg.projects.mobile.content.ContentException;
+import gg.projects.mobile.content.LocalFileException;
 import gg.projects.mobile.content.PackManifest;
 import gg.projects.mobile.content.PackSelection;
 import gg.projects.mobile.content.PackState;
 import gg.projects.mobile.content.PackSyncApplier;
 import gg.projects.mobile.content.PackSyncPlanner;
+import gg.projects.mobile.content.PackWhole;
+import gg.projects.mobile.join.FailureKind;
 import gg.projects.mobile.join.ProjectsJoin;
 import gg.projects.mobile.join.ProjectsPacks;
 
@@ -92,22 +95,25 @@ public final class ModsApply {
             Result result;
             try {
                 ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, 0, R.string.projects_join_preparing);
+                // A set of 0.5.8 is looked at before the first file of this apply comes (PackWhole).
+                PackState installed = PackState.load(gameDir);
+                PackWhole.check(gameDir, installed, manifest);
                 // Plan again against the disk as it is now; the screen's preview may be stale.
                 PackSyncPlanner.Plan plan = PackSyncPlanner.plan(manifest, PackSyncPlanner.directoryProbe(gameDir),
-                        PackState.load(gameDir), selection, ProjectsPacks.syncOptions(app, manifest));
+                        installed, selection, ProjectsPacks.syncOptions(app, manifest));
                 // Any account may download (since 0.1.3; upstream kept modpack downloads for
                 // Microsoft accounts that own the game).
-                if (!gameDir.isDirectory() && !gameDir.mkdirs()) throw new IOException("cannot create " + gameDir);
+                if (!gameDir.isDirectory() && !gameDir.mkdirs()) throw new LocalFileException("cannot create " + gameDir);
                 PackSyncApplier.Report report = ProjectsPacks.apply(gameDir, plan, manifest, R.string.projects_mods_downloading,
                         (phase, done, total) -> progress(phase, total > 0 ? (float) done / total : -1));
                 Log.i(TAG, "mod selection applied: " + plan.summary().describe() + ", " + report.issues.size() + " issues");
                 result = new Result(Outcome.DONE, report.issues.size(), false, null);
             } catch (ContentException e) {
                 Log.w(TAG, "applying mods failed", e);
-                result = new Result(Outcome.FAILED, 0, e.kind == ContentException.Kind.NETWORK, String.valueOf(e));
+                result = new Result(Outcome.FAILED, 0, e.kind == ContentException.Kind.NETWORK && FailureKind.isNetwork(e, true), String.valueOf(e));
             } catch (IOException e) {
                 Log.w(TAG, "applying mods failed", e);
-                result = new Result(Outcome.FAILED, 0, true, String.valueOf(e));
+                result = new Result(Outcome.FAILED, 0, FailureKind.isNetwork(e, true), String.valueOf(e));
             } catch (RuntimeException e) {
                 Log.e(TAG, "applying mods failed", e);
                 result = new Result(Outcome.FAILED, 0, false, String.valueOf(e));

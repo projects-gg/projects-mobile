@@ -32,9 +32,11 @@ public final class JoinRoute {
      * @param now          the same, read again after the failure: another one means files already moved
      * @param loaderUsable the profile's loader is there, for the Minecraft version the pack was installed for
      * @param heldOff      Sodium keeps the game from starting on this phone and its files are still in the folder
+     * @param whole        the folder holds that set and nothing of another one ({@link gg.projects.mobile.content.PackWhole})
      */
-    public static boolean startsAsInstalled(boolean download, String installed, String now, boolean loaderUsable, boolean heldOff) {
-        return download && !installed.isEmpty() && installed.equals(now) && loaderUsable && !heldOff;
+    public static boolean startsAsInstalled(boolean download, String installed, String now, boolean loaderUsable, boolean heldOff,
+                                            boolean whole) {
+        return download && !installed.isEmpty() && installed.equals(now) && loaderUsable && !heldOff && whole;
     }
 
     /**

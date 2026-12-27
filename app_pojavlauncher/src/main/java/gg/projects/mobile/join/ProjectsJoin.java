@@ -29,11 +29,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import gg.projects.mobile.ProjectsContent;
 import gg.projects.mobile.content.ContentException;
+import gg.projects.mobile.content.LocalFileException;
 import gg.projects.mobile.content.PackChoice;
 import gg.projects.mobile.content.PackManifest;
 import gg.projects.mobile.content.PackState;
 import gg.projects.mobile.content.PackSyncApplier;
 import gg.projects.mobile.content.PackSyncPlanner;
+import gg.projects.mobile.content.PackWhole;
 import gg.projects.mobile.content.RootIndex;
 import gg.projects.mobile.content.Snapshot;
 import gg.projects.mobile.content.SodiumSupport;
@@ -174,13 +176,15 @@ public final class ProjectsJoin {
                 if (existing != null) LoaderRepair.ensure(new File(Tools.DIR_HOME_VERSION), existing.lastVersionId);
                 break;
             default:
+                PackManifest manifest = null;
                 try {
-                    Installed installed = installPack(app, snapshot, choice.pack, existing, state);
+                    manifest = ProjectsContent.repository(app).packManifest(snapshot, choice.pack);
+                    Installed installed = installPack(app, choice.pack, manifest, existing, state);
                     if (!installed.loaderReady) return callback::onFinishLoaderInstall;
                     notice = installed.notice;
                 } catch (ContentException | IOException e) {
                     // PHONE-059 (the launcher since 2.2.20): the update waits, the installed pack starts.
-                    if (!startsAsInstalled(app, existing, state, e)) throw e;
+                    if (!startsAsInstalled(app, existing, state, manifest, e)) throw e;
                     Log.w(TAG, "the pack's update did not come; launching the installed set", e);
                     addServers(gameDir, new ArrayList<PackManifest.PackServer>());
                     notice = SyncNotice.updateWaits();
@@ -193,17 +197,23 @@ public final class ProjectsJoin {
 
     /** PHONE-059: {@link JoinRoute#startsAsInstalled} from what is on this phone. */
     @WorkerThread
-    private static boolean startsAsInstalled(Context app, @Nullable MinecraftProfile profile, @Nullable PackState state, Exception failure) {
-        if (!canStartInstalled(app, profile, state)) return false;
+    private static boolean startsAsInstalled(Context app, @Nullable MinecraftProfile profile, @Nullable PackState state,
+                                             @Nullable PackManifest offered, Exception failure) {
+        if (!canStartInstalled(app, profile, state, offered)) return false;
         boolean broken = failure instanceof ContentException && ((ContentException) failure).kind != ContentException.Kind.NETWORK;
         boolean download = !broken && FailureKind.isNetwork(failure, true);
-        return JoinRoute.startsAsInstalled(download, installedKey(state), installedKey(PackState.load(ProjectsProfile.gameDir(profile))), true, false);
+        return JoinRoute.startsAsInstalled(download, installedKey(state), installedKey(PackState.load(ProjectsProfile.gameDir(profile))),
+                true, false, true);
     }
 
-    /** The installed set is whole and its loader is there, as the last finished sync left them. */
+    /** The installed set is whole and its loader is there, as the last finished sync left them ({@code offered}: the pack's manifest, once read). */
     @WorkerThread
-    private static boolean canStartInstalled(Context app, @Nullable MinecraftProfile profile, @Nullable PackState state) {
-        if (profile == null || state == null || profile.lastVersionId == null) return false;
+    private static boolean canStartInstalled(Context app, @Nullable MinecraftProfile profile, @Nullable PackState state,
+                                             @Nullable PackManifest offered) {
+        if (profile == null || state == null) return false;
+        // First, whatever the loader says: a set of 0.5.8 is looked at before this sync brings a file.
+        boolean whole = PackWhole.check(ProjectsProfile.gameDir(profile), state, offered);
+        if (profile.lastVersionId == null) return false;
         LoaderJson.Id loader = LoaderJson.parse(profile.lastVersionId);
         boolean usable = loader != null && (state.minecraft.isEmpty() || state.minecraft.equals(loader.minecraft))
                 && LoaderJson.usable(new File(Tools.DIR_HOME_VERSION, profile.lastVersionId + "/" + profile.lastVersionId + ".json"),
@@ -211,7 +221,7 @@ public final class ProjectsJoin {
         boolean heldOff = SodiumState.block(app) != SodiumSupport.Block.NONE
                 && !SodiumFallback.sodiumJarNames(new File(ProjectsProfile.gameDir(profile), "mods")).isEmpty();
         String key = installedKey(state);
-        return JoinRoute.startsAsInstalled(true, key, key, usable, heldOff);
+        return JoinRoute.startsAsInstalled(true, key, key, usable, heldOff, whole);
     }
 
     /** The pack a finished sync installed, or "" for none. */
@@ -242,19 +252,19 @@ public final class ProjectsJoin {
     }
 
     @WorkerThread
-    private static Installed installPack(Context app, Snapshot snapshot, RootIndex.PackRef pack,
+    private static Installed installPack(Context app, RootIndex.PackRef pack, PackManifest manifest,
                                          @Nullable MinecraftProfile existing, @Nullable PackState installed) throws ContentException, IOException {
-        PackManifest manifest = ProjectsContent.repository(app).packManifest(snapshot, pack);
         ModLoader loader = loaderOf(manifest);
         String versionId = loader != null ? loader.getVersionId() : manifest.minecraftVersion();
         // PHONE-059: an installed set keeps its Minecraft and loader version until the new files are in place, so
-        // an update the network breaks off leaves a profile that starts.
-        boolean keep = canStartInstalled(app, existing, installed);
+        // an update the network breaks off leaves a profile that starts. A set an update was cut off in is not kept:
+        // its update goes on, without internet too when all of its files wait already.
+        boolean keep = canStartInstalled(app, existing, installed, manifest);
         // Fabric's and Quilt's version JSON comes first: with the files in place nothing small is left to fail.
         if (keep && loader != null && LoaderRepair.canFetch(versionId)) installLoader(app, loader);
         MinecraftProfile profile = keep ? existing : ProjectsProfile.ensure(versionId);
         File gameDir = ProjectsProfile.gameDir(profile);
-        if (!gameDir.isDirectory() && !gameDir.mkdirs()) throw new IOException("cannot create " + gameDir);
+        if (!gameDir.isDirectory() && !gameDir.mkdirs()) throw new LocalFileException("cannot create " + gameDir);
 
         PackSyncPlanner.Plan plan = PackSyncPlanner.plan(manifest, PackSyncPlanner.directoryProbe(gameDir),
                 PackState.load(gameDir), null, ProjectsPacks.syncOptions(app, manifest));

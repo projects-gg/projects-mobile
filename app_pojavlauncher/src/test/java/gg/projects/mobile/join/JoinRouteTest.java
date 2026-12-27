@@ -36,12 +36,13 @@ public class JoinRouteTest {
     /** PHONE-059: an update the network keeps away does not keep the player from the pack they have. */
     @Test
     public void anUpdateThatCannotComeLeavesTheInstalledPackPlayable() {
-        assertTrue(JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.3.0", true, false));
-        assertFalse("nothing was ever installed", JoinRoute.startsAsInstalled(true, "", "", true, false));
-        assertFalse("a full disk or a broken pack is told", JoinRoute.startsAsInstalled(false, "projects 2.3.0", "projects 2.3.0", true, false));
-        assertFalse("the new files are in place already", JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.4.0", true, false));
-        assertFalse("its loader is missing", JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.3.0", false, false));
-        assertFalse("Sodium would end this start", JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.3.0", true, true));
+        assertTrue(JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.3.0", true, false, true));
+        assertFalse("nothing was ever installed", JoinRoute.startsAsInstalled(true, "", "", true, false, true));
+        assertFalse("a full disk or a broken pack is told", JoinRoute.startsAsInstalled(false, "projects 2.3.0", "projects 2.3.0", true, false, true));
+        assertFalse("the new files are in place already", JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.4.0", true, false, true));
+        assertFalse("its loader is missing", JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.3.0", false, false, true));
+        assertFalse("Sodium would end this start", JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.3.0", true, true, true));
+        assertFalse("an update was cut off half way", JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.3.0", true, false, false));
     }
 
     @Test

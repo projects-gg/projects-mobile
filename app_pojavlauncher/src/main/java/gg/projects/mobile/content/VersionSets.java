@@ -178,6 +178,12 @@ public final class VersionSets {
     }
 
     private void run(Journal journal) throws IOException {
+        if (journal.step != Step.DONE) {
+            // Folders move: no known set until the next sync, or PackWhole's own look at the set that came back.
+            PackWhole.clear(gameDir);
+            // What waits there belongs to the version being left.
+            PackSyncApplier.discard(PackSyncApplier.incoming(gameDir));
+        }
         while (true) {
             switch (journal.step) {
                 case PARK:

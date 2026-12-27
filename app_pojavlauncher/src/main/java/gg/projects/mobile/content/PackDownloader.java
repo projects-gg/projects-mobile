@@ -5,7 +5,6 @@ import androidx.annotation.Nullable;
 import gg.projects.mobile.net.Patience;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -28,6 +27,9 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class PackDownloader {
     private PackDownloader() {}
+
+    /** A file still on its way: its own name with this after it. */
+    static final String PART_SUFFIX = ".projects-download";
 
     public interface Progress {
         void onProgress(long doneBytes, long totalBytes);
@@ -110,9 +112,9 @@ public final class PackDownloader {
         }
         File parent = target.getParentFile();
         if (parent != null && !parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) {
-            throw new IOException("cannot create " + parent);
+            throw new LocalFileException("cannot create " + parent);
         }
-        File tmp = new File(parent, target.getName() + ".projects-download");
+        File tmp = new File(parent, target.getName() + PART_SUFFIX);
         long maxBytes = download.size > 0 ? download.size : 1L << 31;
         IOException last = null;
         try (Patience patience = new Patience(clock)) {
@@ -125,8 +127,8 @@ public final class PackDownloader {
                             progress.onProgress(done, total);
                         });
                         verify(tmp, download);
-                        if (target.exists() && !target.delete()) throw new IOException("cannot replace " + target);
-                        if (!tmp.renameTo(target)) throw new IOException("cannot move " + tmp + " to " + target);
+                        if (target.exists() && !target.delete()) throw new LocalFileException("cannot replace " + target);
+                        if (!tmp.renameTo(target)) throw new LocalFileException("cannot move " + tmp + " to " + target);
                         return;
                     } catch (IOException e) {
                         last = e;
@@ -170,7 +172,7 @@ public final class PackDownloader {
                     int status = connection.getResponseCode();
                     if (status != HttpURLConnection.HTTP_OK) throw new HttpStatusException(status, url);
                     try (InputStream in = connection.getInputStream();
-                         OutputStream out = new FileOutputStream(destination)) {
+                         OutputStream out = LocalFileException.open(destination)) {
                         byte[] buffer = new byte[64 * 1024];
                         long written = 0;
                         int read;

@@ -609,10 +609,23 @@ public final class PackSyncPlanner {
         for (Map.Entry<String, PackState.InstalledFile> entry : prev.files.entrySet()) {
             String path = entry.getKey();
             if (FileCategory.of(path) == FileCategory.MOD || recordItem(ext, path, entry.getValue()) != null) {
-                disk.put(path, observe(probe, path));
+                Seen seen = observe(probe, path);
+                if (seen == Seen.MISSING && movedOn(probe, ext, prev, path, entry.getValue())) seen = Seen.PRESENT;
+                disk.put(path, seen);
             }
         }
         return disk;
+    }
+
+    /**
+     * PHONE-059: an item's old file is gone and its new one is there without a record: an update was cut off after
+     * its deletions, before the state was written. The player removed nothing.
+     */
+    private static boolean movedOn(FileProbe probe, PackManifest.Projects ext, PackState prev, String path, PackState.InstalledFile record) {
+        String id = recordItem(ext, path, record);
+        PackManifest.PackItem item = id == null || record.disabled ? null : ext.item(id);
+        return item != null && item.path != null && !item.path.equals(path) && !prev.files.containsKey(item.path)
+                && probe.stat(item.path).kind == Kind.FILE;
     }
 
     private static Seen observe(FileProbe probe, String path) {
@@ -748,11 +761,13 @@ public final class PackSyncPlanner {
             return Decision.issue(IssueKind.UNREADABLE, String.valueOf(e));
         }
         if (expected.equals(current)) return Decision.of(DecisionType.UNCHANGED, record);
-        // A jar the player replaced is theirs: overwrite acts like preserveUserChanges there.
+        // A jar the player replaced is theirs: overwrite acts like preserveUserChanges there. PHONE-059: one no sync
+        // recorded, under the name of an item's file, is what an update that was cut off left: the pack's.
         String effective;
         if (repair) effective = PackManifest.POLICY_OVERWRITE;
-        else if (PackManifest.POLICY_OVERWRITE.equals(policy) && FileCategory.of(file.path) == FileCategory.MOD) effective = PackManifest.POLICY_PRESERVE;
-        else effective = policy;
+        else if (PackManifest.POLICY_OVERWRITE.equals(policy) && FileCategory.of(file.path) == FileCategory.MOD) {
+            effective = item != null && previous == null ? PackManifest.POLICY_OVERWRITE : PackManifest.POLICY_PRESERVE;
+        } else effective = policy;
         if (PackManifest.POLICY_OVERWRITE.equals(effective)) return Decision.download(Action.UPDATE, record);
         if (PackManifest.POLICY_IF_MISSING.equals(effective)) {
             return Decision.keep(KeepReason.EXISTING_FILE, previous == null ? null : previous.copy());

@@ -13,6 +13,7 @@ import java.net.UnknownHostException;
 import javax.net.ssl.SSLHandshakeException;
 
 import gg.projects.mobile.content.ContentException;
+import gg.projects.mobile.content.LocalFileException;
 
 /** M17: "check your internet" only for a connection problem (a full disk sends the player the wrong way). */
 public class FailureKindTest {
@@ -31,6 +32,14 @@ public class FailureKindTest {
         // Even wrapped as a network failure by a lower layer, beside a connection type.
         assertFalse(FailureKind.isNetwork(new ContentException(ContentException.Kind.NETWORK, "cannot cache",
                 new IOException("No space left on device", new ConnectException("x"))), true));
+    }
+
+    /** PHONE-059: a file that could not be moved or written counted as the connection's, and the half-written pack started. */
+    @Test
+    public void aFileOfThisPhoneNeverIs() {
+        assertFalse(FailureKind.isNetwork(new LocalFileException("cannot move a to b"), true));
+        assertFalse(FailureKind.isNetwork(new IOException("could not download mods/a.jar", new LocalFileException("cannot write a")), true));
+        assertFalse("whatever lies under it", FailureKind.isNetwork(new LocalFileException("cannot write a", new ConnectException("x")), true));
     }
 
     @Test
