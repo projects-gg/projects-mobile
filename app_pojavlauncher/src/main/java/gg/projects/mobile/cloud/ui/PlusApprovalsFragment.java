@@ -141,7 +141,7 @@ public final class PlusApprovalsFragment extends CloudScreen implements CloudSer
         CloudModel.Account a = account();
         if (a != null) mHeader.setCaption(a.name);
         long now = mService.nowSeconds();
-        StringBuilder key = new StringBuilder().append(mLoaded).append(mFailed).append(mDeciding).append(plusOver()).append('|');
+        StringBuilder key = new StringBuilder().append(mLoaded).append(mFailed).append(mDeciding).append(plusOver() ? plusOverWords() : "").append('|');
         if (a != null && a.ai != null) key.append(a.ai.state).append('|');
         for (CloudModel.Approval ap : mApprovals) key.append(ap.id).append(ap.state).append(ap.pending(now)).append(',');
         for (CloudModel.InboxThread t : toAnswer()) key.append(t.name).append(t.lastAt).append(t.unread).append(';');

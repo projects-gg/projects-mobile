@@ -345,7 +345,7 @@ public final class CloudAccountFragment extends CloudScreen implements CloudServ
         over.setPadding(CloudUi.dp(c, 16), CloudUi.dp(c, 14), CloudUi.dp(c, 16), CloudUi.dp(c, 14));
         List<View> rows = new ArrayList<>();
         rows.add(over);
-        if (mService.keepsAudit(a)) {
+        if (mService.hasKeptAudit(a)) {
             rows.add(CloudUi.row(c, R.drawable.projects_ic_pulse, getString(R.string.projects_plus_activity),
                     v -> openFor(PlusActivityFragment.class, a.id)).view);
         }

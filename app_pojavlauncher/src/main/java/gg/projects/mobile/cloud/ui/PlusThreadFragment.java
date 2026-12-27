@@ -181,7 +181,7 @@ public final class PlusThreadFragment extends CloudScreen {
         Long until = page == null ? null : page.handoffUntil;
         boolean quiet = until != null && until > now;
         boolean over = plusOver();
-        String key = mFailed + "|" + over + "|" + (quiet ? until : 0);
+        String key = mFailed + "|" + (over ? plusOverWords() : "") + "|" + (quiet ? until : 0);
         if (key.equals(mStripShown)) return;
         mStripShown = key;
         mStrip.removeAllViews();

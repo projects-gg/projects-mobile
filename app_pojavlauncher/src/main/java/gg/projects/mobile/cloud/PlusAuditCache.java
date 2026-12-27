@@ -100,6 +100,12 @@ public final class PlusAuditCache {
         if (f != null && f.exists() && !f.delete()) f.deleteOnExit();
     }
 
+    /** Something is kept for the account (a look at the file's size, cheap enough for the main thread). */
+    public boolean has(String acct) {
+        File f = file(acct);
+        return f != null && f.length() > 0;
+    }
+
     /** Forgets every account's log but those in {@code keep}. */
     public synchronized void keepOnly(Collection<String> keep) {
         File[] files = mDir.listFiles();

@@ -214,6 +214,11 @@ public final class CloudService implements SocialService.Listener {
         return a.plusTime(nowSeconds()) == PlusTime.ENDED && a.plusUntil != null && nowMs() - a.plusUntil * 1000 < PlusAuditCache.KEEP_MS;
     }
 
+    /** This phone holds activity of the account that can still be read. */
+    public boolean hasKeptAudit(Account a) {
+        return keepsAudit(a) && auditCache().has(a.id);
+    }
+
     /** AFK+ is sold now and this player may buy it (the service's {@code offer.plus.sales} and {@code me.plus.canBuy}). */
     public boolean plusForSale() {
         return mOffer != null && mOffer.plus != null && mOffer.plus.sales && (mMe == null || mMe.plusCanBuy);
