@@ -13,7 +13,7 @@ import java.util.List;
 
 /** The live console socket's frames (the README's messages) and close codes. */
 public class CloudLiveFramesTest {
-    private static final class Recorder implements CloudLiveFrames.Listener {
+    private static class Recorder implements CloudLiveFrames.Listener {
         final List<String> calls = new ArrayList<>();
 
         @Override
@@ -99,6 +99,23 @@ public class CloudLiveFramesTest {
         assertFalse(CloudLiveFrames.dispatch(Vectors.json("{\"t\":\"later\"}"), r));
         assertFalse(CloudLiveFrames.dispatch(Vectors.json("{\"t\":\"st\"}"), r));
         assertFalse(CloudLiveFrames.dispatch(null, r));
+    }
+
+    /** PHONE-059: the pack art set a machine names for an account; null for a server without one. */
+    @Test
+    public void theMachineNamesAServersArt() {
+        final List<String> sets = new ArrayList<>();
+        Recorder r = new Recorder() {
+            @Override
+            public void art(String acct, String set) {
+                sets.add(acct + " " + set);
+            }
+        };
+        assertTrue(CloudLiveFrames.dispatch(Vectors.json("{\"t\":\"art\",\"acct\":\"a_1\",\"set\":\"abc\"}"), r));
+        assertTrue(CloudLiveFrames.dispatch(Vectors.json("{\"t\":\"art\",\"acct\":\"a_1\",\"set\":null}"), r));
+        assertFalse(CloudLiveFrames.dispatch(Vectors.json("{\"t\":\"art\",\"set\":\"abc\"}"), r));
+        assertEquals(java.util.Arrays.asList("a_1 abc", "a_1 null"), sets);
+        assertTrue("a listener that does not know art", CloudLiveFrames.dispatch(Vectors.json("{\"t\":\"art\",\"acct\":\"a_1\",\"set\":\"abc\"}"), new Recorder()));
     }
 
     @Test

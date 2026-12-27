@@ -96,6 +96,8 @@ public final class PixelLines {
         private final Paint mPaint = new Paint();
         private int mUnit = 1;
         private ItemArt mArt = ItemArt.standIns();
+        @androidx.annotation.Nullable
+        private gg.projects.mobile.cloud.items.ServerArt mServerArt;
         private InvItem mItem;
         private boolean mWaiting;
 
@@ -106,10 +108,12 @@ public final class PixelLines {
             setFocusable(true);
         }
 
-        public void show(InvItem item, ItemArt art, int unit, boolean waiting) {
+        public void show(InvItem item, ItemArt art, @androidx.annotation.Nullable gg.projects.mobile.cloud.items.ServerArt serverArt, int unit,
+                         boolean waiting) {
             boolean resize = unit != mUnit;
             mItem = item;
             mArt = art;
+            mServerArt = serverArt;
             mUnit = Math.max(1, unit);
             mWaiting = waiting;
             if (resize) requestLayout();
@@ -135,7 +139,9 @@ public final class PixelLines {
             rect(c, 0xffffffff, 17, 1, 1, 16);
             if (mItem == null) return;
             int save = mWaiting ? c.saveLayerAlpha(0, 0, getWidth(), getHeight(), 153) : -1;
-            mArt.draw(c, mItem.id, mItem.color, mItem.potion, mItem.glints(), mUnit, mUnit, 16 * mUnit, false);
+            if (mServerArt == null || !mServerArt.drawItem(c, mArt, mItem.id, mItem.cmd, mItem.model, mItem.glints(), mUnit, mUnit, 16 * mUnit)) {
+                mArt.draw(c, mItem.id, mItem.color, mItem.potion, mItem.glints(), mUnit, mUnit, 16 * mUnit, false);
+            }
             if (mItem.count > 1) {
                 String n = String.valueOf(mItem.count);
                 // The game's place: x + 19 - 2 - font.width(n), where font.width counts each character's advance.

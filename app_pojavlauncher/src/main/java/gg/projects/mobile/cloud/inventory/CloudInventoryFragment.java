@@ -28,6 +28,7 @@ import gg.projects.mobile.cloud.CloudService;
 import gg.projects.mobile.cloud.CloudStatus;
 import gg.projects.mobile.cloud.items.ItemArt;
 import gg.projects.mobile.cloud.items.ItemAtlases;
+import gg.projects.mobile.cloud.items.ServerArt;
 import gg.projects.mobile.cloud.ui.CloudScreen;
 import gg.projects.mobile.cloud.ui.CloudSettingsFragment;
 import gg.projects.mobile.cloud.ui.CloudUi;
@@ -77,6 +78,11 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
     private LinearLayout mNotices;
     private ItemArt mArt = ItemArt.standIns();
     private int mArtPx;
+    @Nullable
+    private ServerArt mServerArt;
+    /** The server and the set {@link #mServerArt} was asked for; null before the first. */
+    @Nullable
+    private String mServerArtKey;
     private String mShape = "";
     private String mNoticeShown = "";
     @Nullable
@@ -135,6 +141,14 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         View view = getView();
         if (view != null) view.removeCallbacks(mFlashEnd);
         mShape = "";
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        // The server's pictures go with the screen (their files stay; the next look asks again).
+        useServerArt(null);
+        mServerArtKey = null;
     }
 
     // ---- drawing ----
@@ -244,6 +258,7 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         content.setClipToPadding(false);
         content.addView(view, viewLp);
         mView = view;
+        mServerArtKey = null;
 
         // Under it, a reserved line: what to do with a carried stack, a lock's words, or a move's answer; and its button.
         LinearLayout row = new LinearLayout(c);
@@ -359,11 +374,14 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         Set<String> waiting = new LinkedHashSet<>();
         InvRules.State shown = c.shown(waiting);
         InvLayout.Screen screen = c.screen();
+        serverArt(a, c.artSet());
         String title = c.windowTitle();
-        if (title != null && title.isEmpty()) title = getString(R.string.projects_feat_inv_menu);
         view.setInteractive(true);
-        view.show(screen, shown, c.window(), waiting, title == null ? getString(R.string.projects_feat_inv_equipment) : title,
-                getString(R.string.projects_feat_inventory));
+        WindowTitle words = title == null
+                ? WindowTitle.of(screen, getString(R.string.projects_feat_inv_equipment), null, null, "")
+                : WindowTitle.of(screen, title, c.windowFonts(), mServerArt == null ? null : mServerArt.doc, getString(R.string.projects_feat_inv_menu));
+        if (mServerArt != null) mServerArt.keepGlyphs(words.files());
+        view.show(screen, shown, c.window(), waiting, words, getString(R.string.projects_feat_inventory));
         int itemPx = 16 * Math.max(1, view.scale());
         if (itemPx != mArtPx && view.getWidth() > 0) {
             mArtPx = itemPx;
@@ -382,7 +400,7 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         if (mHand != null) {
             mHand.setVisibility(carrying ? View.VISIBLE : View.GONE);
             if (carrying) {
-                mHand.show(shown.cursor, mArt, Math.max(1, view.scale()), waiting.contains("cursor"));
+                mHand.show(shown.cursor, mArt, mServerArt, Math.max(1, view.scale()), waiting.contains("cursor"));
                 mHand.setContentDescription(getString(R.string.projects_feat_inv_hand, InvText.speech(shown.cursor, lang(), words())));
             }
         }
@@ -413,6 +431,33 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         if (mAction != null) {
             mAction.setText(action == null ? "" : action);
             mAction.setVisibility(action == null ? View.INVISIBLE : View.VISIBLE);
+        }
+    }
+
+    /** The art of the account's server (PHONE-059), asked for again when the server or the set its machine names changes. */
+    private void serverArt(CloudModel.Account a, @Nullable String set) {
+        final String key = a.server.host + "\n" + set;
+        if (key.equals(mServerArtKey)) return;
+        mServerArtKey = key;
+        useServerArt(null);
+        mService.serverArts().art(a.server.host, set, art -> {
+            if (!key.equals(mServerArtKey) || mView == null) return;
+            useServerArt(art);
+            refresh();
+        });
+    }
+
+    private void useServerArt(@Nullable ServerArt art) {
+        if (mServerArt != null && mServerArt != art) mServerArt.release();
+        mServerArt = art;
+        if (mView != null) mView.setServerArt(art);
+        if (art != null && mHand != null) {
+            final PixelLines.HandSlot hand = mHand;
+            final InventoryView view = mView;
+            art.setListener(() -> {
+                view.invalidate();
+                hand.invalidate();
+            });
         }
     }
 

@@ -2,6 +2,7 @@ package gg.projects.mobile.cloud.inventory;
 
 import androidx.annotation.Nullable;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
@@ -100,8 +101,21 @@ public final class InvFrames {
         public final int size;
         public final List<InvItem> items;
         public final boolean closed;
+        /** The title's fonts ({@code open.fonts}, for a server's menu pictures); null when it names none. */
+        @Nullable
+        public final JsonArray fonts;
+        /** The pack art set this window was opened with ({@code open.art}); null when the frame names none. */
+        @Nullable
+        public final String art;
 
         public Win(long wseq, @Nullable String type, String title, int size, List<InvItem> items, boolean closed) {
+            this(wseq, type, title, size, items, closed, null, null);
+        }
+
+        private Win(long wseq, @Nullable String type, String title, int size, List<InvItem> items, boolean closed,
+                    @Nullable JsonArray fonts, @Nullable String art) {
+            this.fonts = fonts;
+            this.art = art;
             this.wseq = wseq;
             this.type = type;
             this.title = title == null ? "" : title;
@@ -118,7 +132,8 @@ public final class InvFrames {
             List<InvItem> items = InvItem.list(o != null && o.has("items") && o.get("items").isJsonArray() ? o.getAsJsonArray("items") : null, true);
             int limit = size > 0 ? Math.min(size, 54) : 54;
             for (int i = items.size() - 1; i >= 0; i--) if (items.get(i).slot >= limit) items.remove(i);
-            return new Win(wseq, Json.str(open, "type", "unknown"), Json.str(open, "title", ""), size, items, open == null);
+            return new Win(wseq, Json.str(open, "type", "unknown"), Json.str(open, "title", ""), size, items, open == null,
+                    Json.arr(open, "fonts"), Json.str(open, "art"));
         }
     }
 

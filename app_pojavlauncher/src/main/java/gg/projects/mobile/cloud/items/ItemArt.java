@@ -53,6 +53,11 @@ public final class ItemArt {
         return new ItemArt(null, null);
     }
 
+    /** Whether this art has the item's own picture (not a stand-in). */
+    public boolean has(String id) {
+        return hasAtlas() && mIndex.icon(id) != null;
+    }
+
     public boolean hasAtlas() {
         return mIndex != null;
     }
@@ -69,6 +74,24 @@ public final class ItemArt {
         Bitmap picture = mCache.get(key);
         if (picture == null) {
             picture = render(id, color, potion, enchanted, size, dark);
+            mCache.put(key, picture);
+        }
+        canvas.drawBitmap(picture, x, y, mPixels);
+    }
+
+    /**
+     * Draws a server's own picture of an item (PHONE-059): the square {@code from} of its {@code sheet} ({@code sheetKey}
+     * names the sheet in the cache, so one server's picture never stands for another's), with the game's glint over it.
+     */
+    void drawCut(Canvas canvas, Bitmap sheet, String sheetKey, Rect from, String id, boolean enchanted, int x, int y, int size) {
+        if (size <= 0) return;
+        boolean glints = mIndex != null && mAtlas != null && mIndex.glint != null && ItemIndex.glints(id, enchanted);
+        String key = sheetKey + "|" + from.left + "|" + from.top + "|" + glints + "|" + size;
+        Bitmap picture = mCache.get(key);
+        if (picture == null) {
+            picture = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            new Canvas(picture).drawBitmap(sheet, from, new Rect(0, 0, size, size), mPixels);
+            if (glints) glint(picture, size);
             mCache.put(key, picture);
         }
         canvas.drawBitmap(picture, x, y, mPixels);

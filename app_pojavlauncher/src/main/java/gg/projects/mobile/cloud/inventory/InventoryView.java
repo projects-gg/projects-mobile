@@ -19,6 +19,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.customview.widget.ExploreByTouchHelper;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -27,6 +28,7 @@ import java.util.Map;
 import java.util.Set;
 
 import gg.projects.mobile.cloud.items.ItemArt;
+import gg.projects.mobile.cloud.items.ServerArt;
 import gg.projects.mobile.mods.Motion;
 
 /**
@@ -67,9 +69,14 @@ public final class InventoryView extends View {
     private Map<Integer, InvItem> mWin = Collections.emptyMap();
     private Set<String> mWaiting = Collections.emptySet();
     private long mWaitingSince;
-    private String mTitle = "";
+    private WindowTitle mTitle = WindowTitle.NONE;
+    /** What the scale fits, in GUI pixels (left, top, width, height): the window and the menu art that reaches past it. */
+    private int[] mBox = {0, 0, mScreen.width, mScreen.height};
+    private int mTop;
     private String mInventoryLabel = "";
     private ItemArt mArt = ItemArt.standIns();
+    @Nullable
+    private ServerArt mServerArt;
     @Nullable
     private String mLit;
     private final Map<String, Long> mLocks = new HashMap<>();
@@ -133,6 +140,13 @@ public final class InventoryView extends View {
         invalidate();
     }
 
+    /** PHONE-059: the server's own item pictures and menu art; null for none (the game's own pictures). */
+    public void setServerArt(@Nullable ServerArt art) {
+        mServerArt = art;
+        if (art != null) art.setListener(this::invalidate);
+        invalidate();
+    }
+
     /** Whether taps and long presses do anything (a "looking only" view still reads out). */
     public void setInteractive(boolean interactive) {
         mInteractive = interactive;
@@ -140,12 +154,15 @@ public final class InventoryView extends View {
 
     /**
      * The screen and what is in it: the player inventory as shown (with moves on their way), the window's items, the
-     * slots that wait, the title ("Ekipman" on the player's own screen, else the window's, plain) and the "Envanter" label.
+     * slots that wait, the title ("Ekipman" on the player's own screen, else the window's, with a server's menu art) and
+     * the "Envanter" label.
      */
-    public void show(InvLayout.Screen screen, InvRules.State inv, Map<Integer, InvItem> win, Set<String> waiting, String title,
+    public void show(InvLayout.Screen screen, InvRules.State inv, Map<Integer, InvItem> win, Set<String> waiting, WindowTitle title,
                      String inventoryLabel) {
-        boolean sizeChanged = screen.height != mScreen.height || screen.width != mScreen.width;
+        int[] box = title.box(screen);
+        boolean sizeChanged = screen.height != mScreen.height || screen.width != mScreen.width || !Arrays.equals(box, mBox);
         mScreen = screen;
+        mBox = box;
         if (mWaiting.isEmpty() && !waiting.isEmpty()) {
             mWaitingSince = SystemClock.uptimeMillis();
             postInvalidateDelayed(PENDING_SHOWS_MS + 4);
@@ -181,7 +198,8 @@ public final class InventoryView extends View {
 
     /** The slot's square on screen (for a sheet anchored there, or a test). */
     public Rect slotBounds(InvLayout.Spot spot) {
-        return new Rect(mLeft + (spot.x - 1) * mScale, (spot.y - 1) * mScale, mLeft + (spot.x + 17) * mScale, (spot.y + 17) * mScale);
+        return new Rect(mLeft + (spot.x - 1) * mScale, mTop + (spot.y - 1) * mScale, mLeft + (spot.x + 17) * mScale,
+                mTop + (spot.y + 17) * mScale);
     }
 
     public int scale() {
@@ -202,23 +220,28 @@ public final class InventoryView extends View {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) width = InvLayout.PANEL_WIDTH * 4;
-        mScale = InvLayout.guiScale(width);
-        mLeft = (width - mScreen.width * mScale) / 2;
-        setMeasuredDimension(width, mScreen.height * mScale);
+        place(width);
+        setMeasuredDimension(width, mBox[3] * mScale);
+    }
+
+    /** The largest whole scale the box fits at, and where the window's corner goes then. */
+    private void place(int width) {
+        mScale = Math.min(InvLayout.guiScale(width), Math.max(1, width / mBox[2]));
+        mLeft = (width - mBox[2] * mScale) / 2 - mBox[0] * mScale;
+        mTop = -mBox[1] * mScale;
     }
 
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        mScale = InvLayout.guiScale(w);
-        mLeft = (w - mScreen.width * mScale) / 2;
+        place(w);
     }
 
     // ---- drawing ----
 
     private void rect(Canvas c, int color, int x, int y, int w, int h) {
         mFill.setColor(color);
-        c.drawRect(mLeft + x * mScale, y * mScale, mLeft + (x + w) * mScale, (y + h) * mScale, mFill);
+        c.drawRect(mLeft + x * mScale, mTop + y * mScale, mLeft + (x + w) * mScale, mTop + (y + h) * mScale, mFill);
     }
 
     @Override
@@ -252,10 +275,20 @@ public final class InventoryView extends View {
             rect(canvas, SLOT_LIGHT, s.x + 16, s.y, 1, 16);
             if (itemAt(s) == null) ghost(canvas, s);
         }
-        if (mScreen.title != null && !mTitle.isEmpty()) {
-            String title = PixelFont.clip(mTitle, w - 16);
-            int x = mScreen.titleCentered ? (w - PixelFont.advance(title)) / 2 : mScreen.title[0];
-            text(canvas, title, x, mScreen.title[1], InvText.TITLE, -1);
+        // The title as the game draws it: a server's menu pictures over the window and its slots, then the words.
+        if (mServerArt != null) {
+            for (WindowTitle.Picture p : mTitle.pictures) {
+                int left = (int) Math.round(mLeft + p.x * mScale);
+                int top = (int) Math.round(mTop + p.y * mScale);
+                mRect.set(left, top, left + (int) Math.round(p.glyph.width * mScale), top + (int) Math.round(p.glyph.height * mScale));
+                mServerArt.drawGlyph(canvas, p.glyph, mRect);
+            }
+        }
+        for (WindowTitle.Words words : mTitle.words) {
+            int x = (int) Math.round(words.x);
+            // A plain title stops at the window's edge; a menu's own words go where the server put them.
+            String text = mTitle.pictures.isEmpty() ? PixelFont.clip(words.text, Math.max(0, w - 8 - x)) : words.text;
+            text(canvas, text, x, mScreen.title[1], InvText.TITLE, -1);
         }
         if (mScreen.inventoryLabel != null && !mInventoryLabel.isEmpty()) {
             text(canvas, mInventoryLabel, mScreen.inventoryLabel[0], mScreen.inventoryLabel[1], InvText.TITLE, -1);
@@ -305,14 +338,17 @@ public final class InventoryView extends View {
 
     private void highlight(Canvas c, InvLayout.Spot s, int color) {
         mFill.setColor(color);
-        c.drawRect(mLeft + s.x * mScale, s.y * mScale, mLeft + (s.x + 16) * mScale, (s.y + 16) * mScale, mFill);
+        c.drawRect(mLeft + s.x * mScale, mTop + s.y * mScale, mLeft + (s.x + 16) * mScale, mTop + (s.y + 16) * mScale, mFill);
     }
 
     /** The item as the game draws it in a 16 × 16 square: picture, wear bar, count. */
     private void drawItem(Canvas c, InvItem item, int gx, int gy, int alpha) {
-        int save = alpha < 255 ? c.saveLayerAlpha(mLeft + gx * mScale, gy * mScale, mLeft + (gx + 18) * mScale, (gy + 18) * mScale, alpha)
-                : -1;
-        mArt.draw(c, item.id, item.color, item.potion, item.glints(), mLeft + gx * mScale, gy * mScale, 16 * mScale, false);
+        int left = mLeft + gx * mScale;
+        int top = mTop + gy * mScale;
+        int save = alpha < 255 ? c.saveLayerAlpha(left, top, left + 18 * mScale, top + 18 * mScale, alpha) : -1;
+        if (mServerArt == null || !mServerArt.drawItem(c, mArt, item.id, item.cmd, item.model, item.glints(), left, top, 16 * mScale)) {
+            mArt.draw(c, item.id, item.color, item.potion, item.glints(), left, top, 16 * mScale, false);
+        }
         if (item.wears() && item.durabilityLeft < item.durabilityMax) {
             rect(c, 0xff000000, gx + 2, gy + 13, 13, 2);
             rect(c, 0xff000000 | InvText.durabilityColor(item.durabilityLeft, item.durabilityMax), gx + 2, gy + 13,
@@ -334,25 +370,25 @@ public final class InventoryView extends View {
             mText.setTextSize(8 * mScale);
             if (shadow >= 0) {
                 mText.setColor(0xff000000 | shadow);
-                c.drawText(text, mLeft + (gx + 1) * mScale, (gy + 8) * mScale, mText);
+                c.drawText(text, mLeft + (gx + 1) * mScale, mTop + (gy + 8) * mScale, mText);
             }
             mText.setColor(0xff000000 | rgb);
-            c.drawText(text, mLeft + gx * mScale, (gy + 7) * mScale, mText);
+            c.drawText(text, mLeft + gx * mScale, mTop + (gy + 7) * mScale, mText);
             return;
         }
         if (shadow >= 0) {
             mFill.setColor(0xff000000 | shadow);
-            PixelFont.runs(text, (x, y, w) -> c.drawRect(mLeft + (gx + x + 1) * mScale, (gy + y + 1) * mScale,
-                    mLeft + (gx + x + 1 + w) * mScale, (gy + y + 2) * mScale, mFill));
+            PixelFont.runs(text, (x, y, w) -> c.drawRect(mLeft + (gx + x + 1) * mScale, mTop + (gy + y + 1) * mScale,
+                    mLeft + (gx + x + 1 + w) * mScale, mTop + (gy + y + 2) * mScale, mFill));
         }
         mFill.setColor(0xff000000 | rgb);
-        PixelFont.runs(text, (x, y, w) -> c.drawRect(mLeft + (gx + x) * mScale, (gy + y) * mScale, mLeft + (gx + x + w) * mScale,
-                (gy + y + 1) * mScale, mFill));
+        PixelFont.runs(text, (x, y, w) -> c.drawRect(mLeft + (gx + x) * mScale, mTop + (gy + y) * mScale, mLeft + (gx + x + w) * mScale,
+                mTop + (gy + y + 1) * mScale, mFill));
     }
 
     private void heldFrame(Canvas c, float gx, float gy) {
         float left = mLeft + (gx - 3) * mScale;
-        float top = (gy - 3) * mScale;
+        float top = mTop + (gy - 3) * mScale;
         float s = mScale;
         mFill.setColor(OUTLINE);
         c.drawRect(left, top, left + 22 * s, top + s, mFill);
@@ -447,7 +483,7 @@ public final class InventoryView extends View {
     @Nullable
     private InvLayout.Spot spotAt(float x, float y) {
         if (mScale <= 0) return null;
-        return mScreen.at((x - mLeft) / mScale, y / mScale);
+        return mScreen.at((x - mLeft) / mScale, (y - mTop) / mScale);
     }
 
     @Override

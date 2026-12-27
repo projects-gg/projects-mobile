@@ -216,6 +216,26 @@ public final class ContentRepository {
         throw last != null ? last : new ContentException(ContentException.Kind.NETWORK, "no mirror for " + ref.path);
     }
 
+    /**
+     * PHONE-059: a file the item art document names, or that document itself, from the mirrors; verified by size and
+     * SHA-256. The caller keeps it (the server art's own cache): news and pack documents are all this cache holds.
+     */
+    public byte[] verifiedFile(Snapshot snapshot, String path, String sha256, long size) throws ContentException {
+        ContentPaths.checkMirrorPath(path);
+        if (size <= 0 || size > ContentConfig.MAX_DOCUMENT_BYTES) throw new ContentException(ContentException.Kind.INVALID, "bad size for " + path);
+        ContentException last = null;
+        for (String mirror : ordered(snapshot.mirror)) {
+            try {
+                byte[] bytes = get(mirror + path, size);
+                verify(bytes, size, Hashes.normalizeHex(sha256, 64), path);
+                return bytes;
+            } catch (ContentException e) {
+                last = e;
+            }
+        }
+        throw last != null ? last : new ContentException(ContentException.Kind.NETWORK, "no mirror for " + path);
+    }
+
     private List<String> ordered(String preferred) {
         List<String> out = new ArrayList<>();
         if (preferred != null && mirrors.contains(preferred)) out.add(preferred);

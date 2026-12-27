@@ -38,6 +38,20 @@ public class ModelTest {
         assertEquals(3, index.documents().size());
     }
 
+    /** PHONE-059: the item art document is optional, and one that cannot be read never costs the news or the pack. */
+    @Test
+    public void theItemArtIsReadLeniently() throws Exception {
+        assertNull(RootIndex.parse(utf8(DOC_INDEX)).itemArt());
+        String ref = "  \"itemArt\": {\"path\": \"itemart/doc.json\", \"sha256\": \"4862f447f2c7f272fa2f4aaf89dadb3b1ac09105bd5864f8d1a0c9452bb0a226\", \"size\": 9},\n";
+        String with = DOC_INDEX.replace("  \"news\":", ref + "  \"news\":");
+        RootIndex index = RootIndex.parse(utf8(with));
+        assertEquals("itemart/doc.json", index.itemArt().path);
+        assertEquals("the art is fetched only for an inventory", 3, index.documents().size());
+        assertNull(RootIndex.parse(utf8(with.replace("itemart/doc.json", "../doc.json"))).itemArt());
+        assertNull(RootIndex.parse(utf8(with.replace("\"size\": 9}", "\"size\": 0}"))).itemArt());
+        assertNull(RootIndex.parse(utf8(DOC_INDEX.replace("  \"news\":", "  \"itemArt\": [\"later\"],\n  \"news\":"))).itemArt());
+    }
+
     @Test
     public void unsupportedSchemasAreRejected() {
         expect(ContentException.Kind.UNSUPPORTED_SCHEMA, () -> RootIndex.parse(utf8(DOC_INDEX.replace("\"schema\": 1", "\"schema\": 2"))));

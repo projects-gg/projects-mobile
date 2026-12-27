@@ -1053,6 +1053,16 @@ public final class CloudService implements SocialService.Listener {
         return mItemData.get(mc == null ? "" : mc);
     }
 
+    /** PHONE-059: the servers' own item pictures, for the inventory screens. */
+    @MainThread
+    public gg.projects.mobile.cloud.items.ServerArts serverArts() {
+        if (mServerArts == null) mServerArts = new gg.projects.mobile.cloud.items.ServerArts(mApp, mApi.client(), mApi.base());
+        return mServerArts;
+    }
+
+    @Nullable
+    private gg.projects.mobile.cloud.items.ServerArts mServerArts;
+
     private synchronized ItemDataStore itemStore() {
         if (mItemStore == null) {
             mItemStore = mDebug.itemData == null ? new ItemDataStore(mApp.getCacheDir(), mApi.client())
@@ -1265,6 +1275,9 @@ public final class CloudService implements SocialService.Listener {
         void inventory(gg.projects.mobile.cloud.inventory.InvFrames.Inv frame);
 
         void window(gg.projects.mobile.cloud.inventory.InvFrames.Win frame);
+
+        /** PHONE-059: the server's own item pictures the machine names (a pack art set), or null for none. */
+        default void art(@Nullable String set) {}
     }
 
     /** Movement: what the "Hareket" panel gets (only while it watches with movement). Main thread. */
@@ -1443,6 +1456,11 @@ public final class CloudService implements SocialService.Listener {
         @Override
         public void window(String acct, gg.projects.mobile.cloud.inventory.InvFrames.Win frame) {
             for (LiveHandle h : of(acct)) if (h.inventory != null) h.inventory.window(frame);
+        }
+
+        @Override
+        public void art(String acct, @Nullable String set) {
+            for (LiveHandle h : of(acct)) if (h.inventory != null) h.inventory.art(set);
         }
 
         @Override

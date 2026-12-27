@@ -55,6 +55,9 @@ public final class CloudLiveFrames {
         /** The window the server opened or closed ({@code win}). */
         default void window(String acct, InvFrames.Win frame) {}
 
+        /** PHONE-059: the server's own item pictures the machine names for the account ({@code art}); null for none. */
+        default void art(String acct, @Nullable String set) {}
+
         /** The answer to a move ({@code invres}); {@code error} null: the client sent it to the server. */
         default void invResult(String id, @Nullable InvFrames.Error error) {}
 
@@ -146,6 +149,10 @@ public final class CloudLiveFrames {
             case "win":
                 if (acct == null) return false;
                 listener.window(acct, InvFrames.Win.read(message));
+                return true;
+            case "art":
+                if (acct == null) return false;
+                listener.art(acct, Json.str(message, "set"));
                 return true;
             case "invres": {
                 String id = Json.str(message, "id");

@@ -57,12 +57,23 @@ public final class InvText {
     private static final String LEGACY_FORMAT = "0123456789abcdefklmnorx";
 
     /** The code points of a text without controls and the game's legacy formatting codes ("§a"). */
-    private static int[] plain(String text) {
+    static int[] plain(String text) {
+        return plain(text, false);
+    }
+
+    /** Where each of {@link #plain}'s characters stands among the text's code points. */
+    static int[] plainPlaces(String text) {
+        return plain(text, true);
+    }
+
+    private static int[] plain(String text, boolean places) {
         List<Integer> out = new ArrayList<>();
         boolean skipNext = false;
+        int at = -1;
         for (int i = 0; i < text.length(); ) {
             int cp = text.codePointAt(i);
             i += Character.charCount(cp);
+            at++;
             if (skipNext) {
                 skipNext = false;
                 if (cp < 0x80 && LEGACY_FORMAT.indexOf(Character.toLowerCase((char) cp)) >= 0) continue;
@@ -72,7 +83,7 @@ public final class InvText {
                 continue;
             }
             if (isControl(cp)) continue;
-            out.add(cp);
+            out.add(places ? at : cp);
         }
         int[] a = new int[out.size()];
         for (int i = 0; i < a.length; i++) a[i] = out.get(i);
@@ -259,10 +270,5 @@ public final class InvText {
             default: r = 255; g = 0; b = fall; break;
         }
         return (r << 16) | (g << 8) | b;
-    }
-
-    /** A window title as the view shows it: without private-use glyphs (no server art on the phone), cleaned. */
-    public static String title(@Nullable String title) {
-        return cleanText(title);
     }
 }

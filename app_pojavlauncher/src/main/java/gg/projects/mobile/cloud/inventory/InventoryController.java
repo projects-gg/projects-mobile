@@ -59,6 +59,14 @@ public final class InventoryController implements CloudService.InventoryListener
     private String mWinType;
     private String mWinTitle = "";
     private int mWinSize;
+    /** The title's fonts, and the art the window was opened with ({@code win.open}). */
+    @Nullable
+    private com.google.gson.JsonArray mWinFonts;
+    @Nullable
+    private String mWinArt;
+    /** The art the machine names for the account ({@code art}). */
+    @Nullable
+    private String mArt;
     @Nullable
     private String mCursorOrigin;
     private CloudService.Live mLiveState = CloudService.Live.CONNECTING;
@@ -163,7 +171,19 @@ public final class InventoryController implements CloudService.InventoryListener
 
     @Nullable
     public String windowTitle() {
-        return mWinType == null ? null : InvText.title(mWinTitle);
+        return mWinType == null ? null : mWinTitle;
+    }
+
+    /** Each title character's font, for a server's menu pictures; null for none. */
+    @Nullable
+    public com.google.gson.JsonArray windowFonts() {
+        return mWinType == null ? null : mWinFonts;
+    }
+
+    /** The pack art set to draw with: the open window's own, else the account's; null for none. */
+    @Nullable
+    public String artSet() {
+        return mWinType != null && mWinArt != null ? mWinArt : mArt;
     }
 
     public InvLayout.Screen screen() {
@@ -239,11 +259,20 @@ public final class InventoryController implements CloudService.InventoryListener
             mWinType = frame.type;
             mWinTitle = frame.title;
             mWinSize = frame.size;
+            mWinFonts = frame.fonts;
+            mWinArt = frame.art;
             Map<Integer, InvItem> items = new HashMap<>();
             for (InvItem i : frame.items) items.put(i.slot, i);
             mWin = items;
         }
         mQueue.frame();
+        mHost.changed();
+    }
+
+    @Override
+    public void art(@Nullable String set) {
+        if (set == null ? mArt == null : set.equals(mArt)) return;
+        mArt = set;
         mHost.changed();
     }
 

@@ -25,6 +25,8 @@ public final class RootIndex {
     public DocRef config;
     public DocRef news;
     public List<PackRef> packs;
+    /** PHONE-059: the Projects servers' own item pictures ("Item art" in content-format.md); optional. */
+    public com.google.gson.JsonElement itemArt;
 
     /** A JSON document referenced by the index, verified by size and SHA-256 after download. */
     @Keep
@@ -121,6 +123,19 @@ public final class RootIndex {
                     throw invalid("family " + family + " lists Minecraft " + minecraft + " twice (" + other + ", " + pack.id + ")");
                 }
             }
+        }
+    }
+
+    /** The item art document, or null when there is none (one that cannot be read is no reason to refuse the index). */
+    public DocRef itemArt() {
+        if (itemArt == null) return null;
+        try {
+            DocRef ref = new com.google.gson.Gson().fromJson(itemArt, DocRef.class);
+            if (ref == null || ref.size == 0) return null;
+            ref.validate("item art");
+            return ref;
+        } catch (ContentException | com.google.gson.JsonParseException e) {
+            return null;
         }
     }
 
