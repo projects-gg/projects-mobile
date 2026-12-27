@@ -432,6 +432,40 @@ public class PackSyncTest {
         assertNull(PackState.load(game));
     }
 
+    /** PHONE-059: half an update never lies next to the old files, and the next sync takes what came before. */
+    @Test
+    public void anUpdateThatBreaksOffLeavesTheInstalledSetWhole() throws Exception {
+        File game = tmp.newFolder("game");
+        PackManifest one = TestPacks.manifest(list(file("mods/sodium.jar", "sodium v1"), file("mods/iris.jar", "iris v1")), TestPacks.ext());
+        apply(game, plan(one, game, null), new TestPacks.FakeTransport().serve("sodium v1", "iris v1"));
+        PackState installed = PackState.load(game);
+
+        PackManifest two = TestPacks.manifest(list(file("mods/sodium.jar", "sodium v2"), file("mods/iris.jar", "iris v2"),
+                file("mods/new.jar", "new mod")), TestPacks.ext());
+        two.versionId = "1.1.0";
+        TestPacks.FakeTransport half = new TestPacks.FakeTransport().serve("sodium v2");
+        try {
+            PackSyncApplier.apply(game, plan(two, game, installed), half, null, 1);
+            fail("applied half an update");
+        } catch (IOException expected) {
+            // The line broke after the first file.
+        }
+        assertEquals("sodium v1", read(game, "mods/sodium.jar"));
+        assertEquals("iris v1", read(game, "mods/iris.jar"));
+        assertFalse(new File(game, "mods/new.jar").exists());
+        assertTrue(PackState.load(game).sameAs(installed));
+
+        TestPacks.FakeTransport rest = new TestPacks.FakeTransport().serve("iris v2", "new mod");
+        PackSyncApplier.Report report = PackSyncApplier.apply(game, plan(two, game, installed), rest, null, 1);
+        assertEquals("the file that came before is not fetched again", 2, rest.requests.size());
+        assertEquals(3, report.downloaded);
+        assertEquals("sodium v2", read(game, "mods/sodium.jar"));
+        assertEquals("iris v2", read(game, "mods/iris.jar"));
+        assertEquals("new mod", read(game, "mods/new.jar"));
+        assertEquals("1.1.0", PackState.load(game).versionId);
+        assertFalse("nothing waits any more", PackSyncApplier.incoming(game).exists());
+    }
+
     @Test
     public void stateRoundTripsAndCorruptStateIsMissing() throws Exception {
         File game = tmp.newFolder("game");

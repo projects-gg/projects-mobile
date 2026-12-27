@@ -36,9 +36,12 @@ import gg.projects.mobile.content.PackSyncApplier;
 import gg.projects.mobile.content.PackSyncPlanner;
 import gg.projects.mobile.content.RootIndex;
 import gg.projects.mobile.content.Snapshot;
+import gg.projects.mobile.content.SodiumSupport;
 import gg.projects.mobile.launch.LoaderJson;
 import gg.projects.mobile.launch.LoaderRepair;
 import gg.projects.mobile.launch.QuickPlay;
+import gg.projects.mobile.launch.SodiumFallback;
+import gg.projects.mobile.mods.SodiumState;
 import gg.projects.mobile.servers.ServersDat;
 
 /**
@@ -171,13 +174,49 @@ public final class ProjectsJoin {
                 if (existing != null) LoaderRepair.ensure(new File(Tools.DIR_HOME_VERSION), existing.lastVersionId);
                 break;
             default:
-                Installed installed = installPack(app, snapshot, choice.pack);
-                if (!installed.loaderReady) return callback::onFinishLoaderInstall;
-                notice = installed.notice;
+                try {
+                    Installed installed = installPack(app, snapshot, choice.pack, existing, state);
+                    if (!installed.loaderReady) return callback::onFinishLoaderInstall;
+                    notice = installed.notice;
+                } catch (ContentException | IOException e) {
+                    // PHONE-059 (the launcher since 2.2.20): the update waits, the installed pack starts.
+                    if (!startsAsInstalled(app, existing, state, e)) throw e;
+                    Log.w(TAG, "the pack's update did not come; launching the installed set", e);
+                    addServers(gameDir, new ArrayList<PackManifest.PackServer>());
+                    notice = SyncNotice.updateWaits();
+                }
                 break;
         }
         final SyncNotice ready = notice;
         return () -> callback.onReady(ProjectsProfile.KEY, ready);
+    }
+
+    /** PHONE-059: {@link JoinRoute#startsAsInstalled} from what is on this phone. */
+    @WorkerThread
+    private static boolean startsAsInstalled(Context app, @Nullable MinecraftProfile profile, @Nullable PackState state, Exception failure) {
+        if (!canStartInstalled(app, profile, state)) return false;
+        boolean broken = failure instanceof ContentException && ((ContentException) failure).kind != ContentException.Kind.NETWORK;
+        boolean download = !broken && FailureKind.isNetwork(failure, true);
+        return JoinRoute.startsAsInstalled(download, installedKey(state), installedKey(PackState.load(ProjectsProfile.gameDir(profile))), true, false);
+    }
+
+    /** The installed set is whole and its loader is there, as the last finished sync left them. */
+    @WorkerThread
+    private static boolean canStartInstalled(Context app, @Nullable MinecraftProfile profile, @Nullable PackState state) {
+        if (profile == null || state == null || profile.lastVersionId == null) return false;
+        LoaderJson.Id loader = LoaderJson.parse(profile.lastVersionId);
+        boolean usable = loader != null && (state.minecraft.isEmpty() || state.minecraft.equals(loader.minecraft))
+                && LoaderJson.usable(new File(Tools.DIR_HOME_VERSION, profile.lastVersionId + "/" + profile.lastVersionId + ".json"),
+                profile.lastVersionId);
+        boolean heldOff = SodiumState.block(app) != SodiumSupport.Block.NONE
+                && !SodiumFallback.sodiumJarNames(new File(ProjectsProfile.gameDir(profile), "mods")).isEmpty();
+        String key = installedKey(state);
+        return JoinRoute.startsAsInstalled(true, key, key, usable, heldOff);
+    }
+
+    /** The pack a finished sync installed, or "" for none. */
+    private static String installedKey(@Nullable PackState state) {
+        return state == null || state.packId.isEmpty() || state.versionId.isEmpty() ? "" : state.packId + " " + state.versionId;
     }
 
     @WorkerThread
@@ -203,17 +242,27 @@ public final class ProjectsJoin {
     }
 
     @WorkerThread
-    private static Installed installPack(Context app, Snapshot snapshot, RootIndex.PackRef pack) throws ContentException, IOException {
+    private static Installed installPack(Context app, Snapshot snapshot, RootIndex.PackRef pack,
+                                         @Nullable MinecraftProfile existing, @Nullable PackState installed) throws ContentException, IOException {
         PackManifest manifest = ProjectsContent.repository(app).packManifest(snapshot, pack);
         ModLoader loader = loaderOf(manifest);
         String versionId = loader != null ? loader.getVersionId() : manifest.minecraftVersion();
-        MinecraftProfile profile = ProjectsProfile.ensure(versionId);
+        // PHONE-059: an installed set keeps its Minecraft and loader version until the new files are in place, so
+        // an update the network breaks off leaves a profile that starts.
+        boolean keep = canStartInstalled(app, existing, installed);
+        // Fabric's and Quilt's version JSON comes first: with the files in place nothing small is left to fail.
+        if (keep && loader != null && LoaderRepair.canFetch(versionId)) installLoader(app, loader);
+        MinecraftProfile profile = keep ? existing : ProjectsProfile.ensure(versionId);
         File gameDir = ProjectsProfile.gameDir(profile);
         if (!gameDir.isDirectory() && !gameDir.mkdirs()) throw new IOException("cannot create " + gameDir);
 
         PackSyncPlanner.Plan plan = PackSyncPlanner.plan(manifest, PackSyncPlanner.directoryProbe(gameDir),
                 PackState.load(gameDir), null, ProjectsPacks.syncOptions(app, manifest));
+        if (keep && !plan.downloads.isEmpty() && !Tools.isOnline(app)) {
+            throw new java.net.UnknownHostException("no connection for the pack's update");
+        }
         PackSyncApplier.Report report = ProjectsPacks.apply(gameDir, plan, manifest, R.string.projects_join_downloading);
+        if (keep) ProjectsProfile.ensure(versionId);
         Log.i(TAG, String.format(Locale.ROOT, "pack %s %s: %s; %d downloaded, %d restored, %d deleted, %d issues",
                 pack.id, manifest.versionId, plan.summary().describe(), report.downloaded, report.restored,
                 report.deleted, report.issues.size() + plan.issues.size()));

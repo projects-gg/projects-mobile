@@ -164,6 +164,7 @@
     </plurals>
     <string name="projects_notice_reset">Mod klasörü boştu. Seçtiğiniz modlar yeniden kuruldu.</string>
     <string name="projects_notice_issues">Bazı mod dosyaları okunamadı.</string>
+    <string name="projects_notice_update_waits">Paket güncellemesi indirilemedi. Oyun kurulu paketle açılıyor.</string>
     <string name="projects_notice_dropped">Projects paketi Minecraft %1$s sürümünü artık güncellemiyor.</string>
 
     <string name="projects_patch_notes">Yama Notları</string>

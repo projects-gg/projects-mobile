@@ -1338,6 +1338,7 @@ public final class ProjectsHomeCard implements ProjectsContent.Listener, Project
     static String noticeText(android.content.Context context, @Nullable SyncNotice notice) {
         if (notice == null) return null;
         if (notice.droppedMinecraft != null) return context.getString(R.string.projects_notice_dropped, notice.droppedMinecraft);
+        if (notice.updateWaits) return context.getString(R.string.projects_notice_update_waits);
         List<String> parts = new ArrayList<>();
         if (notice.changes.size() == 1) {
             SyncNotice.Change change = notice.changes.get(0);

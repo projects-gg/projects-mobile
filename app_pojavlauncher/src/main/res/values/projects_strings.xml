@@ -166,6 +166,7 @@
     </plurals>
     <string name="projects_notice_reset">The mods folder was empty. Your mods were reinstalled.</string>
     <string name="projects_notice_issues">Some mod files could not be read.</string>
+    <string name="projects_notice_update_waits">The pack update couldn\'t be downloaded. Starting with the installed pack.</string>
     <string name="projects_notice_dropped">The Projects pack no longer updates Minecraft %1$s.</string>
 
     <!-- Home card: patch notes and events (also from the Discord news feed). -->

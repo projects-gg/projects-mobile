@@ -38,12 +38,13 @@ public final class PackDownloader {
         void download(String url, File destination, long maxBytes, Progress progress) throws IOException;
     }
 
-    public static void downloadAll(File gameDir, List<PackSyncPlanner.Download> downloads, Transport transport,
+    /** Downloads into {@code dir}, each file at its own path there. */
+    public static void downloadAll(File dir, List<PackSyncPlanner.Download> downloads, Transport transport,
                                    Progress progress, int threads) throws IOException {
-        downloadAll(gameDir, downloads, transport, progress, threads, null);
+        downloadAll(dir, downloads, transport, progress, threads, null);
     }
 
-    static void downloadAll(final File gameDir, List<PackSyncPlanner.Download> downloads, final Transport transport,
+    static void downloadAll(final File dir, List<PackSyncPlanner.Download> downloads, final Transport transport,
                             final Progress progress, int threads, @Nullable final Patience.Clock clock) throws IOException {
         long total = 0;
         for (PackSyncPlanner.Download download : downloads) total += Math.max(0, download.size);
@@ -57,7 +58,7 @@ public final class PackDownloader {
                 futures.add(pool.submit(() -> {
                     if (failed.get()) return null;
                     try {
-                        fetch(gameDir, download, transport, new Progress() {
+                        fetch(dir, download, transport, new Progress() {
                             long reported = 0;
 
                             @Override
@@ -94,9 +95,19 @@ public final class PackDownloader {
         }
     }
 
-    private static void fetch(File gameDir, PackSyncPlanner.Download download, Transport transport, Progress progress,
+    private static void fetch(File dir, PackSyncPlanner.Download download, Transport transport, Progress progress,
                               @Nullable Patience.Clock clock) throws IOException {
-        File target = new File(gameDir, download.path);
+        File target = new File(dir, download.path);
+        if (target.isFile()) {
+            // PHONE-059: it came with an earlier try that broke off (another version's file does not match).
+            try {
+                verify(target, download);
+                progress.onProgress(Math.max(0, download.size), download.size);
+                return;
+            } catch (IOException e) {
+                // Fetched again below.
+            }
+        }
         File parent = target.getParentFile();
         if (parent != null && !parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) {
             throw new IOException("cannot create " + parent);

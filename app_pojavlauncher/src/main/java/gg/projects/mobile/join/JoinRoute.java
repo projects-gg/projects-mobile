@@ -24,6 +24,20 @@ public final class JoinRoute {
     }
 
     /**
+     * PHONE-059: whether a pack update that could not be downloaded lets the installed pack start as it is (the
+     * launcher's rule since 2.2.20: without internet the installed set starts, its update waits).
+     *
+     * @param download     the update failed on its downloads (not on a full disk or an unreadable pack)
+     * @param installed    the pack a finished sync brought here (empty: none)
+     * @param now          the same, read again after the failure: another one means files already moved
+     * @param loaderUsable the profile's loader is there, for the Minecraft version the pack was installed for
+     * @param heldOff      Sodium keeps the game from starting on this phone and its files are still in the folder
+     */
+    public static boolean startsAsInstalled(boolean download, String installed, String now, boolean loaderUsable, boolean heldOff) {
+        return download && !installed.isEmpty() && installed.equals(now) && loaderUsable && !heldOff;
+    }
+
+    /**
      * @param hasContent   a verified index exists (fresh or cached)
      * @param choice       the pack the profile follows by that index
      * @param packInstalled the profile's folder has a pack state (a pack was installed there)

@@ -7,13 +7,17 @@ import java.util.List;
 
 /**
  * Applies a {@link PackSyncPlanner.Plan} (mirror of the desktop's apply_sync): downloads
- * (verified, atomic), then disabled item files renamed back, then deletions, then the new pack
- * state. Nothing is renamed or deleted and no state is written when a download fails, so the
- * next plan simply resumes. A rename or deletion that fails does not stop the sync: it is
+ * (verified) into a folder of their own, then all of them into place, then disabled item files
+ * renamed back, then deletions, then the new pack state. PHONE-059: until every file came nothing in
+ * the game's folders changes, so a sync the network breaks off leaves the installed set whole (it
+ * starts without internet), and the next one takes what came before from the folder. A rename or deletion that fails does not stop the sync: it is
  * reported and the state keeps the file's record, so the next sync tries again.
  */
 public final class PackSyncApplier {
     private PackSyncApplier() {}
+
+    /** Where the files of a sync wait until all of them came: on the same disk as the place they move to. */
+    static final String INCOMING_DIR = "incoming";
 
     public enum Phase { DOWNLOADING, REMOVING, FINISHED }
 
@@ -45,12 +49,17 @@ public final class PackSyncApplier {
 
         Report report = new Report();
         if (!plan.downloads.isEmpty()) {
-            PackDownloader.downloadAll(gameDir, plan.downloads, transport, progress == null ? null : new PackDownloader.Progress() {
+            File incoming = incoming(gameDir);
+            PackDownloader.downloadAll(incoming, plan.downloads, transport, progress == null ? null : new PackDownloader.Progress() {
                 @Override
                 public void onProgress(long doneBytes, long totalBytes) {
                     progress.onProgress(Phase.DOWNLOADING, doneBytes, totalBytes);
                 }
             }, threads);
+            for (PackSyncPlanner.Download download : plan.downloads) {
+                putInPlace(new File(incoming, download.path), new File(gameDir, download.path));
+            }
+            discard(incoming);
             report.downloaded = plan.downloads.size();
             for (PackSyncPlanner.Download download : plan.downloads) report.bytes += download.size;
         }
@@ -87,5 +96,29 @@ public final class PackSyncApplier {
         state.save(gameDir);
         if (progress != null) progress.onProgress(Phase.FINISHED, total, total);
         return report;
+    }
+
+    static File incoming(File gameDir) {
+        return new File(new File(gameDir, ContentPaths.LAUNCHER_DIR), INCOMING_DIR);
+    }
+
+    /** Moves a file that came to where it belongs, over the one it replaces. */
+    private static void putInPlace(File staged, File target) throws IOException {
+        File parent = target.getParentFile();
+        if (parent != null && !parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) {
+            throw new IOException("cannot create " + parent);
+        }
+        if (staged.renameTo(target)) return;
+        // Some file systems do not rename over an existing file.
+        if (target.exists() && !target.delete()) throw new IOException("cannot replace " + target);
+        if (!staged.renameTo(target)) throw new IOException("cannot move " + staged + " to " + target);
+    }
+
+    /** The folder of arriving files goes, with what an earlier version's sync left there. */
+    private static void discard(File file) {
+        File[] children = file.listFiles();
+        if (children != null) for (File child : children) discard(child);
+        //noinspection ResultOfMethodCallIgnored
+        file.delete();
     }
 }

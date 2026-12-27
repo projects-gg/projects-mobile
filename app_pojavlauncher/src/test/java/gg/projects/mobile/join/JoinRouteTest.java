@@ -1,6 +1,8 @@
 package gg.projects.mobile.join;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -29,6 +31,17 @@ public class JoinRouteTest {
         assertEquals(JoinRoute.Kind.NEEDS_CONTENT, JoinRoute.of(false, PackChoice.Kind.NONE, false));
         // A pack installed before: it starts as it is (nothing to sync with).
         assertEquals(JoinRoute.Kind.AS_IS, JoinRoute.of(false, PackChoice.Kind.NONE, true));
+    }
+
+    /** PHONE-059: an update the network keeps away does not keep the player from the pack they have. */
+    @Test
+    public void anUpdateThatCannotComeLeavesTheInstalledPackPlayable() {
+        assertTrue(JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.3.0", true, false));
+        assertFalse("nothing was ever installed", JoinRoute.startsAsInstalled(true, "", "", true, false));
+        assertFalse("a full disk or a broken pack is told", JoinRoute.startsAsInstalled(false, "projects 2.3.0", "projects 2.3.0", true, false));
+        assertFalse("the new files are in place already", JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.4.0", true, false));
+        assertFalse("its loader is missing", JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.3.0", false, false));
+        assertFalse("Sodium would end this start", JoinRoute.startsAsInstalled(true, "projects 2.3.0", "projects 2.3.0", true, true));
     }
 
     @Test

@@ -31,6 +31,8 @@ public final class SyncNotice {
         }
     }
 
+    /** PHONE-059: the pack's update could not be downloaded; the installed pack starts and the update waits. */
+    public final boolean updateWaits;
     /** Set when the family no longer offers the installed Minecraft version. */
     @Nullable
     public final String droppedMinecraft;
@@ -38,7 +40,8 @@ public final class SyncNotice {
     public final List<Change> changes;
     public final int issues;
 
-    private SyncNotice(@Nullable String droppedMinecraft, boolean reset, List<Change> changes, int issues) {
+    private SyncNotice(@Nullable String droppedMinecraft, boolean updateWaits, boolean reset, List<Change> changes, int issues) {
+        this.updateWaits = updateWaits;
         this.droppedMinecraft = droppedMinecraft;
         this.reset = reset;
         this.changes = Collections.unmodifiableList(changes);
@@ -46,7 +49,11 @@ public final class SyncNotice {
     }
 
     static SyncNotice dropped(@Nullable String minecraft) {
-        return new SyncNotice(minecraft == null ? "" : minecraft, false, new ArrayList<Change>(), 0);
+        return new SyncNotice(minecraft == null ? "" : minecraft, false, false, new ArrayList<Change>(), 0);
+    }
+
+    static SyncNotice updateWaits() {
+        return new SyncNotice(null, true, false, new ArrayList<Change>(), 0);
     }
 
     /** The notice for a sync, or null when there is nothing to say. {@code failed}: renames and deletions that failed. */
@@ -68,6 +75,6 @@ public final class SyncNotice {
         }
         int issues = plan.issues.size() + failed;
         if (changes.isEmpty() && !plan.reset && issues == 0) return null;
-        return new SyncNotice(null, plan.reset, changes, issues);
+        return new SyncNotice(null, false, plan.reset, changes, issues);
     }
 }
