@@ -219,7 +219,8 @@ public final class CloudMovementFragment extends CloudScreen implements CloudSer
     private void buildOff(final CloudModel.Account a, @Nullable String reason) {
         Button action = null;
         if ("setting".equals(reason)) {
-            action = CloudUi.button(ctx(), getString(R.string.projects_cloud_open_settings), true, v -> openFor(CloudSettingsFragment.class, a.id));
+            action = CloudUi.button(ctx(), getString(R.string.projects_cloud_open_settings), true, v -> open(CloudSettingsFragment.class,
+                    CloudSettingsFragment.at(a.id, gg.projects.mobile.cloud.CloudQuestions.Question.MORE)));
         } else if ("restart".equals(reason) && reconnectable(a)) {
             action = CloudUi.button(ctx(), getString(R.string.projects_feat_inv_reconnect_now), false, this::reconnect);
             action.setEnabled(!mBusy);

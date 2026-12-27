@@ -117,7 +117,7 @@
     <string name="projects_afk_ui_only_first">Yalnız İlk Girişte Çalışsın</string>
     <string name="projects_afk_ui_only_first_help">Kapalıyken her girişte çalışır. Sunucu her girişte şifre istiyorsa kapalı bırakın.</string>
     <string name="projects_afk_ui_game">Oyun İçi</string>
-    <string name="projects_afk_ui_sneak">AFK Engelleme</string>
+    <string name="projects_afk_ui_sneak">AFK Koruması</string>
     <string name="projects_afk_ui_sneak_help">Sunucunun sizi AFK saymaması için arada bir eğilir.</string>
     <string name="projects_afk_ui_mobile_data">Mobil Veride Sürsün</string>
     <string name="projects_afk_ui_mobile_data_help">Kapalıyken yalnız Wi-Fi\'da bağlı kalır.</string>

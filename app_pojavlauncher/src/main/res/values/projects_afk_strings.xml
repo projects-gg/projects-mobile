@@ -116,7 +116,7 @@
     <string name="projects_afk_ui_only_first">Run on the First Join Only</string>
     <string name="projects_afk_ui_only_first_help">When off, they run on every join. Keep it off if the server asks for a password every time.</string>
     <string name="projects_afk_ui_game">Gameplay</string>
-    <string name="projects_afk_ui_sneak">Anti-AFK</string>
+    <string name="projects_afk_ui_sneak">AFK Protection</string>
     <string name="projects_afk_ui_sneak_help">Sneaks now and then so the server doesn\'t mark you AFK.</string>
     <string name="projects_afk_ui_mobile_data">Keep Going on Mobile Data</string>
     <string name="projects_afk_ui_mobile_data_help">When off, it stays connected only on Wi-Fi.</string>

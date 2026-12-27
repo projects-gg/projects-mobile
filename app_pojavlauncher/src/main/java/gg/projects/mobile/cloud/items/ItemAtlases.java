@@ -44,6 +44,12 @@ public final class ItemAtlases {
         void ready(ItemArt art);
     }
 
+    /** Whether an installed game can give the items' pictures (then {@link #art} brings them, now or in a moment). */
+    @MainThread
+    public static boolean hasGame(Context context) {
+        return PlItems.available() && GameJars.find(context.getApplicationContext(), null) != null;
+    }
+
     /**
      * The art for items drawn {@code itemPx} device pixels wide (16 GUI pixels), from the jar of {@code version} (the
      * account's Minecraft version; "auto" or a version not installed takes the newest installed one). Returns what is

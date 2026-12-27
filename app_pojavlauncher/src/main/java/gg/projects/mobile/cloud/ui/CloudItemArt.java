@@ -4,9 +4,11 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 
 import net.kdt.pojavlaunch.R;
@@ -48,7 +50,21 @@ public final class CloudItemArt {
         return tile;
     }
 
+    /**
+     * A tile that must say what it is about (a settings question): while no installed game has the item's picture it
+     * shows {@code icon} instead of a stand-in that says nothing.
+     */
+    static View tile(Context c, String itemId, float sizeDp, @DrawableRes int icon) {
+        Tile tile = (Tile) tile(c, itemId, null, sizeDp, false);
+        tile.mIconInstead = CloudUi.tinted(c, icon, R.color.projects_ash_300, sizeDp * 0.5f);
+        return tile;
+    }
+
     private static final class Tile extends View {
+        @Nullable
+        private Drawable mIconInstead;
+        /** The game's pictures are on their way: nothing is drawn meanwhile, so no icon flashes first. */
+        private boolean mComing;
         @Nullable
         private final String mId;
         private final int mIcon;
@@ -64,8 +80,10 @@ public final class CloudItemArt {
             mIcon = Math.max(16, (int) (sizePx * 0.75f) / 16 * 16);
             mArt = ItemAtlases.art(c, null, mIcon, art -> {
                 mArt = art;
+                mComing = false;
                 invalidate();
             });
+            mComing = !mArt.hasAtlas() && ItemAtlases.hasGame(c);
             mDash.setStyle(Paint.Style.STROKE);
             mDash.setStrokeWidth(Math.max(1, CloudUi.dp(c, 1.5f)));
             mDash.setColor(CloudUi.color(c, R.color.projects_ash_400));
@@ -80,6 +98,15 @@ public final class CloudItemArt {
                 // Not seen yet: the outline of a cube, quiet (the launcher's dashed cube).
                 float inset = mIcon * 0.18f;
                 canvas.drawRect(x + inset, y + inset, x + mIcon - inset, y + mIcon - inset, mDash);
+                return;
+            }
+            if (mIconInstead != null && !mArt.has(mId)) {
+                if (mComing) return;
+                int side = mIconInstead.getBounds().width();
+                int left = (getWidth() - side) / 2;
+                int top = (getHeight() - side) / 2;
+                mIconInstead.setBounds(left, top, left + side, top + side);
+                mIconInstead.draw(canvas);
                 return;
             }
             mArt.draw(canvas, mId, null, null, mEnchanted, x, y, mIcon, true);

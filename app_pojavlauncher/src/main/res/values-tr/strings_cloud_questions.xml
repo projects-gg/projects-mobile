@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PHONE-059: hesap ayarları soru soru (afk-web tr-setup.ts, tr-auto-panel.ts ile aynı sözler). -->
+    <string name="projects_questions_server">Nereye girsin?</string>
+    <string name="projects_questions_login">Nasıl giriş yapsın?</string>
+    <string name="projects_questions_join">Girince ne yapsın?</string>
+    <string name="projects_questions_replies">Biri yazınca ne desin?</string>
+    <string name="projects_questions_fishing">Balık tutsun mu?</string>
+    <string name="projects_questions_mining">Maden kazsın mı?</string>
+    <string name="projects_questions_more">Diğer Ayarlar</string>
+    <string name="projects_questions_unsaved">Kaydedilmemiş değişiklik var</string>
+    <string name="projects_questions_marked">Düzeltilecek alan var</string>
+
+    <string name="projects_answer_server">%1$s, sürüm %2$s</string>
+    <string name="projects_answer_version_auto">otomatik</string>
+    <string name="projects_answer_login">Girişte %1$s yazar</string>
+    <plurals name="projects_answer_login_many">
+        <item quantity="one">Girişte %1$d gizli komut yazar</item>
+        <item quantity="other">Girişte %1$d gizli komut yazar</item>
+    </plurals>
+    <string name="projects_answer_no_login">Giriş komutu yok</string>
+    <string name="projects_answer_join">%1$d sn sonra %2$s yazar</string>
+    <string name="projects_answer_join_many">%1$d komut yazar: %2$s ve diğerleri</string>
+    <string name="projects_answer_no_join">Bir şey yazmaz</string>
+    <plurals name="projects_answer_replies">
+        <item quantity="one">%1$d kural: %2$s</item>
+        <item quantity="other">%1$d kural: %2$s</item>
+    </plurals>
+    <string name="projects_answer_no_replies">Yanıt vermez</string>
+    <string name="projects_answer_more">AFK koruması, tekrarlanan komutlar, konsol dili, oynadığınız hesabın adı</string>
+    <string name="projects_answer_fishing_off">Balık tutmaz</string>
+    <string name="projects_answer_fishing_on">Olduğu yerde balık tutar</string>
+    <string name="projects_answer_mining_off">Maden kazmaz</string>
+    <string name="projects_answer_mining_all">Önüne gelen taşı ve madeni kırar</string>
+    <string name="projects_answer_mining_some">Önüne gelen %1$d tür bloğu kırar</string>
+    <string name="projects_answer_mining_one">Yalnız %1$s bloklarını kırar</string>
+    <string name="projects_answer_keep">, envanter dolsa da sürer</string>
+    <string name="projects_answer_command">, envanter dolunca %1$s yazar</string>
+    <string name="projects_answer_look">, arada etrafına bakar</string>
+    <string name="projects_answer_idle">, arada hareket eder</string>
+
+    <string name="projects_questions_login_add">Giriş Komutu Ekleyin</string>
+    <string name="projects_questions_login_empty">Sunucu şifre sormuyorsa boş bırakabilirsiniz.</string>
+    <string name="projects_questions_login_hint">/login şifreniz</string>
+    <string name="projects_questions_repeat">Tekrarlanan Komutlar</string>
+    <string name="projects_questions_behaviour">Davranış</string>
+    <string name="projects_questions_ready">Hazır Kurallar</string>
+    <string name="projects_questions_away_title">Biri \"selam\" yazınca uzakta olduğunuzu söylesin</string>
+    <string name="projects_questions_away_line">Yanıtı: \"Merhaba, şu an klavye başında değilim.\"</string>
+    <string name="projects_questions_away_match">selam</string>
+    <string name="projects_questions_away_text">Merhaba, şu an klavye başında değilim.</string>
+    <string name="projects_questions_password_title">Sunucu \"giriş yap\" deyince şifrenizi yazsın</string>
+    <string name="projects_questions_password_line">Yanıtı: giriş komutunuz, gizli</string>
+    <string name="projects_questions_password_match">giriş yap</string>
+    <string name="projects_questions_add">Ekleyin</string>
+    <string name="projects_questions_added">Eklendi</string>
+</resources>

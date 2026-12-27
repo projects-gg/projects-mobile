@@ -195,7 +195,7 @@
     <string name="projects_feat_copy_title">Copy %1$s\'s Settings</string>
     <string name="projects_feat_copy_from">From</string>
     <string name="projects_feat_copy_to">To: %1$s</string>
-    <string name="projects_feat_copy_what">Anti-AFK, commands, auto-replies and your own in-game name are copied.</string>
+    <string name="projects_feat_copy_what">AFK protection, commands, auto-replies and your own in-game name are copied.</string>
     <string name="projects_feat_copy_server">Also Copy Server and Version</string>
     <string name="projects_feat_copy_secret_each">Type for Each Account</string>
     <string name="projects_feat_copy_secret_same">Use the Same for All</string>

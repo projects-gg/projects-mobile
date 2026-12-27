@@ -188,9 +188,6 @@
     <string name="projects_cloud_console_new">New Messages</string>
 
     <!-- Settings -->
-    <string name="projects_cloud_settings_general">General</string>
-    <string name="projects_cloud_settings_commands">Commands</string>
-    <string name="projects_cloud_settings_replies">Auto-Reply</string>
     <string name="projects_cloud_settings_load_failed">Couldn\'t load the settings.</string>
     <string name="projects_cloud_settings_name">Player Name</string>
     <string name="projects_cloud_settings_host">Server Address</string>
@@ -201,15 +198,13 @@
     <string name="projects_cloud_settings_version_none">No version matches this search.</string>
     <string name="projects_cloud_settings_lang">Console Language</string>
     <string name="projects_cloud_settings_server_changes">%1$d/%2$d server changes this hour</string>
-    <string name="projects_cloud_settings_anti_afk">Anti-AFK</string>
+    <string name="projects_cloud_settings_anti_afk">AFK Protection</string>
     <string name="projects_cloud_settings_anti_afk_help">Sneaks now and then so the server doesn\'t count you as AFK.</string>
-    <string name="projects_cloud_settings_anti_afk_interval">Sneak Interval</string>
+    <string name="projects_cloud_settings_anti_afk_interval">Interval</string>
     <string name="projects_cloud_settings_at_least">At Least</string>
     <string name="projects_cloud_settings_at_most">At Most</string>
     <string name="projects_cloud_settings_owner">The Name You Play With</string>
     <string name="projects_cloud_settings_owner_help">Rules with \"Only reply to me\" turned on answer only this name.</string>
-    <string name="projects_cloud_settings_section_connection">Connection</string>
-    <string name="projects_cloud_settings_section_game">Gameplay</string>
     <string name="projects_cloud_settings_seconds">s</string>
     <string name="projects_cloud_command_add">Add Command</string>
     <string name="projects_cloud_command_empty">No commands yet.</string>
@@ -306,7 +301,7 @@
     <string name="projects_cloud_issue_times_many">Up to 6 times.</string>
     <string name="projects_cloud_issue_invalid">Invalid regular expression.</string>
     <string name="projects_cloud_issue_too_complex">This expression is too complex. Keep it simpler.</string>
-    <string name="projects_cloud_issue_owner">First write the name you play with above.</string>
+    <string name="projects_cloud_issue_owner">First write the name you play with under \"Other Settings\".</string>
     <string name="projects_cloud_issue_owner_server">Server messages don\'t come from a player, so this rule can\'t use it.</string>
     <string name="projects_cloud_issue_name">A player name has 3-16 letters, numbers or underscores.</string>
     <string name="projects_cloud_issue_name_duplicate">Another of your cloud accounts has this name on this server.</string>

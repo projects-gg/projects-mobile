@@ -30,6 +30,8 @@ import java.util.Locale;
 import gg.projects.mobile.cloud.CloudEdit;
 import gg.projects.mobile.cloud.CloudModel;
 import gg.projects.mobile.cloud.CloudProblem;
+import gg.projects.mobile.cloud.CloudQuestions;
+import gg.projects.mobile.cloud.CloudQuestions.Question;
 import gg.projects.mobile.cloud.CloudService;
 import gg.projects.mobile.cloud.CloudText;
 import gg.projects.mobile.cloud.CloudWords;
@@ -63,24 +65,34 @@ final class CloudRowSheet {
 
         /** The list changed (a row put back, deleted or moved). */
         void changed();
+
+        /** The rows that are the login itself (PHONE-059: each question shows its own). */
+        java.util.Set<String> login();
+
+        /** A command added under the login question: it stays there until it is saved. */
+        void addedLogin(String rowId);
     }
 
     // ---- a command ----
 
-    static void command(final Host host, final int index) {
+    /** Command {@code index} of {@code question}, or a new one of it (-1). A command stays in its question: its choices are that question's. */
+    static void command(final Host host, final int index, final Question question) {
         final Context c = host.context();
         final CloudEdit.Config config = host.config();
         final boolean isNew = index < 0;
+        final boolean repeats = question == Question.MORE;
         final CloudEdit.Command row = isNew
-                ? new CloudEdit.Command(gg.projects.mobile.cloud.CloudApi.newRowId(new java.util.Random(), config.ids()), true, "join", 5,
-                300, 600, Collections.<String>emptyList(), CloudEdit.Words.plain(""))
+                ? new CloudEdit.Command(gg.projects.mobile.cloud.CloudApi.newRowId(new java.util.Random(), config.ids()), true,
+                repeats ? "interval" : "join", 5, 300, 600, Collections.<String>emptyList(),
+                question == Question.LOGIN ? CloudEdit.Words.secret("") : CloudEdit.Words.plain(""))
                 : config.commands.get(index).copy();
         final Sheet sheet = new Sheet(c, c.getString(R.string.projects_cloud_command_title));
 
-        final String[] triggers = {"join", "start", "reconnect", "interval", "daily"};
-        CharSequence[] labels = {c.getString(R.string.projects_cloud_trigger_join), c.getString(R.string.projects_cloud_trigger_start),
-                c.getString(R.string.projects_cloud_trigger_reconnect), c.getString(R.string.projects_cloud_trigger_interval),
-                c.getString(R.string.projects_cloud_trigger_daily)};
+        final String[] triggers = repeats ? new String[]{"interval", "daily"} : new String[]{"join", "start", "reconnect"};
+        CharSequence[] labels = repeats
+                ? new CharSequence[]{c.getString(R.string.projects_cloud_trigger_interval), c.getString(R.string.projects_cloud_trigger_daily)}
+                : new CharSequence[]{c.getString(R.string.projects_cloud_trigger_join), c.getString(R.string.projects_cloud_trigger_start),
+                c.getString(R.string.projects_cloud_trigger_reconnect)};
         int selected = 0;
         for (int i = 0; i < triggers.length; i++) if (triggers[i].equals(row.on)) selected = i;
         sheet.body.addView(label(c, c.getString(R.string.projects_cloud_command_trigger)));
@@ -138,7 +150,7 @@ final class CloudRowSheet {
         drawTiming[0].run();
 
         final SecretField words = new SecretField(host, row.id, c.getString(R.string.projects_cloud_command_text),
-                c.getString(R.string.projects_cloud_command_text_hint), row.words, true);
+                c.getString(question == Question.LOGIN ? R.string.projects_questions_login_hint : R.string.projects_cloud_command_text_hint), row.words, true);
         sheet.body.addView(words.view);
 
         final SwitchCompat use = CloudUi.toggle(c, c.getString(R.string.projects_cloud_command_use), row.enabled, on -> row.enabled = on);
@@ -149,9 +161,10 @@ final class CloudRowSheet {
             config.commands.remove(index);
             host.changed();
             sheet.panel.dismiss();
-        }, isNew || config.commands.size() < 2 ? null : (up -> {
-            int to = index + (up ? -1 : 1);
-            if (to < 0 || to >= config.commands.size()) return;
+        }, isNew || (CloudQuestions.neighbour(config, host.login(), index, true) < 0
+                && CloudQuestions.neighbour(config, host.login(), index, false) < 0) ? null : (up -> {
+            int to = CloudQuestions.neighbour(config, host.login(), index, up);
+            if (to < 0) return;
             Collections.swap(config.commands, index, to);
             host.changed();
             sheet.panel.dismiss();
@@ -188,8 +201,12 @@ final class CloudRowSheet {
                 row.everyMin = Math.max(row.everyMin, host.limits().minIntervalSec);
                 row.everyMax = Math.max(row.everyMax, row.everyMin);
             }
-            if (isNew) config.commands.add(row);
-            else config.commands.set(index, row);
+            if (isNew) {
+                config.commands.add(CloudQuestions.placeFor(config, host.login(), question), row);
+                if (question == Question.LOGIN) host.addedLogin(row.id);
+            } else {
+                config.commands.set(index, row);
+            }
             host.changed();
             return true;
         });
@@ -239,13 +256,19 @@ final class CloudRowSheet {
      * "İki yanıt arası", "Yalnız bana yanıt versin" with whose name it listens to (or why it cannot), "Kuralı kullan".
      */
     static void rule(final Host host, final int index) {
+        rule(host, index, index < 0 ? newRule(host) : host.config().rules.get(index).copy());
+    }
+
+    static CloudEdit.Rule newRule(Host host) {
+        return new CloudEdit.Rule(gg.projects.mobile.cloud.CloudApi.newRowId(new java.util.Random(), host.config().ids()), true, "", false, "any",
+                false, Math.max(30, host.limits().minRuleCooldownSec), CloudEdit.Words.plain(""));
+    }
+
+    /** {@link #rule(Host, int)} on {@code row}: a new one may come filled in (a ready-made rule that still wants the player's password). */
+    static void rule(final Host host, final int index, final CloudEdit.Rule row) {
         final Context c = host.context();
         final CloudEdit.Config config = host.config();
         final boolean isNew = index < 0;
-        final CloudEdit.Rule row = isNew
-                ? new CloudEdit.Rule(gg.projects.mobile.cloud.CloudApi.newRowId(new java.util.Random(), config.ids()), true, "", false, "any", false,
-                Math.max(30, host.limits().minRuleCooldownSec), CloudEdit.Words.plain(""))
-                : config.rules.get(index).copy();
         final Sheet sheet = new Sheet(c, c.getString(R.string.projects_cloud_rule_title));
 
         final TriggerField match = new TriggerField(c, row.pattern, row.regex);

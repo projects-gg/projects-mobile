@@ -311,7 +311,8 @@ public final class CloudAutoFragment extends CloudScreen implements CloudService
                 words = Auto.off(c, mode, "setting");
                 if (a != null) {
                     action = CloudUi.button(c, getString(R.string.projects_cloud_open_settings), false,
-                            v -> openFor(CloudSettingsFragment.class, a.id));
+                            v -> open(CloudSettingsFragment.class, CloudSettingsFragment.at(a.id, AutoSettings.FISHING.equals(mode)
+                                    ? gg.projects.mobile.cloud.CloudQuestions.Question.FISHING : gg.projects.mobile.cloud.CloudQuestions.Question.MINING)));
                 }
                 break;
             case "limited": {

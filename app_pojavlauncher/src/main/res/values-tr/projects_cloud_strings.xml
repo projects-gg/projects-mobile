@@ -189,9 +189,6 @@
     <string name="projects_cloud_console_new">Yeni Mesajlar</string>
 
     <!-- Ayarlar -->
-    <string name="projects_cloud_settings_general">Genel</string>
-    <string name="projects_cloud_settings_commands">Komutlar</string>
-    <string name="projects_cloud_settings_replies">Otomatik Yanıt</string>
     <string name="projects_cloud_settings_load_failed">Ayarlar yüklenemedi.</string>
     <string name="projects_cloud_settings_name">Oyuncu Adı</string>
     <string name="projects_cloud_settings_host">Sunucu Adresi</string>
@@ -202,16 +199,14 @@
     <string name="projects_cloud_settings_version_none">Bu aramayla eşleşen sürüm yok.</string>
     <string name="projects_cloud_settings_lang">Konsol Dili</string>
     <string name="projects_cloud_settings_server_changes">Bu saat içinde %1$d/%2$d sunucu değişikliği</string>
-    <string name="projects_cloud_settings_anti_afk">AFK Engelleme</string>
+    <string name="projects_cloud_settings_anti_afk">AFK Koruması</string>
     <string name="projects_cloud_settings_anti_afk_help">Sunucu sizi AFK saymasın diye arada bir eğilir.</string>
-    <string name="projects_cloud_settings_anti_afk_interval">Eğilme Aralığı</string>
+    <string name="projects_cloud_settings_anti_afk_interval">Aralık</string>
     <string name="projects_cloud_settings_at_least">En Az</string>
     <string name="projects_cloud_settings_at_most">En Çok</string>
     <string name="projects_cloud_settings_owner">Oynadığınız Hesabın Adı</string>
     <string name="projects_cloud_settings_owner_help">\"Yalnız Size Yanıt Versin\" açık olan kurallar yalnız bu ad yazınca çalışır.</string>
     <!-- MOB-POLISH: "Genel" holds the launcher's two sections, each under its own heading. -->
-    <string name="projects_cloud_settings_section_connection">Bağlantı</string>
-    <string name="projects_cloud_settings_section_game">Oyun İçi</string>
     <string name="projects_cloud_settings_seconds">sn</string>
     <string name="projects_cloud_command_add">Komut Ekleyin</string>
     <string name="projects_cloud_command_empty">Henüz komut yok.</string>
@@ -309,7 +304,7 @@
     <string name="projects_cloud_issue_times_many">En çok 6 saat eklenebilir.</string>
     <string name="projects_cloud_issue_invalid">Geçersiz düzenli ifade.</string>
     <string name="projects_cloud_issue_too_complex">Bu ifade fazla karmaşık. Daha sade yazın.</string>
-    <string name="projects_cloud_issue_owner">Önce yukarıda oynadığınız hesabın adını yazın.</string>
+    <string name="projects_cloud_issue_owner">Önce \"Diğer Ayarlar\" bölümüne oynadığınız hesabın adını yazın.</string>
     <string name="projects_cloud_issue_owner_server">Sunucu mesajları bir oyuncudan gelmez. Bu kuralda kullanılamaz.</string>
     <string name="projects_cloud_issue_name">Oyuncu adı 3-16 karakter olmalı: harf, rakam ya da alt çizgi.</string>
     <string name="projects_cloud_issue_name_duplicate">Aynı ad ve sunucuyla başka bir bulut hesabınız var.</string>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PHONE-059: an account's settings as questions (the words of afk-web's en-setup.ts and en-auto-panel.ts). -->
+    <string name="projects_questions_server">Where should it join?</string>
+    <string name="projects_questions_login">How should it log in?</string>
+    <string name="projects_questions_join">What should it do after joining?</string>
+    <string name="projects_questions_replies">What should it say when someone writes?</string>
+    <string name="projects_questions_fishing">Should it fish?</string>
+    <string name="projects_questions_mining">Should it mine?</string>
+    <string name="projects_questions_more">Other Settings</string>
+    <string name="projects_questions_unsaved">Unsaved changes</string>
+    <string name="projects_questions_marked">A field needs fixing</string>
+
+    <string name="projects_answer_server">%1$s, version %2$s</string>
+    <string name="projects_answer_version_auto">automatic</string>
+    <string name="projects_answer_login">Types %1$s on joining</string>
+    <plurals name="projects_answer_login_many">
+        <item quantity="one">Types %1$d hidden command on joining</item>
+        <item quantity="other">Types %1$d hidden commands on joining</item>
+    </plurals>
+    <string name="projects_answer_no_login">No login command</string>
+    <string name="projects_answer_join">Types %2$s %1$d sec later</string>
+    <string name="projects_answer_join_many">Types %1$d commands: %2$s and more</string>
+    <string name="projects_answer_no_join">Types nothing</string>
+    <plurals name="projects_answer_replies">
+        <item quantity="one">%1$d rule: %2$s</item>
+        <item quantity="other">%1$d rules: %2$s</item>
+    </plurals>
+    <string name="projects_answer_no_replies">Doesn\'t reply</string>
+    <string name="projects_answer_more">AFK protection, repeated commands, console language, the name you play with</string>
+    <string name="projects_answer_fishing_off">It doesn\'t fish</string>
+    <string name="projects_answer_fishing_on">It fishes where it stands</string>
+    <string name="projects_answer_mining_off">It doesn\'t mine</string>
+    <string name="projects_answer_mining_all">It breaks the stone and ore in front of it</string>
+    <string name="projects_answer_mining_some">It breaks %1$d kinds of block in front of it</string>
+    <string name="projects_answer_mining_one">It breaks only %1$s</string>
+    <string name="projects_answer_keep">, even when the inventory is full</string>
+    <string name="projects_answer_command">, sends %1$s when the inventory is full</string>
+    <string name="projects_answer_look">, looking around now and then</string>
+    <string name="projects_answer_idle">, moving now and then</string>
+
+    <string name="projects_questions_login_add">Add a Login Command</string>
+    <string name="projects_questions_login_empty">If the server doesn\'t ask for a password, you can leave this empty.</string>
+    <string name="projects_questions_login_hint">/login yourpassword</string>
+    <string name="projects_questions_repeat">Repeated Commands</string>
+    <string name="projects_questions_behaviour">Behaviour</string>
+    <string name="projects_questions_ready">Ready-Made Rules</string>
+    <string name="projects_questions_away_title">Say you\'re away when someone writes \"hi\"</string>
+    <string name="projects_questions_away_line">Reply: \"Hi, I\'m away from the keyboard right now.\"</string>
+    <string name="projects_questions_away_match">hi</string>
+    <string name="projects_questions_away_text">Hi, I\'m away from the keyboard right now.</string>
+    <string name="projects_questions_password_title">Type your password when the server says \"login\"</string>
+    <string name="projects_questions_password_line">Reply: your login command, hidden</string>
+    <string name="projects_questions_password_match">login</string>
+    <string name="projects_questions_add">Add</string>
+    <string name="projects_questions_added">Added</string>
+</resources>

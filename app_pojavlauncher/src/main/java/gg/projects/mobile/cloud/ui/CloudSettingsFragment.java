@@ -30,15 +30,19 @@ import net.kdt.pojavlaunch.R;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import com.google.gson.JsonObject;
 
 import gg.projects.mobile.cloud.CloudEdit;
 import gg.projects.mobile.cloud.CloudModel;
 import gg.projects.mobile.cloud.CloudProblem;
+import gg.projects.mobile.cloud.CloudQuestions;
+import gg.projects.mobile.cloud.CloudQuestions.Question;
 import gg.projects.mobile.cloud.CloudServer;
 import gg.projects.mobile.cloud.CloudService;
 import gg.projects.mobile.cloud.CloudStatus;
@@ -51,22 +55,30 @@ import gg.projects.mobile.ui.Haptics;
 import gg.projects.mobile.ui.Press;
 
 /**
- * "Ayarlar" of a cloud account, in three tabs: Genel (the launcher's "Bağlantı" and "Oyun içi" sections, each under its
- * heading: name, one address field with the port in it, version, console language; anti-AFK, inventory, movement),
- * Komutlar and Otomatik yanıt (the name the player plays with, then the rules; rows edited in sheets). Changes wait in the screen until "Kaydet"; the
+ * "Ayarlar" of a cloud account as the questions the site asks (PHONE-059, {@link CloudQuestions}): the list says each
+ * question's answer in plain words, a question opens on its own page (back returns to the list): where it joins, how it
+ * logs in, what it does then, what it answers, the auto modes the account has, and "Diğer Ayarlar" (anti-AFK, inventory,
+ * movement, repeated commands, the console's language, names). Rows are edited in sheets. Changes wait in the screen until "Kaydet"; the
  * bar at the bottom shows while there are any, and leaving asks first. Secret lines are sealed on this phone when
  * saved; a server change seals revealed ones again and asks to retype the rest. A change made elsewhere meanwhile is
  * not overwritten: the screen offers the newer settings instead.
  */
 public final class CloudSettingsFragment extends CloudScreen implements CloudRowSheet.Host {
     public static final String TAG = "ProjectsCloudSettingsFragment";
-    private static final int GENERAL = 0;
-    private static final int COMMANDS = 1;
-    private static final int REPLIES = 2;
     /** What a save elsewhere refused, four strings per issue (place, index, field, problem). */
     private static final String ARG_ISSUES = "gg.projects.mobile.cloud.ISSUES";
     /** "Şifreyi düzelt": the settings open on the login line, marked with the server's answer. */
     private static final String ARG_PASSWORD = "gg.projects.mobile.cloud.PASSWORD";
+
+    /** The question to open on (its name). */
+    private static final String ARG_QUESTION = "gg.projects.mobile.cloud.QUESTION";
+
+    /** The settings opened on one question (another screen's "Ayarları Açın"). */
+    public static Bundle at(String account, Question question) {
+        Bundle args = args(account);
+        args.putString(ARG_QUESTION, question.name());
+        return args;
+    }
 
     public static Bundle password(String account) {
         Bundle args = args(account);
@@ -76,7 +88,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
 
     /**
      * The settings opened to fix what a save elsewhere refused (the inventory's "Aç"): those rows marked, on the first
-     * one's tab, as after a refused "Kaydet" here.
+     * one's question, as after a refused "Kaydet" here.
      */
     public static Bundle marked(String account, List<CloudEdit.Issue> issues) {
         Bundle args = args(account);
@@ -100,7 +112,13 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
     private String mPort = "";
     private String mVersion = "auto";
     private String mLang = "tr";
-    private int mTab = GENERAL;
+    /** The open question; null shows the list. */
+    @Nullable
+    private Question mOpen;
+    /** Login commands added in this visit: they stay under "Nasıl giriş yapsın?" until they are saved. */
+    private final Set<String> mAddedLogins = new HashSet<>();
+    /** Where the list stood when a question opened. */
+    private int mListScroll;
     private final List<CloudEdit.Issue> mIssues = new ArrayList<>();
     /** "Yanlışsa bildir" by the refused text (MOD-W2): "" while it is sent, then the answer's words. */
     private final Map<String, String> mReports = new HashMap<>();
@@ -128,8 +146,11 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
             mPort = kept.take("port");
             mVersion = kept.take("version");
             mLang = kept.take("lang");
-            Integer tab = kept.take("tab");
-            mTab = tab == null ? GENERAL : tab;
+            mOpen = kept.take("open");
+            Set<String> logins = kept.take("logins");
+            if (logins != null) mAddedLogins.addAll(logins);
+            Integer scroll = kept.take("scroll");
+            mListScroll = scroll == null ? 0 : scroll;
             List<CloudEdit.Issue> issues = kept.take("issues");
             if (issues != null) mIssues.addAll(issues);
             Map<String, String> reports = kept.take("reports");
@@ -155,7 +176,9 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
         kept.put("port", mPort);
         kept.put("version", mVersion);
         kept.put("lang", mLang);
-        kept.put("tab", mTab);
+        kept.put("open", mOpen);
+        kept.put("logins", new HashSet<>(mAddedLogins));
+        kept.put("scroll", mListScroll);
         kept.put("issues", new ArrayList<>(mIssues));
         kept.put("reports", new HashMap<>(mReports));
         kept.put("conflict", mConflict);
@@ -165,7 +188,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
     @Override
     protected void created(View view) {
         Context c = view.getContext();
-        mHeader.setTitle(getString(R.string.projects_cloud_settings));
+        head();
         if (mBottom != null) {
             mBar = new SaveBar(c, mBottom, () -> {
                 if (mBase != null && !mSaving) begin(mBase);
@@ -188,7 +211,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
         }
         if (mRestored) {
             mRestored = false;
-            tabs();
+            head();
             draw();
             bar();
         }
@@ -206,15 +229,20 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
         mVersion = a.version == null || a.version.isEmpty() ? "auto" : a.version;
         mLang = "en".equals(a.lang) ? "en" : "tr";
         mIssues.clear();
+        mAddedLogins.clear();
         mConflict = null;
+        Question handedOpen = handedQuestion();
+        if (handedOpen != null) mOpen = handedOpen;
         List<CloudEdit.Issue> handed = handedIssues();
         CloudEdit.Issue password = handedPassword();
         if (password != null) handed.add(0, password);
         if (!handed.isEmpty()) {
             mIssues.addAll(handed);
-            mTab = tabOf(handed.get(0));
+            mOpen = CloudQuestions.of(handed.get(0), mConfig, login());
         }
-        tabs();
+        // A mode the service took away meanwhile has no question any more.
+        if (mOpen != null && !asked(a).contains(mOpen)) mOpen = null;
+        head();
         draw();
         bar();
         if (mVersions == null) {
@@ -222,7 +250,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
                 @Override
                 public void ok(CloudModel.Versions value) {
                     mVersions = value;
-                    if (alive() && mTab == GENERAL && !hasFocusedField()) draw();
+                    if (alive() && (mOpen == null || mOpen == Question.SERVER) && !hasFocusedField()) draw();
                 }
 
                 @Override
@@ -233,7 +261,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
 
     /**
      * QA-TASTE / AFK-CLEAR: "Şifreyi düzelt" opened the settings: the login line (a command first, else a reply) marked
-     * with what the server said, on its tab; without one, the commands. Taken once.
+     * with what the server said, in its question; without one, the login question. Taken once.
      */
     @Nullable
     private CloudEdit.Issue handedPassword() {
@@ -248,7 +276,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
             CloudEdit.Words w = mConfig.rules.get(i).reply;
             if (isLogin(w)) return new CloudEdit.Issue("rules", i, "reply", passwordProblem(w));
         }
-        mTab = COMMANDS;
+        mOpen = Question.LOGIN;
         return null;
     }
 
@@ -284,10 +312,36 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
         return out;
     }
 
-    private static int tabOf(CloudEdit.Issue issue) {
-        if ("commands".equals(issue.place)) return COMMANDS;
-        if ("rules".equals(issue.place) || "owner".equals(issue.field)) return REPLIES;
-        return GENERAL;
+    /** The question {@link #at} asked for, taken once. */
+    @Nullable
+    private Question handedQuestion() {
+        Bundle args = getArguments();
+        String name = args == null ? null : args.getString(ARG_QUESTION);
+        if (name == null) return null;
+        args.remove(ARG_QUESTION);
+        for (Question q : Question.values()) if (q.name().equals(name)) return q;
+        return null;
+    }
+
+    /** The questions this account has, in the list's order (nothing of an auto mode while it is off for the service). */
+    private static List<Question> asked(CloudModel.Account a) {
+        List<Question> out = new ArrayList<>();
+        for (Question q : Question.values()) {
+            if (q == Question.FISHING && (a.features.fishing == null || !a.features.fishing.mode)) continue;
+            if (q == Question.MINING && (a.features.mining == null || !a.features.mining.mode)) continue;
+            out.add(q);
+        }
+        return out;
+    }
+
+    @Override
+    public Set<String> login() {
+        return CloudQuestions.loginIds(mOriginal, mAddedLogins);
+    }
+
+    @Override
+    public void addedLogin(String rowId) {
+        mAddedLogins.add(rowId);
     }
 
     /** A small mark before a row's line (the launcher's quiet info line). */
@@ -431,20 +485,239 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
 
     // ---- drawing ----
 
-    private void tabs() {
-        if (mTop == null) return;
-        mTop.removeAllViews();
-        CharSequence[] names = {getString(R.string.projects_cloud_settings_general), getString(R.string.projects_cloud_settings_commands),
-                getString(R.string.projects_cloud_settings_replies)};
-        LinearLayout tabs = CloudUi.segmented(ctx(), names, mTab, i -> {
-            mTab = i;
-            draw();
-            if (mScroll != null) mScroll.scrollTo(0, 0);
-        });
-        tabs.setPadding(0, CloudUi.dp(ctx(), 2), 0, CloudUi.dp(ctx(), 6));
-        mTop.addView(tabs);
-        mTop.setVisibility(View.VISIBLE);
+    /** The header names the open question, or the settings. */
+    private void head() {
+        mHeader.setTitle(getString(mOpen == null ? R.string.projects_cloud_settings : words(mOpen)));
     }
+
+    private static int words(Question q) {
+        switch (q) {
+            case SERVER: return R.string.projects_questions_server;
+            case LOGIN: return R.string.projects_questions_login;
+            case JOIN: return R.string.projects_questions_join;
+            case REPLIES: return R.string.projects_questions_replies;
+            case FISHING: return R.string.projects_questions_fishing;
+            case MINING: return R.string.projects_questions_mining;
+            default: return R.string.projects_questions_more;
+        }
+    }
+
+    /** What stands for a question's item while no installed game has its picture. */
+    private static int icon(Question q) {
+        switch (q) {
+            case SERVER: return R.drawable.projects_ic_chat2_globe;
+            case LOGIN: return R.drawable.projects_ic_lock_line;
+            case JOIN: return R.drawable.projects_ic_terminal;
+            case REPLIES: return R.drawable.projects_ic_chat;
+            case FISHING: return R.drawable.projects_ic_fish_simple;
+            case MINING: return R.drawable.projects_ic_cube;
+            default: return R.drawable.projects_ic_sliders;
+        }
+    }
+
+    /** Opens a question, or the list (null): the new page comes in from the side it lies on. */
+    private void go(@Nullable Question question) {
+        if (question == mOpen) return;
+        View typed = getView() == null ? null : getView().findFocus();
+        if (typed instanceof EditText) {
+            android.view.inputmethod.InputMethodManager keyboard =
+                    (android.view.inputmethod.InputMethodManager) ctx().getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (keyboard != null) keyboard.hideSoftInputFromWindow(typed.getWindowToken(), 0);
+        }
+        final boolean in = question != null;
+        if (in && mOpen == null && mScroll != null) mListScroll = mScroll.getScrollY();
+        mOpen = question;
+        head();
+        draw();
+        bar();
+        final ScrollView scroll = mScroll;
+        final View page = mContent;
+        if (scroll == null || page == null) return;
+        final int to = in ? 0 : mListScroll;
+        scroll.scrollTo(0, to);
+        // The new page is measured only now: a list longer than the question scrolls back after its layout.
+        scroll.post(() -> scroll.scrollTo(0, to));
+        page.animate().cancel();
+        page.setAlpha(0f);
+        boolean motion = Motion.enabled(page.getContext());
+        page.setTranslationX(motion ? CloudUi.dp(page.getContext(), in ? 28 : -28) : 0);
+        page.animate().alpha(1f).translationX(0f).setDuration(motion ? 220 : 120).setInterpolator(Motion.EASE_OUT).start();
+    }
+
+    /** The list: each question with its answer as the settings stand. */
+    private void questions(LinearLayout content) {
+        final Context c = ctx();
+        final CloudModel.Account a = mBase;
+        if (a == null) return;
+        Set<String> login = login();
+        List<View> rows = new ArrayList<>();
+        for (final Question q : asked(a)) {
+            rows.add(QuestionRow.of(c, q.item, icon(q), getString(words(q)), answer(a, q, login), changed(q, login), marked(q, login), v -> {
+                Haptics.tick(v);
+                go(q);
+            }));
+        }
+        content.addView(CloudUi.gap(c, 8));
+        content.addView(QuestionRow.group(c, rows));
+    }
+
+    private boolean changed(Question q, Set<String> login) {
+        CloudModel.Account a = mBase;
+        if (a == null) return false;
+        if (q == Question.SERVER) return serverDirty() || !mVersion.equals(a.version == null ? "auto" : a.version);
+        if (q == Question.MORE && (!mName.equals(a.name) || !mLang.equals("en".equals(a.lang) ? "en" : "tr"))) return true;
+        return CloudQuestions.differs(q, mConfig, mOriginal, login);
+    }
+
+    /** Something in it must be fixed: a refused field, or a hidden line to type again for a new server. */
+    private boolean marked(Question q, Set<String> login) {
+        if (refused(q, login)) return true;
+        if (!serverDirty()) return false;
+        if (q == Question.REPLIES) {
+            for (CloudEdit.Rule r : mConfig.rules) if (r.reply.kind == CloudEdit.Words.Kind.SEALED) return true;
+        } else {
+            for (CloudEdit.Command cmd : CloudQuestions.held(q, mConfig, login)) if (cmd.words.kind == CloudEdit.Words.Kind.SEALED) return true;
+        }
+        return false;
+    }
+
+    private boolean refused(Question q, Set<String> login) {
+        for (CloudEdit.Issue i : mIssues) if (CloudQuestions.of(i, mConfig, login) == q) return true;
+        return false;
+    }
+
+    private String answer(CloudModel.Account a, Question q, Set<String> login) {
+        switch (q) {
+            case SERVER: return CloudQuestions.server(CloudServer.joinAddress(mHost.trim(), mPort.trim()), "auto".equals(mVersion) ? "auto" : versionLabel(mVersion), mAnswers);
+            case LOGIN: return CloudQuestions.login(mConfig, login, mAnswers);
+            case JOIN: return CloudQuestions.join(mConfig, login, mAnswers);
+            case REPLIES: return CloudQuestions.replies(mConfig, mAnswers);
+            case FISHING: return CloudQuestions.fishing(fishingShown(a), a.features.fishing.limited != null, mAutoAnswers);
+            case MINING: {
+                AutoSettings.Mining shown = miningShown(a);
+                String mc = a.version == null || "auto".equals(a.version) ? null : a.version;
+                if (shown.enabled && shown.blocks != null && mService.cachedItemData(mc) == null) {
+                    autoHost().needNames(() -> {
+                        if (mOpen == null) draw();
+                    });
+                }
+                return CloudQuestions.mining(shown, a.features.mining.limited != null, mAutoAnswers);
+            }
+            default: return getString(R.string.projects_answer_more);
+        }
+    }
+
+    private AutoSettings.Fishing fishingShown(CloudModel.Account a) {
+        return mConfig.fishing != null ? mConfig.fishing : a.config.fishing != null ? a.config.fishing : AutoSettings.Fishing.defaults();
+    }
+
+    private AutoSettings.Mining miningShown(CloudModel.Account a) {
+        return mConfig.mining != null ? mConfig.mining : a.config.mining != null ? a.config.mining : AutoSettings.Mining.defaults();
+    }
+
+    private final CloudQuestions.Words mAnswers = new CloudQuestions.Words() {
+        @Override
+        public String server(String address, @Nullable String version) {
+            return getString(R.string.projects_answer_server, address, version == null ? getString(R.string.projects_answer_version_auto) : version);
+        }
+
+        @Override
+        public String login(String preview) {
+            return getString(R.string.projects_answer_login, preview);
+        }
+
+        @Override
+        public String loginMany(int count) {
+            return getResources().getQuantityString(R.plurals.projects_answer_login_many, count, count);
+        }
+
+        @Override
+        public String noLogin() {
+            return getString(R.string.projects_answer_no_login);
+        }
+
+        @Override
+        public String join(int delay, String text) {
+            return getString(R.string.projects_answer_join, delay, text);
+        }
+
+        @Override
+        public String joinMany(int count, String first) {
+            return getString(R.string.projects_answer_join_many, count, first);
+        }
+
+        @Override
+        public String noJoin() {
+            return getString(R.string.projects_answer_no_join);
+        }
+
+        @Override
+        public String replies(int count, String phrases) {
+            return getResources().getQuantityString(R.plurals.projects_answer_replies, count, count, phrases);
+        }
+
+        @Override
+        public String noReplies() {
+            return getString(R.string.projects_answer_no_replies);
+        }
+    };
+
+    private final CloudQuestions.AutoWords mAutoAnswers = new CloudQuestions.AutoWords() {
+        @Override
+        public String limited() {
+            return getString(R.string.projects_auto_limited_short);
+        }
+
+        @Override
+        public String fishing(boolean on) {
+            return getString(on ? R.string.projects_answer_fishing_on : R.string.projects_answer_fishing_off);
+        }
+
+        @Override
+        public String miningOff() {
+            return getString(R.string.projects_answer_mining_off);
+        }
+
+        @Override
+        public String miningAll() {
+            return getString(R.string.projects_answer_mining_all);
+        }
+
+        @Override
+        public String miningOne(String block) {
+            return getString(R.string.projects_answer_mining_one, block);
+        }
+
+        @Override
+        public String miningSome(int kinds) {
+            return getString(R.string.projects_answer_mining_some, kinds);
+        }
+
+        @Override
+        public String keep() {
+            return getString(R.string.projects_answer_keep);
+        }
+
+        @Override
+        public String command(String command) {
+            return getString(R.string.projects_answer_command, command);
+        }
+
+        @Override
+        public String look() {
+            return getString(R.string.projects_answer_look);
+        }
+
+        @Override
+        public String idle() {
+            return getString(R.string.projects_answer_idle);
+        }
+
+        @Override
+        public String itemName(String id) {
+            return mService.itemName(accountId(), id, lang());
+        }
+    };
 
     private void draw() {
         LinearLayout content = clear();
@@ -457,10 +730,18 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
             content.addView(CloudUi.textButton(c, getString(R.string.projects_cloud_settings_load_latest), v -> begin(newer)),
                     new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
-        switch (mTab) {
-            case COMMANDS: commands(content); break;
+        if (mOpen == null) {
+            questions(content);
+            return;
+        }
+        switch (mOpen) {
+            case SERVER: server(content); break;
+            case LOGIN:
+            case JOIN: commands(content, mOpen); break;
             case REPLIES: replies(content); break;
-            default: general(content); break;
+            case FISHING:
+            case MINING: auto(content, mOpen); break;
+            default: more(content); break;
         }
     }
 
@@ -483,22 +764,10 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
         });
     }
 
-    private void general(LinearLayout content) {
+    private void server(LinearLayout content) {
         final Context c = ctx();
         final CloudModel.Account a = mBase;
         if (a == null) return;
-        int text = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
-
-        // The launcher's two sections, each under its own heading (the phone keeps three tabs: four do not fit 360 dp).
-        content.addView(CloudUi.section(c, getString(R.string.projects_cloud_settings_section_connection)));
-        CloudUi.Field name = CloudUi.field(c, getString(R.string.projects_cloud_settings_name), mName, null, text);
-        name.input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(16)});
-        name.setError(issue("general", -1, "name"));
-        watch(name.input, s -> {
-            mName = s.trim();
-            bar();
-        });
-        content.addView(name.view);
 
         // One address, as Minecraft's own server list has it: the port, when the server needs one, after a colon at
         // the end (the launcher's AddressField; a separate "Port" field said "Otomatik" for "found by itself").
@@ -527,14 +796,16 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
             CloudRowSheet.show(error, versionIssue);
             content.addView(error);
         }
+    }
 
-        content.addView(CloudRowSheet.label(c, getString(R.string.projects_cloud_settings_lang)));
-        content.addView(CloudUi.segmented(c, new CharSequence[]{getString(R.string.projects_language_turkish), getString(R.string.projects_language_english)}, "en".equals(mLang) ? 1 : 0, i -> {
-            mLang = i == 1 ? "en" : "tr";
-            bar();
-        }));
+    /** "Diğer Ayarlar": what no question holds, in the site's order. */
+    private void more(LinearLayout content) {
+        final Context c = ctx();
+        final CloudModel.Account a = mBase;
+        if (a == null) return;
+        int text = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
 
-        content.addView(CloudUi.section(c, getString(R.string.projects_cloud_settings_section_game)));
+        content.addView(CloudUi.section(c, getString(R.string.projects_questions_behaviour)));
         LinearLayout antiGroup = CloudUi.group(c);
         final LinearLayout delays = new LinearLayout(c);
         delays.setOrientation(LinearLayout.VERTICAL);
@@ -619,22 +890,59 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
                     : getString(R.string.projects_feat_move_setting_line)));
         }
 
-        // Auto-fishing and auto-mining (README "Auto switches", "Auto settings"): each while the service and the account's
-        // machine have it, in the site's words and order. The screen keeps a mode's setting only while it differs from
-        // what is stored, and a save sends it whole.
+        content.addView(CloudUi.section(c, getString(R.string.projects_questions_repeat)));
+        commands(content, Question.MORE);
+
+        content.addView(CloudRowSheet.label(c, getString(R.string.projects_cloud_settings_lang)));
+        content.addView(CloudUi.segmented(c, new CharSequence[]{getString(R.string.projects_language_turkish), getString(R.string.projects_language_english)}, "en".equals(mLang) ? 1 : 0, i -> {
+            mLang = i == 1 ? "en" : "tr";
+            bar();
+        }));
+
+        // "Oynadığınız Hesabın Adı": who a rule with "Yalnız Size Yanıt Versin" listens to.
+        CloudUi.Field owner = CloudUi.field(c, getString(R.string.projects_cloud_settings_owner), mConfig.owner, null, text);
+        owner.input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(16)});
+        owner.setHelp(getString(R.string.projects_cloud_settings_owner_help));
+        owner.setError(issue("general", -1, "owner"));
+        watch(owner.input, s -> {
+            mConfig.owner = s.trim();
+            bar();
+        });
+        content.addView(owner.view);
+
+        CloudUi.Field name = CloudUi.field(c, getString(R.string.projects_cloud_settings_name), mName, null, text);
+        name.input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(16)});
+        name.setError(issue("general", -1, "name"));
+        watch(name.input, s -> {
+            mName = s.trim();
+            bar();
+        });
+        content.addView(name.view);
+    }
+
+    /**
+     * Auto-fishing or auto-mining (README "Auto switches", "Auto settings"), in the site's words and order. The screen
+     * keeps a mode's setting only while it differs from what is stored, and a save sends it whole. The account does one
+     * job at a time, so the other mode's switch is made too, unseen: turning one on turns the other off in the same draft.
+     */
+    private void auto(LinearLayout content, Question question) {
+        final Context c = ctx();
+        final CloudModel.Account a = mBase;
+        if (a == null) return;
+        LinearLayout unseen = new LinearLayout(c);
         AutoSettingsBlock.Block fishingBlock = null;
         AutoSettingsBlock.Block miningBlock = null;
         CloudModel.AutoFeature fishing = a.features.fishing;
         if (fishing != null && fishing.mode) {
             AutoSettings.Fishing stored = a.config.fishing;
-            AutoSettings.Fishing shown = mConfig.fishing != null ? mConfig.fishing : stored != null ? stored : AutoSettings.Fishing.defaults();
-            fishingBlock = AutoSettingsBlock.fishing(content, autoHost(), fishing, stored != null && stored.enabled, shown);
+            fishingBlock = AutoSettingsBlock.fishing(question == Question.FISHING ? content : unseen, autoHost(), fishing,
+                    stored != null && stored.enabled, fishingShown(a));
         }
         CloudModel.AutoFeature mining = a.features.mining;
         if (mining != null && mining.mode) {
             AutoSettings.Mining stored = a.config.mining;
-            AutoSettings.Mining shown = mConfig.mining != null ? mConfig.mining : stored != null ? stored : AutoSettings.Mining.defaults();
-            miningBlock = AutoSettingsBlock.mining(content, autoHost(), mining, stored != null && stored.enabled, shown);
+            miningBlock = AutoSettingsBlock.mining(question == Question.MINING ? content : unseen, autoHost(), mining,
+                    stored != null && stored.enabled, miningShown(a));
         }
         // One mode at a time per account (the service refuses the second): the two switches turn each other off.
         if (fishingBlock != null && miningBlock != null) AutoSettingsBlock.pair(fishingBlock, miningBlock);
@@ -646,7 +954,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
     /** The latest blocks' wish for the game's names (a redraw while they load asks again: that one is answered). */
     @Nullable
     private Runnable mNamesReady;
-    /** Which auto blocks the Genel tab shows (a mode off for the service has none). */
+    /** Which auto modes the account has a switch for (a mode off for the service has none). */
     private boolean mFishingDrawn;
     private boolean mMiningDrawn;
 
@@ -868,15 +1176,24 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
         panel.show();
     }
 
-    private void commands(LinearLayout content) {
+    /** The commands one question holds, each by its place in the account's whole list. */
+    private void commands(LinearLayout content, final Question question) {
         final Context c = ctx();
         CloudModel.Limits limits = mService.limits();
-        content.addView(CloudUi.note(c, getString(R.string.projects_cloud_command_count, mConfig.commands.size(), limits.maxCommandRows)));
+        Set<String> login = login();
+        boolean room = mConfig.commands.size() < limits.maxCommandRows;
+        // The count is said only when it stops the player (all questions share it).
+        if (!room) content.addView(CloudUi.note(c, getString(R.string.projects_cloud_command_count, mConfig.commands.size(), limits.maxCommandRows)));
         // Adding is the list's last row (a floating link under it sat at uneven gaps).
-        CloudUi.Row add = CloudUi.addRow(c, getString(R.string.projects_cloud_command_add), v -> CloudRowSheet.command(this, -1));
-        CloudUi.enable(add, mConfig.commands.size() < limits.maxCommandRows);
-        if (mConfig.commands.isEmpty()) {
-            content.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.LOGS, getString(R.string.projects_cloud_command_empty)));
+        CloudUi.Row add = CloudUi.addRow(c, getString(question == Question.LOGIN ? R.string.projects_questions_login_add
+                : R.string.projects_cloud_command_add), v -> CloudRowSheet.command(this, -1, question));
+        CloudUi.enable(add, room);
+        if (CloudQuestions.held(question, mConfig, login).isEmpty()) {
+            if (question == Question.LOGIN) {
+                content.addView(CloudUi.note(c, getString(R.string.projects_questions_login_empty)));
+            } else if (question == Question.JOIN) {
+                content.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.LOGS, getString(R.string.projects_cloud_command_empty)));
+            }
             LinearLayout only = CloudUi.group(c);
             only.addView(add.view);
             content.addView(only);
@@ -886,8 +1203,9 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
             for (int i = 0; i < mConfig.commands.size(); i++) {
                 final int index = i;
                 CloudEdit.Command cmd = mConfig.commands.get(i);
+                if (CloudQuestions.of(cmd, login) != question) continue;
                 CloudUi.Row row = CloudUi.row(c, cmd.words.secretKind() ? R.drawable.projects_ic_lock_line : R.drawable.projects_ic_terminal,
-                        preview(cmd.words), v -> CloudRowSheet.command(this, index));
+                        preview(cmd.words), v -> CloudRowSheet.command(this, index, question));
                 row.title.setSingleLine(true);
                 row.title.setEllipsize(TextUtils.TruncateAt.END);
                 String problem = issue("commands", i, null);
@@ -911,18 +1229,6 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
     private void replies(LinearLayout content) {
         final Context c = ctx();
         CloudModel.Limits limits = mService.limits();
-        // "Oynadığın hesabın adı": what "Yalnız bana yanıt versin" listens to, so it leads the rules (the launcher's).
-        CloudUi.Field owner = CloudUi.field(c, getString(R.string.projects_cloud_settings_owner), mConfig.owner, null,
-                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        owner.input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(16)});
-        owner.setHelp(getString(R.string.projects_cloud_settings_owner_help));
-        owner.setError(issue("general", -1, "owner"));
-        watch(owner.input, s -> {
-            mConfig.owner = s.trim();
-            bar();
-        });
-        content.addView(owner.view);
-        content.addView(CloudUi.gap(c, 8));
         // CAFK-FEAT: console kinds came on but these rules still match the old way until the settings are saved once.
         if (mBase != null && mBase.features.legacyRules) {
             LinearLayout notice = CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_gold_300, getString(R.string.projects_feat_legacy_rules));
@@ -945,9 +1251,10 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
             notice.addView(column, columnLp);
             content.addView(notice);
         }
-        content.addView(CloudUi.note(c, getString(R.string.projects_cloud_rule_count, mConfig.rules.size(), limits.maxRules)));
+        boolean room = mConfig.rules.size() < limits.maxRules;
+        if (!room) content.addView(CloudUi.note(c, getString(R.string.projects_cloud_rule_count, mConfig.rules.size(), limits.maxRules)));
         CloudUi.Row add = CloudUi.addRow(c, getString(R.string.projects_cloud_rule_add), v -> CloudRowSheet.rule(this, -1));
-        CloudUi.enable(add, mConfig.rules.size() < limits.maxRules);
+        CloudUi.enable(add, room);
         if (mConfig.rules.isEmpty()) {
             content.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.CHAT, getString(R.string.projects_cloud_rule_empty)));
             LinearLayout only = CloudUi.group(c);
@@ -992,14 +1299,44 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
             CloudUi.fill(group, rows);
             content.addView(group);
         }
+        readyRules(content, room);
+    }
+
+    /** The two rules players set up most: one press adds the first; the second asks for the password first (a hidden reply). */
+    private void readyRules(LinearLayout content, boolean room) {
+        final Context c = ctx();
+        String away = getString(R.string.projects_questions_away_match);
+        String password = getString(R.string.projects_questions_password_match);
+        boolean hasAway = CloudQuestions.answers(mConfig, away);
+        boolean hasPassword = CloudQuestions.answers(mConfig, password);
+        if (!room && !hasAway && !hasPassword) return;
+        content.addView(CloudUi.section(c, getString(R.string.projects_questions_ready)));
+        List<View> rows = new ArrayList<>();
+        rows.add(QuestionRow.offer(c, "minecraft:paper", R.drawable.projects_ic_chat, getString(R.string.projects_questions_away_title),
+                getString(R.string.projects_questions_away_line), getString(hasAway ? R.string.projects_questions_added : R.string.projects_questions_add),
+                hasAway || !room ? null : v -> {
+                    CloudEdit.Rule rule = CloudRowSheet.newRule(this);
+                    rule.pattern = away;
+                    rule.reply = CloudEdit.Words.plain(getString(R.string.projects_questions_away_text));
+                    mConfig.rules.add(rule);
+                    Haptics.confirm(v);
+                    changed();
+                }));
+        rows.add(QuestionRow.offer(c, Question.LOGIN.item, icon(Question.LOGIN), getString(R.string.projects_questions_password_title),
+                getString(R.string.projects_questions_password_line),
+                getString(hasPassword ? R.string.projects_questions_added : R.string.projects_questions_add),
+                hasPassword || !room ? null : v -> {
+                    CloudEdit.Rule rule = CloudRowSheet.newRule(this);
+                    rule.pattern = password;
+                    rule.from = "server";
+                    rule.reply = CloudEdit.Words.secret("");
+                    CloudRowSheet.rule(this, -1, rule);
+                }));
+        content.addView(QuestionRow.group(c, rows));
     }
 
     private static String preview(CloudEdit.Words w) {
-        switch (w.kind) {
-            case SEALED: return w.preview == null ? "******" : w.preview;
-            case SECRET: return CloudText.preview(w.text);
-            default: return w.text;
-        }
+        return CloudQuestions.shown(w);
     }
 
     /**
@@ -1026,7 +1363,8 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
     private void bar() {
         if (mBar == null || mBase == null) return;
         boolean dirty = dirty();
-        holdBack(dirty);
+        // Back closes the open question first, then asks about unsaved changes.
+        holdBack(dirty || mOpen != null);
         // Only the inventory choice changed: it applies at the next connection, nothing restarts (CAFK-FEAT).
         boolean general = mName.equals(mBase.name) && !serverDirty() && mVersion.equals(mBase.version == null ? "auto" : mBase.version)
                 && mLang.equals("en".equals(mBase.lang) ? "en" : "tr");
@@ -1127,8 +1465,10 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
     private void showIssues(List<CloudEdit.Issue> issues) {
         mIssues.clear();
         mIssues.addAll(issues);
-        if (!issues.isEmpty()) mTab = tabOf(issues.get(0));
-        tabs();
+        // The first marked question opens; one that is open and marked itself stays.
+        Set<String> login = login();
+        if (!issues.isEmpty() && (mOpen == null || !refused(mOpen, login))) mOpen = CloudQuestions.of(issues.get(0), mConfig, login);
+        head();
         draw();
         bar();
         Haptics.reject(saveButton());
@@ -1143,6 +1483,10 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
 
     @Override
     protected void onBack() {
+        if (mOpen != null) {
+            go(null);
+            return;
+        }
         if (!dirty()) {
             leaveNow();
             return;

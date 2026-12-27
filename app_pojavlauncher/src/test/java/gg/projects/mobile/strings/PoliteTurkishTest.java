@@ -41,7 +41,9 @@ public class PoliteTurkishTest {
     /** Texts that stay as they are, by name. */
     private static final Set<String> QUOTED = new HashSet<>(Arrays.asList(
             "projects_welcome_text", // the greeting a player sends to a new member, as their own chat message
-            "projects_control_show")); // a key cap on the touch controls, like GİZLE and MENÜ
+            "projects_control_show", // a key cap on the touch controls, like GİZLE and MENÜ
+            "projects_questions_server", // "Nereye girsin?": asks about the account, not the player
+            "projects_questions_password_match")); // what a server itself writes in chat
 
     /** Texts in Java code that stay as they are. */
     private static final Set<String> QUOTED_IN_CODE = new HashSet<>(Arrays.asList(

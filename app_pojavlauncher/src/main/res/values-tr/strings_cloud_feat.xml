@@ -197,7 +197,7 @@
     <string name="projects_feat_copy_title">%1$s Hesabının Ayarlarını Kopyalayın</string>
     <string name="projects_feat_copy_from">Kimden</string>
     <string name="projects_feat_copy_to">Hangi hesaplara: %1$s</string>
-    <string name="projects_feat_copy_what">AFK engelleme, komutlar, otomatik yanıtlar ve oyundaki kendi adınız kopyalanır.</string>
+    <string name="projects_feat_copy_what">AFK koruması, komutlar, otomatik yanıtlar ve oyundaki kendi adınız kopyalanır.</string>
     <string name="projects_feat_copy_server">Sunucu ve Sürümü de Kopyalayın</string>
     <string name="projects_feat_copy_secret_each">Her Hesap için Yazın</string>
     <string name="projects_feat_copy_secret_same">Hepsine Aynısını Yazın</string>
