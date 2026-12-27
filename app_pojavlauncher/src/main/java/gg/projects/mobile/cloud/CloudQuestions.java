@@ -194,6 +194,11 @@ public final class CloudQuestions {
         }
     }
 
+    /** An answer as it is shown: a command keeps its slash when the line breaks (Android breaks after a slash). */
+    public static String unbroken(String answer) {
+        return answer.replaceAll("(^|[\\s\"])/(?=\\S)", "$1/\u2060");
+    }
+
     public static String server(String address, String version, Words words) {
         return words.server(address.isEmpty() ? "-" : address, version.isEmpty() || "auto".equals(version) ? null : version);
     }

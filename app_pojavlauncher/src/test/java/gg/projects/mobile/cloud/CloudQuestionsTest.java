@@ -256,6 +256,12 @@ public class CloudQuestionsTest {
     };
 
     @Test
+    public void aCommandKeepsItsSlashOnTheLine() {
+        assertEquals("dolunca /\u2060sell all, \"/\u2060spawn\" 7/24", CloudQuestions.unbroken("dolunca /sell all, \"/spawn\" 7/24"));
+        assertEquals("/\u2060login ******", CloudQuestions.unbroken("/login ******"));
+    }
+
+    @Test
     public void theAutoModesSayWhatTheyDo() {
         AutoSettings.Fishing fishing = AutoSettings.Fishing.defaults();
         fishing.enabled = false;

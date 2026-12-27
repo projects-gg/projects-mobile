@@ -18,6 +18,7 @@ import net.kdt.pojavlaunch.R;
 
 import java.util.List;
 
+import gg.projects.mobile.cloud.CloudQuestions;
 import gg.projects.mobile.ui.Press;
 
 /**
@@ -36,7 +37,7 @@ final class QuestionRow {
         LinearLayout row = shell(c, item, icon);
         LinearLayout texts = texts(c, row);
         texts.addView(CloudUi.text(c, question, 16, R.color.projects_bone_100, true), CloudUi.matchWrap());
-        TextView line = CloudUi.text(c, answer, 14, R.color.projects_ash_300, false);
+        TextView line = CloudUi.text(c, CloudQuestions.unbroken(answer.toString()), 14, R.color.projects_ash_300, false);
         line.setMaxLines(3);
         line.setEllipsize(TextUtils.TruncateAt.END);
         line.setLineSpacing(0, 1.1f);
@@ -75,7 +76,7 @@ final class QuestionRow {
         row.setFocusable(true);
         row.setOnClickListener(click);
         String state = marked ? c.getString(R.string.projects_questions_marked) : changed ? c.getString(R.string.projects_questions_unsaved) : null;
-        row.setContentDescription(question + ". " + answer + (state == null ? "" : ". " + state));
+        row.setContentDescription(question + (question.toString().endsWith("?") ? " " : ". ") + answer + (state == null ? "" : ". " + state));
         Press.attach(row, Press.Style.ROW);
         return row;
     }

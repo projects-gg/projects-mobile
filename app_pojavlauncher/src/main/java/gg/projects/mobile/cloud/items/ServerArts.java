@@ -165,15 +165,22 @@ public final class ServerArts {
     private void load(final ArtDoc.FileRef file, final boolean sheet, final ServerArt.Loaded loaded, final Source source) {
         PICTURES.execute(() -> {
             Bitmap picture = null;
+            double[] seen = null;
             try {
                 picture = decode(bytes(file, source), sheet ? MAX_SHEET_PIXELS : MAX_GLYPH_PIXELS);
+                if (picture != null && !sheet) {
+                    int[] argb = new int[picture.getWidth() * picture.getHeight()];
+                    picture.getPixels(argb, 0, picture.getWidth(), 0, 0, picture.getWidth(), picture.getHeight());
+                    seen = ServerArt.seen(argb, picture.getWidth(), picture.getHeight());
+                }
             } catch (ContentException e) {
                 Log.i(TAG, "a picture did not come: " + e.getMessage());
             } catch (RuntimeException | OutOfMemoryError e) {
                 Log.w(TAG, "a picture was not read: " + e.getClass().getSimpleName());
             }
             final Bitmap done = picture;
-            MAIN.post(() -> loaded.loaded(done));
+            final double[] part = seen;
+            MAIN.post(() -> loaded.loaded(done, part));
         });
     }
 

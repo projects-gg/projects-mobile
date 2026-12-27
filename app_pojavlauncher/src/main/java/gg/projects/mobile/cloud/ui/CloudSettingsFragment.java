@@ -1182,6 +1182,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
         CloudModel.Limits limits = mService.limits();
         Set<String> login = login();
         boolean room = mConfig.commands.size() < limits.maxCommandRows;
+        if (question != Question.MORE) content.addView(CloudUi.gap(c, 8));
         // The count is said only when it stops the player (all questions share it).
         if (!room) content.addView(CloudUi.note(c, getString(R.string.projects_cloud_command_count, mConfig.commands.size(), limits.maxCommandRows)));
         // Adding is the list's last row (a floating link under it sat at uneven gaps).
@@ -1229,6 +1230,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
     private void replies(LinearLayout content) {
         final Context c = ctx();
         CloudModel.Limits limits = mService.limits();
+        content.addView(CloudUi.gap(c, 8));
         // CAFK-FEAT: console kinds came on but these rules still match the old way until the settings are saved once.
         if (mBase != null && mBase.features.legacyRules) {
             LinearLayout notice = CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_gold_300, getString(R.string.projects_feat_legacy_rules));

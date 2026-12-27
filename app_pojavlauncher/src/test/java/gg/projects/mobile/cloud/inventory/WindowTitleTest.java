@@ -66,6 +66,8 @@ public class WindowTitleTest {
         }
     }
 
+    private static final WindowTitle.Seen WHOLE = g -> new double[]{0, 0, g.width, g.height};
+
     @Test
     public void aPictureSitsWhereTheGamePutsIt() {
         // The book menu: back by 48, then a picture 256 wide; the words follow the pen.
@@ -76,7 +78,10 @@ public class WindowTitleTest {
         assertEquals(CHEST.title[1] + 7 - 13, title.pictures.get(0).y, 0);
         assertEquals("Hi", title.words.get(0).text);
         assertEquals(CHEST.title[0] - 48 + 257, title.words.get(0).x, 0);
-        assertArrayEquals("the box holds all of it", new int[]{CHEST.title[0] - 48, 0, 256, CHEST.height}, title.box(CHEST));
+        assertArrayEquals("not there yet: only the window", new int[]{0, 0, CHEST.width, CHEST.height}, title.box(CHEST, g -> null));
+        assertArrayEquals("the box holds all of it", new int[]{CHEST.title[0] - 48, 0, 256, CHEST.height}, title.box(CHEST, WHOLE));
+        assertArrayEquals("its empty rest does not count", new int[]{CHEST.title[0] - 48, 0, CHEST.width + 48 - CHEST.title[0], CHEST.height},
+                title.box(CHEST, g -> new double[]{0, 0, 200, 60}));
         assertTrue(title.files().contains(HASH));
     }
 
@@ -85,7 +90,7 @@ public class WindowTitleTest {
         WindowTitle plain = WindowTitle.of(CHEST, "\ue002\u00a7lDepo", null, null, "Menü");
         assertEquals("Depo", plain.words.get(0).text);
         assertEquals(CHEST.title[0], plain.words.get(0).x, 0);
-        assertArrayEquals(new int[]{0, 0, CHEST.width, CHEST.height}, plain.box(CHEST));
+        assertArrayEquals(new int[]{0, 0, CHEST.width, CHEST.height}, plain.box(CHEST, WHOLE));
         assertEquals("nothing to read", "Menü", WindowTitle.of(CHEST, "\ue002", null, null, "Menü").words.get(0).text);
         assertEquals("glyphs this art only moves by", "Menü", WindowTitle.of(CHEST, "\uf80a", null, art(move("\\uf80a", -48)), "Menü").words.get(0).text);
     }
@@ -101,7 +106,7 @@ public class WindowTitleTest {
     @Test
     public void aStrayPictureDoesNotShrinkTheWindowAway() {
         ArtDoc art = art(move("\\uf80a", 4000), picture("\\ue002", 10, 1024, 1024, 0));
-        int[] box = WindowTitle.of(CHEST, "\uf80a\ue002", null, art, "Menü").box(CHEST);
+        int[] box = WindowTitle.of(CHEST, "\uf80a\ue002", null, art, "Menü").box(CHEST, WHOLE);
         assertEquals(CHEST.width + WindowTitle.MAX_PAST, box[2]);
         assertEquals(CHEST.height + WindowTitle.MAX_PAST, box[3]);
     }

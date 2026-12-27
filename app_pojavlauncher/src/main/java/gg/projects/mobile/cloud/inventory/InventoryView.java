@@ -40,6 +40,12 @@ import gg.projects.mobile.mods.Motion;
  * is the held frame's glide and opacity only; nothing moves while nothing changes.
  */
 public final class InventoryView extends View {
+    /** Told while this view is measured, so what stands under it is measured with the right margins in the same pass. */
+    public interface Placed {
+        /** {@code edge}: {@link #edge()}; {@code scale}: {@link #scale()}. */
+        void placed(int edge, int scale);
+    }
+
     public interface Listener {
         void tap(InvLayout.Spot spot);
 
@@ -81,6 +87,8 @@ public final class InventoryView extends View {
     private String mLit;
     private final Map<String, Long> mLocks = new HashMap<>();
     private int mScale = 1;
+    @Nullable
+    private Placed mPlaced;
     private int mLeft;
     private boolean mInteractive = true;
     @Nullable
@@ -127,6 +135,10 @@ public final class InventoryView extends View {
 
     // ---- what it shows ----
 
+    public void setPlaced(@Nullable Placed placed) {
+        mPlaced = placed;
+    }
+
     public void setListener(@Nullable Listener listener) {
         mListener = listener;
     }
@@ -143,7 +155,6 @@ public final class InventoryView extends View {
     /** PHONE-059: the server's own item pictures and menu art; null for none (the game's own pictures). */
     public void setServerArt(@Nullable ServerArt art) {
         mServerArt = art;
-        if (art != null) art.setListener(this::invalidate);
         invalidate();
     }
 
@@ -159,7 +170,7 @@ public final class InventoryView extends View {
      */
     public void show(InvLayout.Screen screen, InvRules.State inv, Map<Integer, InvItem> win, Set<String> waiting, WindowTitle title,
                      String inventoryLabel) {
-        int[] box = title.box(screen);
+        int[] box = title.box(screen, glyph -> mServerArt == null ? null : mServerArt.seen(glyph));
         boolean sizeChanged = screen.height != mScreen.height || screen.width != mScreen.width || !Arrays.equals(box, mBox);
         mScreen = screen;
         mBox = box;
@@ -207,11 +218,11 @@ public final class InventoryView extends View {
     }
 
     /**
-     * How far the window's visible edge sits inside this view's sides (past the centring and the one-pixel outline that
-     * melts into a dark page): where the line under the window starts and ends.
+     * How far the visible edge sits inside this view's sides: the window's (past the one-pixel outline that melts into a
+     * dark page), or its menu art's when that is wider. Where the line under the window starts and ends.
      */
     public int edge() {
-        return Math.max(0, mLeft + mScale);
+        return Math.max(0, mLeft + mBox[0] * mScale + (mBox[2] > mScreen.width ? 0 : mScale));
     }
 
     // ---- layout ----
@@ -222,6 +233,7 @@ public final class InventoryView extends View {
         if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) width = InvLayout.PANEL_WIDTH * 4;
         place(width);
         setMeasuredDimension(width, mBox[3] * mScale);
+        if (mPlaced != null) mPlaced.placed(edge(), mScale);
     }
 
     /** The largest whole scale the box fits at, and where the window's corner goes then. */

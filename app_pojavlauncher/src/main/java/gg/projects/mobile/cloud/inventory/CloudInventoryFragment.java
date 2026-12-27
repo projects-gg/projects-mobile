@@ -288,21 +288,20 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         note.setPaddingRelative(0, note.getPaddingTop(), 0, note.getPaddingBottom());
         content.addView(note, CloudUi.matchWrap());
         // The line under the window and the note under it start and end at the window's visible edge (design.md §6 "Our
-        // frame"), whatever whole-pixel scale the window took: set in the window's own layout pass, before it draws.
+        // frame"), whatever whole-pixel scale the window took: the window is measured first and says where that is.
         final int bleed = viewLp.leftMargin;
-        view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            int inset = bleed + view.edge();
-            align(row, inset);
-            align(note, inset);
+        view.setPlaced((edge, scale) -> {
+            align(row, bleed + edge);
+            align(note, bleed + edge);
+            // Another scale (a menu's wide art came or went): the game's own pictures are drawn for it too.
+            if (mArtPx != 0 && 16 * scale != mArtPx) view.post(this::refresh);
         });
     }
 
     private static void align(View v, int inset) {
         ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-        if (lp.getMarginStart() == inset && lp.getMarginEnd() == inset) return;
-        lp.setMarginStart(inset);
-        lp.setMarginEnd(inset);
-        v.setLayoutParams(lp);
+        lp.leftMargin = inset;
+        lp.rightMargin = inset;
     }
 
     private static View centered(Context c, View child) {
@@ -451,14 +450,12 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         if (mServerArt != null && mServerArt != art) mServerArt.release();
         mServerArt = art;
         if (mView != null) mView.setServerArt(art);
-        if (art != null && mHand != null) {
-            final PixelLines.HandSlot hand = mHand;
-            final InventoryView view = mView;
-            art.setListener(() -> {
-                view.invalidate();
-                hand.invalidate();
-            });
-        }
+        // A picture came: the window makes room for what is seen of it.
+        if (art != null) art.setListener(() -> {
+            if (!alive()) return;
+            refresh();
+            if (mHand != null) mHand.invalidate();
+        });
     }
 
     private String flashText(String key) {

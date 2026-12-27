@@ -179,20 +179,29 @@ public final class WindowTitle {
         return files;
     }
 
+    /** The part of a menu picture that shows something, as [left, top, right, bottom] in GUI pixels; null while it is not there. */
+    public interface Seen {
+        @Nullable
+        double[] part(ArtDoc.Glyph glyph);
+    }
+
     /**
-     * The box the view scales to fit, as [left, top, width, height]: the window, grown to hold every picture that reaches
-     * past it, so none of a menu's art is cut.
+     * The box the view scales to fit, as [left, top, width, height]: the window, grown to hold what is seen of every
+     * picture that reaches past it. Menu pictures are often 256 wide with an empty rest: counting that would shrink the
+     * window for nothing.
      */
-    public int[] box(InvLayout.Screen screen) {
+    public int[] box(InvLayout.Screen screen, Seen seen) {
         double left = 0;
         double top = 0;
         double right = screen.width;
         double bottom = screen.height;
         for (Picture p : pictures) {
-            left = Math.min(left, p.x);
-            top = Math.min(top, p.y);
-            right = Math.max(right, p.x + p.glyph.width);
-            bottom = Math.max(bottom, p.y + p.glyph.height);
+            double[] part = seen.part(p.glyph);
+            if (part == null) continue;
+            left = Math.min(left, p.x + part[0]);
+            top = Math.min(top, p.y + part[1]);
+            right = Math.max(right, p.x + part[2]);
+            bottom = Math.max(bottom, p.y + part[3]);
         }
         int l = (int) Math.floor(Math.max(-MAX_PAST, left));
         int t = (int) Math.floor(Math.max(-MAX_PAST, top));

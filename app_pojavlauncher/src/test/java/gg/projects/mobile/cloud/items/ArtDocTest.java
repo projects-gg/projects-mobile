@@ -189,4 +189,13 @@ public class ArtDocTest {
         assertNull("a move past the format's limit", doc.glyph(0xe003, null));
         assertNull("a picture past it only moves the pen", doc.glyph(0xe004, null).file);
     }
+
+    @Test
+    public void whatIsSeenOfAPictureLeavesItsEmptyRestOut() {
+        int[] argb = new int[8 * 4];
+        assertNull(ServerArt.seen(argb, 8, 4));
+        argb[8 + 2] = 0x01ffffff;
+        argb[2 * 8 + 5] = 0xff000000;
+        org.junit.Assert.assertArrayEquals(new double[]{2 / 8.0, 1 / 4.0, 6 / 8.0, 3 / 4.0}, ServerArt.seen(argb, 8, 4), 0);
+    }
 }
