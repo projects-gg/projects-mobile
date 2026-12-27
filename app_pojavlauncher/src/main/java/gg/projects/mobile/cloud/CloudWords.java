@@ -497,7 +497,13 @@ public final class CloudWords {
 
     // ---- the assistant ----
 
-    /** The assistant's state in one short sentence. */
+    /** When the account's AFK+ ended ("AFK+ 24 Aralık'ta bitti"); without a date, that it is not AFK+. */
+    public static String plusOver(Context c, @Nullable CloudModel.Account a, long nowSeconds) {
+        return a == null || a.plusTime(nowSeconds) != PlusTime.ENDED ? c.getString(R.string.projects_cloud_error_plus_not_active)
+                : c.getString(R.string.projects_plus_ended, dayLocative(c, a.plusUntil, nowSeconds));
+    }
+
+    /** The assistant's state in one short sentence, for an account that is AFK+ now. */
     public static String ai(Context c, @Nullable CloudModel.AiView view, long nowSeconds) {
         PlusFormat.Ai ai = PlusFormat.ai(view);
         Long until = view == null ? null : view.until;

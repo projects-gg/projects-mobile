@@ -458,6 +458,8 @@ public final class CloudModel {
         public final boolean restricted;
         @Nullable
         public final Long restrictedUntil;
+        /** {@code plus.canBuy}: AFK+ may be bought by this player now (true when the service does not say). */
+        public final boolean plusCanBuy;
         public final boolean linked;
         public final long now;
 
@@ -475,6 +477,7 @@ public final class CloudModel {
             JsonObject r = Json.obj(o, "restricted");
             restricted = r != null;
             restrictedUntil = Json.numOrNull(r, "until");
+            plusCanBuy = Json.bool(Json.obj(Json.obj(o, "plus"), "canBuy"), "ok", true);
             linked = Json.obj(o, "link") != null;
             now = Json.num(o, "now", 0);
         }
@@ -863,7 +866,8 @@ public final class CloudModel {
         public final boolean refundEligible;
         @Nullable
         public final String refundOrderId;
-        /** {@code plain} or {@code plus}. */
+        /** {@code plain} or {@code plus}; null from a service that does not send it ({@link #plusTime} knows then too). */
+        @Nullable
         public final String tier;
         @Nullable
         public final Long plusUntil;
@@ -905,7 +909,7 @@ public final class CloudModel {
             JsonObject refund = Json.obj(o, "refund");
             refundEligible = Json.bool(refund, "eligible", false);
             refundOrderId = Json.str(refund, "orderId");
-            tier = Json.str(o, "tier", "plain");
+            tier = Json.str(o, "tier");
             plusUntil = Json.numOrNull(o, "plusUntil");
             ai = AiView.read(Json.obj(o, "ai"));
             moderation = Moderation.read(Json.obj(o, "moderation"));
@@ -928,8 +932,13 @@ public final class CloudModel {
             return out;
         }
 
-        public boolean plus() {
-            return "plus".equals(tier);
+        /** AFK+ now, over, or never ({@code nowSeconds}: the service's clock). */
+        public PlusTime plusTime(long nowSeconds) {
+            return PlusTime.of(tier, plusUntil, nowSeconds);
+        }
+
+        public boolean plus(long nowSeconds) {
+            return plusTime(nowSeconds) == PlusTime.ACTIVE;
         }
 
         /** A copy with another live state (the console socket's {@code st}). */

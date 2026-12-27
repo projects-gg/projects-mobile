@@ -209,6 +209,16 @@ public final class CloudService implements SocialService.Listener {
         return mLoad;
     }
 
+    /** AFK+ ended lately enough for its kept activity to hold something. */
+    public boolean keepsAudit(Account a) {
+        return a.plusTime(nowSeconds()) == PlusTime.ENDED && a.plusUntil != null && nowMs() - a.plusUntil * 1000 < PlusAuditCache.KEEP_MS;
+    }
+
+    /** AFK+ is sold now and this player may buy it (the service's {@code offer.plus.sales} and {@code me.plus.canBuy}). */
+    public boolean plusForSale() {
+        return mOffer != null && mOffer.plus != null && mOffer.plus.sales && (mMe == null || mMe.plusCanBuy);
+    }
+
     @Nullable
     public CloudModel.Me me() {
         return mMe;
@@ -274,7 +284,7 @@ public final class CloudService implements SocialService.Listener {
         String stopped = "";
         for (Account a : mAccounts) {
             if (CloudStatus.inGame(a)) inGame++;
-            if (a.ai != null) approvals += a.ai.pendingApprovals;
+            if (a.ai != null && a.plus(nowSeconds())) approvals += a.ai.pendingApprovals;
             unread += unread(a.id);
             if (stopped.isEmpty() && a.hold != null && "cause".equals(a.hold.kind)) stopped = a.name;
         }
@@ -418,9 +428,10 @@ public final class CloudService implements SocialService.Listener {
                     if (list.now > 0) mSkewMs = list.now * 1000 - (asked + mFetchedAt) / 2;
                     mLoad = Load.LOADED;
                     remember();
-                    // The kept audit logs of accounts that are not AFK+ any more go (the launcher's auditPrune).
+                    // The kept audit logs of accounts that are not AFK+ any more go (the launcher's auditPrune), once their
+                    // last entries are past the log's own seven days: until then the player can still read them.
                     final List<String> plus = new ArrayList<>();
-                    for (Account a : list.accounts) if (a.plus()) plus.add(a.id);
+                    for (Account a : list.accounts) if (a.plus(nowSeconds()) || keepsAudit(a)) plus.add(a.id);
                     mIo.execute(() -> {
                         PlusAuditCache cache = auditCache();
                         if (cache != null) cache.keepOnly(plus);

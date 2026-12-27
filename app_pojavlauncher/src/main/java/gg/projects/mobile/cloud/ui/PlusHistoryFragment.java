@@ -58,6 +58,7 @@ public final class PlusHistoryFragment extends CloudScreen {
             @Override
             public void failed(CloudProblem problem) {
                 mFailed = !mLoaded;
+                notPlus(problem);
                 if (alive()) draw();
             }
         });
@@ -75,7 +76,9 @@ public final class PlusHistoryFragment extends CloudScreen {
         if (content == null) return;
         Context c = ctx();
         if (!mLoaded) {
-            if (mFailed) {
+            if (mNotPlus) {
+                drawPlusOver(content);
+            } else if (mFailed) {
                 content.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.FAILED, getString(R.string.projects_cloud_error_unavailable)));
                 content.addView(CloudUi.textButton(c, getString(R.string.projects_cloud_retry), v -> load()),
                         new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));

@@ -289,7 +289,7 @@ public final class CloudFragment extends CloudScreen {
                 .append(mService.plusOn()).append('|');
         if (me != null) key.append(me.restricted).append(me.restrictedUntil).append(me.canBuy).append('|');
         if (offer != null) key.append(offer.salesNew).append('|');
-        for (CloudModel.Account a : mService.accounts()) key.append(a.id).append(a.name).append(a.plus()).append(',');
+        for (CloudModel.Account a : mService.accounts()) key.append(a.id).append(a.name).append(a.plus(mService.nowSeconds())).append(',');
         // M054: signed out, the ways in decide the buttons (they are read when this screen shows, not from Arkadaşlar's cache).
         if (mService.load() == CloudService.Load.SIGNED_OUT) {
             key.append('|').append(gg.projects.mobile.social.SocialService.get(ctx()).signInOptions().encode());
@@ -535,7 +535,7 @@ public final class CloudFragment extends CloudScreen {
 
         void bind(Context c, CloudModel.Account a, CloudStatus.Line line, CloudService service) {
             name.setText(a.name);
-            plus.setVisibility(a.plus() && service.plusOn() ? View.VISIBLE : View.GONE);
+            plus.setVisibility(a.plus(service.nowSeconds()) && service.plusOn() ? View.VISIBLE : View.GONE);
             String words = CloudWords.state(c, line);
             state.setText(words);
             int tone;
@@ -552,7 +552,7 @@ public final class CloudFragment extends CloudScreen {
             glyph.setSignal(line.signal);
             String more = null;
             boolean timeLine = false;
-            int approvals = a.ai != null && a.plus() && service.plusOn() ? a.ai.pendingApprovals : 0;
+            int approvals = a.ai != null && a.plus(service.nowSeconds()) && service.plusOn() ? a.ai.pendingApprovals : 0;
             int unread = service.unread(a.id);
             if (approvals > 0) {
                 more = c.getResources().getQuantityString(R.plurals.projects_cloud_home_approvals, approvals, approvals);

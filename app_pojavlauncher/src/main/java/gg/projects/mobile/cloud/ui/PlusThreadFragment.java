@@ -141,6 +141,10 @@ public final class PlusThreadFragment extends CloudScreen {
     private void load() {
         final CloudModel.Account a = account();
         if (a == null) return;
+        if (plusOver()) {
+            render();
+            return;
+        }
         mService.thread(a.id, name(), new CloudService.Result<CloudModel.InboxPage>() {
             @Override
             public void ok(CloudModel.InboxPage page) {
@@ -156,7 +160,7 @@ public final class PlusThreadFragment extends CloudScreen {
 
             @Override
             public void failed(CloudProblem problem) {
-                mFailed = mPage == null;
+                mFailed = mPage == null && !notPlus(problem);
                 if (alive()) render();
             }
         });
@@ -176,11 +180,16 @@ public final class PlusThreadFragment extends CloudScreen {
         CloudModel.InboxPage page = mPage;
         Long until = page == null ? null : page.handoffUntil;
         boolean quiet = until != null && until > now;
-        String key = mFailed + "|" + (quiet ? until : 0);
+        boolean over = plusOver();
+        String key = mFailed + "|" + over + "|" + (quiet ? until : 0);
         if (key.equals(mStripShown)) return;
         mStripShown = key;
         mStrip.removeAllViews();
         Context c = ctx();
+        if (over) {
+            mStrip.addView(CloudUi.notice(c, R.drawable.projects_ic_info, R.color.projects_ash_300, plusOverWords()));
+            return;
+        }
         if (mFailed) {
             mStrip.addView(CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_gold_300,
                     getString(R.string.projects_cloud_error_host_offline)));
@@ -197,7 +206,7 @@ public final class PlusThreadFragment extends CloudScreen {
     private void composer() {
         CloudModel.InboxPage page = mPage;
         boolean can = page != null && page.canReply;
-        mComposer.setVisibility(page == null ? View.GONE : View.VISIBLE);
+        mComposer.setVisibility(page == null || plusOver() ? View.GONE : View.VISIBLE);
         mInput.setEnabled(can && !mSending);
         String typed = mInput.getText().toString().trim();
         mSend.setEnabled(can && !mSending && !typed.isEmpty());

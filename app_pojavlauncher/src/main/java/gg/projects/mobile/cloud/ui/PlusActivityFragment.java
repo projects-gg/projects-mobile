@@ -97,7 +97,7 @@ public final class PlusActivityFragment extends CloudScreen implements CloudServ
     protected void started() {
         CloudModel.Account a = account();
         if (a == null) return;
-        if (mLive == null) mLive = mService.watch(a.id, true, this);
+        if (mLive == null) mLive = mService.watch(a.id, !plusOver(), this);
         load(false);
         loadThreads();
         ensureItemNames();
@@ -140,6 +140,13 @@ public final class PlusActivityFragment extends CloudScreen implements CloudServ
             });
         }
         if ((mAuditLoaded && !more) || mAuditLoading) return;
+        if (plusOver()) {
+            // Only what this phone kept: the service has no activity to give for an AFK+ that ended.
+            mAuditLoaded = true;
+            mAuditMore = false;
+            drawList();
+            return;
+        }
         mAuditLoading = true;
         Long before = more && !mAudit.isEmpty() ? mAudit.get(mAudit.size() - 1).s : null;
         // The filters work on what is here (the site's rule): the page is the whole log's.
@@ -159,7 +166,7 @@ public final class PlusActivityFragment extends CloudScreen implements CloudServ
                 mAuditLoading = false;
                 mAuditLoaded = true;
                 mAuditMore = false;
-                mAuditProblem = problem.is("feature_off") ? "feature_off" : problem.is("rate_limited") ? "rate_limited"
+                mAuditProblem = notPlus(problem) ? null : problem.is("feature_off") ? "feature_off" : problem.is("rate_limited") ? "rate_limited"
                         : problem.kind == CloudProblem.Kind.HOST_OFFLINE ? "host_offline" : "failed";
                 if (alive()) drawList();
             }
@@ -169,7 +176,7 @@ public final class PlusActivityFragment extends CloudScreen implements CloudServ
     /** The conversations (for "Cevap yaz"); the service counts what waits from the same read. */
     private void loadThreads() {
         CloudModel.Account a = account();
-        if (a == null || !mService.plusFeature("inbox")) return;
+        if (a == null || plusOver() || !mService.plusFeature("inbox")) return;
         mService.inbox(a.id, new CloudService.Result<gg.projects.mobile.cloud.CloudApi.InboxList>() {
             @Override
             public void ok(gg.projects.mobile.cloud.CloudApi.InboxList value) {
@@ -282,7 +289,7 @@ public final class PlusActivityFragment extends CloudScreen implements CloudServ
         LinearLayout part = mWaitingPart;
         final CloudModel.Account a = account();
         if (part == null || a == null) return;
-        int waiting = (a.ai == null ? 0 : a.ai.pendingApprovals) + mService.waiting(a.id);
+        int waiting = plusOver() ? 0 : (a.ai == null ? 0 : a.ai.pendingApprovals) + mService.waiting(a.id);
         String shape = String.valueOf(waiting);
         if (shape.equals(part.getTag())) return;
         part.setTag(shape);
@@ -358,8 +365,20 @@ public final class PlusActivityFragment extends CloudScreen implements CloudServ
             part.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.LOGS, getString(R.string.projects_audit_off)));
             return;
         }
-        boolean away = "host_offline".equals(mAuditProblem) || "failed".equals(mAuditProblem);
-        boolean limited = "rate_limited".equals(mAuditProblem);
+        boolean over = plusOver();
+        if (over && mAudit.isEmpty()) {
+            controls.setVisibility(View.GONE);
+            drawSummary(false);
+            drawPlusOver(part);
+            return;
+        }
+        if (over) {
+            part.addView(CloudUi.notice(c, R.drawable.projects_ic_info, R.color.projects_ash_300, plusOverWords()));
+            View again = plusAgain();
+            if (again != null) part.addView(again, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        boolean away = !over && ("host_offline".equals(mAuditProblem) || "failed".equals(mAuditProblem));
+        boolean limited = !over && "rate_limited".equals(mAuditProblem);
         // The filters and the search only once there is something to filter (the site's rule).
         controls.setVisibility(mAudit.isEmpty() ? View.GONE : View.VISIBLE);
         drawSummary(!mAudit.isEmpty());

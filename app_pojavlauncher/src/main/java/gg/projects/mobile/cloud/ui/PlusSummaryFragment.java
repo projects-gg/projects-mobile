@@ -91,6 +91,7 @@ public final class PlusSummaryFragment extends CloudScreen {
             @Override
             public void failed(CloudProblem problem) {
                 mReceiptsFailed = !mReceiptsLoaded;
+                notPlus(problem);
                 mReceiptsLoaded = true;
                 if (alive()) draw();
             }
@@ -233,6 +234,10 @@ public final class PlusSummaryFragment extends CloudScreen {
                 getString(R.string.projects_receipt_period), R.color.projects_ash_400)));
         if (!mReceiptsLoaded) {
             content.addView(CloudUi.loading(c));
+            return;
+        }
+        if (mReceiptsFailed && mNotPlus) {
+            drawPlusOver(content);
             return;
         }
         if (mReceiptsFailed) {

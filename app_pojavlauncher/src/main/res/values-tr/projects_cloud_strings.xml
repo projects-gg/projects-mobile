@@ -476,6 +476,7 @@
     <string name="projects_plus_activity">Etkinlik</string>
     <string name="projects_plus_report">Özet</string>
     <string name="projects_plus_history">Ayar Geçmişi</string>
+    <string name="projects_plus_ended">AFK+ %1$s bitti</string>
     <string name="projects_plus_upgrade">AFK+\'ya Yükseltin</string>
     <string name="projects_plus_downgrade">AFK+\'yı Bırakın</string>
     <string name="projects_plus_downgrade_note">AFK+ biter, kalan süreniz 7/24 Bulut süresine çevrilir.</string>

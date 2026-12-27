@@ -24,6 +24,7 @@ import gg.projects.mobile.cloud.CloudService;
 import gg.projects.mobile.cloud.CloudStatus;
 import gg.projects.mobile.cloud.CloudWords;
 import gg.projects.mobile.cloud.PlusFormat;
+import gg.projects.mobile.cloud.PlusTime;
 import gg.projects.mobile.social.ui.SocialUi;
 import gg.projects.mobile.ui.Haptics;
 
@@ -75,9 +76,10 @@ public final class CloudAccountFragment extends CloudScreen implements CloudServ
     @Override
     protected void started() {
         CloudModel.Account a = account();
-        if (a != null && a.plus() && mService.plusOn()) ensureItemNames();
-        if (a != null && mLive == null) mLive = mService.watch(a.id, a.plus() && mService.plusOn(), this);
-        if (a != null && a.plus() && mService.plusOn() && !mQuotaAsked) {
+        boolean plus = a != null && a.plus(mService.nowSeconds()) && mService.plusOn();
+        if (plus) ensureItemNames();
+        if (a != null && mLive == null) mLive = mService.watch(a.id, plus, this);
+        if (plus && !mQuotaAsked) {
             // Once a visit: the replies left and the bought credits are the machine's live figures, not the list's brief.
             mQuotaAsked = true;
             mService.quota(a.id, new CloudService.Result<CloudModel.QuotaView>() {
@@ -96,7 +98,7 @@ public final class CloudAccountFragment extends CloudScreen implements CloudServ
                 }
             });
         }
-        if (a != null && a.plus() && mService.plusOn() && mService.plusFeature("inbox") && !mInboxAsked) {
+        if (plus && mService.plusFeature("inbox") && !mInboxAsked) {
             // Once a visit: without it the count held only the decisions until Etkinlik or Seni bekleyenler read the
             // conversations (3 here, 4 there). The service keeps the count; its change draws this screen again.
             mInboxAsked = true;
@@ -151,7 +153,7 @@ public final class CloudAccountFragment extends CloudScreen implements CloudServ
         StringBuilder key = new StringBuilder();
         key.append(a.rev).append(a.name).append(a.server.label()).append(CloudStatus.primary(a)).append(line.hint).append(line.hintRow)
                 .append(CloudStatus.inGame(a)).append(a.expired).append(a.renewalOpen).append(a.renewalOpensAt).append(a.expiresAt)
-                .append(a.tier).append(mService.plusOn()).append(mBusy).append('|');
+                .append(a.plusTime(mService.nowSeconds())).append(a.plusUntil).append(mService.plusForSale()).append(mService.plusOn()).append(mBusy).append('|');
         if (a.moderation != null) key.append(a.moderation.caseId).append(a.moderation.step).append(a.moderation.appealState);
         if (a.ai != null) {
             key.append('|').append(a.ai.state).append(a.ai.reason).append(a.ai.until).append(a.ai.pendingApprovals).append(a.ai.buy).append(a.ai.tradeOff);
@@ -314,12 +316,16 @@ public final class CloudAccountFragment extends CloudScreen implements CloudServ
         }
 
         // AFK+.
-        if (a.plus() && mService.plusOn()) buildPlus(content, a);
-        else if (mService.plusOn() && !a.expired && plusSales()) {
-            content.addView(CloudUi.gap(c, 6));
+        PlusTime plusTime = a.plusTime(mService.nowSeconds());
+        if (plusTime == PlusTime.ACTIVE && mService.plusOn()) buildPlus(content, a);
+        else if (mService.plusOn() && !a.expired) {
+            if (plusTime == PlusTime.ENDED) buildPlusOver(content, a);
             // The site's own upgrade card goes there too: buying, with this account and AFK+ chosen.
-            content.addView(CloudUi.siteLink(c, getString(R.string.projects_plus_upgrade),
-                    v -> mService.openSite(requireActivity(), "/satin-al?hesap=" + a.id + "&tier=plus")), wrap());
+            View buy = plusAgain();
+            if (buy != null) {
+                content.addView(CloudUi.gap(c, 6));
+                content.addView(buy, wrap());
+            }
         }
 
         // The rest is on the site.
@@ -327,12 +333,26 @@ public final class CloudAccountFragment extends CloudScreen implements CloudServ
         content.addView(CloudUi.note(c, getString(R.string.projects_cloud_site_more)));
         content.addView(CloudUi.siteLink(c, getString(R.string.projects_cloud_open_site),
                 v -> mService.openSite(requireActivity(), "/hesap/" + a.id)), wrap());
-        if (a.plus() && !a.expired && mService.plusOn()) leavePlus(content, a);
+        if (plusTime == PlusTime.ACTIVE && !a.expired && mService.plusOn()) leavePlus(content, a);
     }
 
-    private boolean plusSales() {
-        CloudModel.Offer offer = mService.offer();
-        return offer != null && offer.plus != null && offer.plus.sales;
+    /** AFK+ ended: when, and what can still be read (the activity this phone kept, the trades). */
+    private void buildPlusOver(LinearLayout content, final CloudModel.Account a) {
+        final Context c = ctx();
+        content.addView(CloudUi.section(c, getString(R.string.projects_plus_title)));
+        LinearLayout group = CloudUi.group(c);
+        TextView over = CloudUi.text(c, plusOverWords(), 15, R.color.projects_bone_100, false);
+        over.setPadding(CloudUi.dp(c, 16), CloudUi.dp(c, 14), CloudUi.dp(c, 16), CloudUi.dp(c, 14));
+        List<View> rows = new ArrayList<>();
+        rows.add(over);
+        if (mService.keepsAudit(a)) {
+            rows.add(CloudUi.row(c, R.drawable.projects_ic_pulse, getString(R.string.projects_plus_activity),
+                    v -> openFor(PlusActivityFragment.class, a.id)).view);
+        }
+        rows.add(CloudUi.row(c, R.drawable.projects_ic_chart_bar, getString(R.string.projects_plus_report),
+                v -> openFor(PlusSummaryFragment.class, a.id)).view);
+        CloudUi.fill(group, rows);
+        content.addView(group);
     }
 
     private static LinearLayout.LayoutParams wrap() {

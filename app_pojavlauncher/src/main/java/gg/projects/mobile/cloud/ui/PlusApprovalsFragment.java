@@ -68,7 +68,7 @@ public final class PlusApprovalsFragment extends CloudScreen implements CloudSer
     protected void started() {
         CloudModel.Account a = account();
         if (a == null) return;
-        if (mLive == null) mLive = mService.watch(a.id, true, this);
+        if (mLive == null) mLive = mService.watch(a.id, !plusOver(), this);
         load();
         loadThreads();
         ensureItemNames();
@@ -93,7 +93,7 @@ public final class PlusApprovalsFragment extends CloudScreen implements CloudSer
 
     private void load() {
         CloudModel.Account a = account();
-        if (a == null) return;
+        if (a == null || plusOver()) return;
         mService.approvals(a.id, new CloudService.Result<List<CloudModel.Approval>>() {
             @Override
             public void ok(List<CloudModel.Approval> value) {
@@ -106,7 +106,7 @@ public final class PlusApprovalsFragment extends CloudScreen implements CloudSer
 
             @Override
             public void failed(CloudProblem problem) {
-                mFailed = !mLoaded;
+                mFailed = !mLoaded && !notPlus(problem);
                 if (alive()) render();
             }
         });
@@ -115,7 +115,7 @@ public final class PlusApprovalsFragment extends CloudScreen implements CloudSer
     /** The conversations, for the messages that wait (the service counts them from the same read). */
     private void loadThreads() {
         CloudModel.Account a = account();
-        if (a == null || !mService.plusFeature("inbox")) return;
+        if (a == null || plusOver() || !mService.plusFeature("inbox")) return;
         mService.inbox(a.id, new CloudService.Result<gg.projects.mobile.cloud.CloudApi.InboxList>() {
             @Override
             public void ok(gg.projects.mobile.cloud.CloudApi.InboxList value) {
@@ -141,7 +141,7 @@ public final class PlusApprovalsFragment extends CloudScreen implements CloudSer
         CloudModel.Account a = account();
         if (a != null) mHeader.setCaption(a.name);
         long now = mService.nowSeconds();
-        StringBuilder key = new StringBuilder().append(mLoaded).append(mFailed).append(mDeciding).append('|');
+        StringBuilder key = new StringBuilder().append(mLoaded).append(mFailed).append(mDeciding).append(plusOver()).append('|');
         if (a != null && a.ai != null) key.append(a.ai.state).append('|');
         for (CloudModel.Approval ap : mApprovals) key.append(ap.id).append(ap.state).append(ap.pending(now)).append(',');
         for (CloudModel.InboxThread t : toAnswer()) key.append(t.name).append(t.lastAt).append(t.unread).append(';');
@@ -156,6 +156,11 @@ public final class PlusApprovalsFragment extends CloudScreen implements CloudSer
         Context c = ctx();
         mCountdowns.clear();
         mCounting.clear();
+        if (plusOver()) {
+            // Nothing waits for an answer any more, and nothing here comes back by trying again.
+            drawPlusOver(content);
+            return;
+        }
         if (!mLoaded) {
             if (mFailed) {
                 content.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.FAILED, getString(R.string.projects_cloud_error_unavailable)));

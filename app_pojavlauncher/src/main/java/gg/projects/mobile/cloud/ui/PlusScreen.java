@@ -107,6 +107,7 @@ abstract class PlusScreen extends CloudScreen {
             public void failed(CloudProblem problem) {
                 if (!alive()) return;
                 mFailed = true;
+                notPlus(problem);
                 render();
             }
         });
@@ -137,7 +138,9 @@ abstract class PlusScreen extends CloudScreen {
         LinearLayout content = clear();
         if (content == null) return;
         Context c = ctx();
-        if (mFailed) {
+        if (mNotPlus) {
+            drawPlusOver(content);
+        } else if (mFailed) {
             content.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.FAILED, getString(R.string.projects_plus_load_failed)));
             content.addView(CloudUi.textButton(c, getString(R.string.projects_cloud_retry), v -> {
                 load();

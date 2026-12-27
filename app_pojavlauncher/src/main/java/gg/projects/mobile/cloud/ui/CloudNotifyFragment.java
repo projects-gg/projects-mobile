@@ -142,7 +142,7 @@ public final class CloudNotifyFragment extends CloudScreen {
     }
 
     private boolean hasPlusAccount() {
-        for (CloudModel.Account a : mService.accounts()) if (a.plus()) return true;
+        for (CloudModel.Account a : mService.accounts()) if (a.plus(mService.nowSeconds())) return true;
         return false;
     }
 

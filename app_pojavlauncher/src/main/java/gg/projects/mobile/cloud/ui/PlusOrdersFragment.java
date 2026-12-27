@@ -156,7 +156,7 @@ public final class PlusOrdersFragment extends CloudScreen implements CloudServic
     protected void started() {
         CloudModel.Account a = account();
         if (a == null) return;
-        if (mLive == null) mLive = mService.watch(a.id, true, this);
+        if (mLive == null) mLive = mService.watch(a.id, !plusOver(), this);
         load();
     }
 
@@ -189,6 +189,7 @@ public final class PlusOrdersFragment extends CloudScreen implements CloudServic
             public void failed(CloudProblem problem) {
                 if (!alive()) return;
                 mFailed = mDoc == null;
+                notPlus(problem);
                 draw();
             }
         });
@@ -286,13 +287,23 @@ public final class PlusOrdersFragment extends CloudScreen implements CloudServic
         Context c = ctx();
         CloudModel.PlusDoc doc = mDoc;
         if (doc == null) {
-            if (mFailed) {
+            if (mNotPlus) {
+                drawPlusOver(content);
+            } else if (mFailed) {
                 content.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.FAILED, getString(R.string.projects_plus_load_failed)));
                 content.addView(CloudUi.textButton(c, getString(R.string.projects_cloud_retry), v -> load()),
                         new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             } else {
                 content.addView(CloudUi.loading(c));
             }
+            return;
+        }
+        if (plusOver()) {
+            // The orders as they were left; new ones start with AFK+ again.
+            content.addView(CloudUi.notice(c, R.drawable.projects_ic_info, R.color.projects_ash_300, plusOverWords()));
+            View again = plusAgain();
+            if (again != null) content.addView(again, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            lists(content);
             return;
         }
         // One note above the section for what holds everything (afkplus-free.md §7.1): maintenance, the server, the machine.

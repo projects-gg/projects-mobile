@@ -96,7 +96,7 @@ public class CloudModelTest {
         List<CloudModel.Account> accounts = CloudModel.Account.list(o, "accounts");
         assertEquals(3, accounts.size());
         CloudModel.Account plus = accounts.get(0);
-        assertTrue(plus.plus());
+        assertTrue(plus.plus(1792846800L));
         assertEquals("running", plus.live.state);
         assertEquals(Long.valueOf(1792831680L), plus.live.since);
         assertEquals(4, plus.config.commands.size());
@@ -112,7 +112,8 @@ public class CloudModelTest {
         assertEquals(2, plus.ai.pendingApprovals);
         assertEquals(61, plus.ai.quota.pctWeek);
         CloudModel.Account halted = accounts.get(1);
-        assertFalse(halted.plus());
+        assertFalse(halted.plus(1792846800L));
+        assertEquals(PlusTime.NONE, halted.plusTime(1792846800L));
         assertNotNull(halted.hold);
         assertEquals("cause", halted.hold.kind);
         assertEquals("wrongPassword", halted.hold.cause);
@@ -122,6 +123,45 @@ public class CloudModelTest {
         assertEquals(25570, waiting.server.port);
         assertEquals("mc.example.net:25570", waiting.server.label());
         assertEquals(3, waiting.live.attempt);
+    }
+
+    /** The account of the fixture that is AFK+ until 1794834000, with the service's words for its tier and assistant. */
+    private static CloudModel.Account plusAccount(String tier, boolean withAi) {
+        JsonObject a = Vectors.json(Vectors.resource("cloud/fixtures/accounts.json")).getAsJsonArray("accounts").get(0).getAsJsonObject();
+        if (tier == null) a.remove("tier");
+        else a.addProperty("tier", tier);
+        if (!withAi) a.add("ai", com.google.gson.JsonNull.INSTANCE);
+        return CloudModel.Account.read(a);
+    }
+
+    @Test
+    public void anEndedAfkPlusIsNoMachineThatDoesNotAnswer() {
+        long before = 1792846800L;
+        long after = 1794834000L + 3 * 86400;
+        // Ended: tier plain, the end in the past, no assistant.
+        assertEquals(PlusTime.ENDED, plusAccount("plain", false).plusTime(after));
+        assertFalse(plusAccount("plain", false).plus(after));
+        // The list on the phone is older than the end: the service's clock decides.
+        assertEquals(PlusTime.ENDED, plusAccount("plus", true).plusTime(after));
+        assertEquals(PlusTime.ENDED, plusAccount("plus", true).plusTime(1794834000L));
+        // Unreachable: still AFK+, only its assistant's state is missing.
+        CloudModel.Account away = plusAccount("plus", false);
+        assertEquals(PlusTime.ACTIVE, away.plusTime(before));
+        assertEquals(PlusFormat.Ai.UNKNOWN, PlusFormat.ai(away.ai));
+        // Active.
+        assertEquals(PlusTime.ACTIVE, plusAccount("plus", true).plusTime(before));
+        // A service that sends no tier: the date alone.
+        assertEquals(PlusTime.ACTIVE, plusAccount(null, true).plusTime(before));
+        assertEquals(PlusTime.ENDED, plusAccount(null, false).plusTime(after));
+        // Taken back early: plain wins over a date ahead.
+        assertFalse(plusAccount("plain", false).plus(before));
+    }
+
+    @Test
+    public void whoMayBuyAfkPlus() {
+        assertTrue(CloudModel.Me.read(Vectors.json(Vectors.resource("cloud/fixtures/me.json"))).plusCanBuy);
+        assertTrue(CloudModel.Me.read(Vectors.json("{\"user\":{\"id\":\"1\"}}")).plusCanBuy);
+        assertFalse(CloudModel.Me.read(Vectors.json("{\"user\":{\"id\":\"1\"},\"plus\":{\"canBuy\":{\"ok\":false,\"reason\":\"plus_restricted\"}}}")).plusCanBuy);
     }
 
     @Test

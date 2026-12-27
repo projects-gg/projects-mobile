@@ -473,6 +473,7 @@
     <string name="projects_plus_activity">Activity</string>
     <string name="projects_plus_report">Summary</string>
     <string name="projects_plus_history">Settings History</string>
+    <string name="projects_plus_ended">AFK+ ended on %1$s</string>
     <string name="projects_plus_upgrade">Upgrade to AFK+</string>
     <string name="projects_plus_downgrade">Leave AFK+</string>
     <string name="projects_plus_downgrade_note">AFK+ ends, and your time left becomes 24/7 Cloud time.</string>

@@ -19,6 +19,7 @@ import gg.projects.mobile.cloud.CloudModel;
 import gg.projects.mobile.cloud.CloudProblem;
 import gg.projects.mobile.cloud.CloudService;
 import gg.projects.mobile.cloud.CloudWords;
+import gg.projects.mobile.cloud.PlusTime;
 import gg.projects.mobile.social.ui.BottomPanel;
 import gg.projects.mobile.social.ui.SocialUi;
 import gg.projects.mobile.ui.Haptics;
@@ -143,7 +144,7 @@ public abstract class CloudScreen extends Fragment implements CloudService.Liste
      */
     protected void ensureItemNames() {
         final CloudModel.Account a = account();
-        if (mNamesAsked || a == null || !a.plus()) return;
+        if (mNamesAsked || a == null || a.plusTime(mService.nowSeconds()) == PlusTime.NONE) return;
         mNamesAsked = true;
         CloudModel.PlusDoc known = mService.lastPlus(a.id);
         if (known != null && mService.cachedItemData(known.server.mc) != null) return;
@@ -241,7 +242,51 @@ public abstract class CloudScreen extends Fragment implements CloudService.Liste
         Context c = getContext();
         if (c == null) return;
         if (from != null) Haptics.reject(from);
-        SocialUi.toastLong(c, CloudWords.problem(c, problem));
+        SocialUi.toastLong(c, notPlus(problem) ? plusOverWords() : CloudWords.problem(c, problem));
+    }
+
+    /** The service said this account is not AFK+ now, whatever the list on the phone still says. */
+    protected boolean mNotPlus;
+
+    /** Notes a {@code plus_not_active} answer: the screen says so ({@link #plusOver}) and the list is read again. */
+    protected boolean notPlus(CloudProblem problem) {
+        if (!problem.is("plus_not_active")) return false;
+        mNotPlus = true;
+        mService.refresh(true);
+        return true;
+    }
+
+    /** The account's AFK+ is over (or it never had it): nothing here comes back by waiting or trying again. */
+    protected boolean plusOver() {
+        CloudModel.Account a = account();
+        return mNotPlus || (a != null && !a.plus(mService.nowSeconds()));
+    }
+
+    /** "AFK+ 24 Aralık'ta bitti" for {@link #account()}, or that it is not AFK+. */
+    protected String plusOverWords() {
+        return CloudWords.plusOver(ctx(), account(), mService.nowSeconds());
+    }
+
+    /** A screen the ended AFK+ has nothing for: when it ended, and buying it again where that is open. */
+    protected void drawPlusOver(LinearLayout content) {
+        Context c = ctx();
+        content.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.AFK, plusOverWords()));
+        View link = plusAgain();
+        if (link == null) return;
+        LinearLayout box = new LinearLayout(c);
+        box.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        box.addView(link);
+        box.setLayoutParams(CloudUi.matchWrap());
+        content.addView(box);
+    }
+
+    /** The way to AFK+ on the site for this account; null while it cannot be bought. */
+    @Nullable
+    protected View plusAgain() {
+        final CloudModel.Account a = account();
+        if (a == null || a.expired || !mService.plusForSale()) return null;
+        return CloudUi.siteLink(ctx(), getString(R.string.projects_plus_upgrade),
+                v -> mService.openSite(requireActivity(), "/satin-al?hesap=" + a.id + "&tier=plus"));
     }
 
     /** Whether an answer that comes late still has a screen to land on. */
