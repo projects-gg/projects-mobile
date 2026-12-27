@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import gg.projects.mobile.cloud.CloudEdit;
 import gg.projects.mobile.cloud.CloudModel;
 import gg.projects.mobile.cloud.auto.Auto;
 import gg.projects.mobile.cloud.auto.AutoSettings;
@@ -430,6 +431,8 @@ final class AutoSettingsBlock {
             TextView error = CloudRowSheet.error(c);
             CloudRowSheet.show(error, everyIssue);
             every.addView(error);
+            least.mark(CloudEdit.marksPair(idle.min, idle.max, AutoSettings.EVERY_MIN, AutoSettings.EVERY_MAX, false));
+            most.mark(CloudEdit.marksPair(idle.min, idle.max, AutoSettings.EVERY_MIN, AutoSettings.EVERY_MAX, true));
         } else {
             every.addView(CloudUi.note(c, c.getString(R.string.projects_auto_idle_help)));
         }

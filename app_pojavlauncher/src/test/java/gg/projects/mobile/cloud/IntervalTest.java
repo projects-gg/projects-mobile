@@ -36,6 +36,8 @@ public class IntervalTest {
     public void endsFarApartKeepTheirOwnUnits() {
         assertTrue("45 seconds to 10 minutes", Interval.of(45, 600).mixed());
         assertTrue("10 minutes to 5 hours", Interval.of(600, 18_000).mixed());
+        is(Interval.Unit.SECONDS, "90-300", 90, 300);
+        is(Interval.Unit.SECONDS, "1000-2000", 1_000, 2_000);
         assertFalse("one value is never a range", Interval.of(1_000, 1_000).mixed());
     }
 

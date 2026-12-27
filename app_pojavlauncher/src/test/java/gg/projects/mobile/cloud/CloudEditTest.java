@@ -191,6 +191,8 @@ public class CloudEditTest {
         CloudEdit.Issue own = new CloudEdit.Issue("general", -1, "antiAfk", "range");
         assertFalse(CloudEdit.marksAntiAfk(own, 75, 9_000, false));
         assertTrue(CloudEdit.marksAntiAfk(own, 75, 9_000, true));
+        assertTrue(CloudEdit.marksPair(10, 600, 30, 86_400, false));
+        assertFalse(CloudEdit.marksPair(10, 600, 30, 86_400, true));
         assertTrue("only their order", CloudEdit.marksAntiAfk(own, 90, 75, false) && CloudEdit.marksAntiAfk(own, 90, 75, true));
     }
 

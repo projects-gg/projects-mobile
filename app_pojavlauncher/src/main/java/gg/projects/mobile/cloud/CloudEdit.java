@@ -33,7 +33,7 @@ public final class CloudEdit {
     static final int HARD_MAX_ROWS = 50;
     static final int MAX_DAILY_TIMES = 6;
     static final int MAX_DELAY_SECS = 60;
-    static final int MAX_SECS = 86_400;
+    public static final int MAX_SECS = 86_400;
     static final int ANTI_AFK_MIN = 10;
     static final int ANTI_AFK_MAX = 3_600;
     /** An {@link Issue}'s problem when the service refused a value that our own rules accept. */
@@ -862,8 +862,13 @@ public final class CloudEdit {
      */
     public static boolean marksAntiAfk(Issue issue, int least, int most, boolean second) {
         if (REFUSED.equals(issue.problem)) return issue.part.isEmpty() || issue.part.equals(second ? "delayMax" : "delayMin");
-        boolean leastOut = least < ANTI_AFK_MIN || least > ANTI_AFK_MAX;
-        boolean mostOut = most < ANTI_AFK_MIN || most > ANTI_AFK_MAX;
+        return marksPair(least, most, ANTI_AFK_MIN, ANTI_AFK_MAX, second);
+    }
+
+    /** Whether a box of an "at least / at most" pair is the wrong one: the one outside lo..hi, else both (their order, or a refusal). */
+    public static boolean marksPair(int least, int most, int lo, int hi, boolean second) {
+        boolean leastOut = least < lo || least > hi;
+        boolean mostOut = most < lo || most > hi;
         return leastOut == mostOut || (second ? mostOut : leastOut);
     }
 

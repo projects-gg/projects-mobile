@@ -28,6 +28,7 @@ import gg.projects.mobile.content.ContentException;
 import gg.projects.mobile.content.Hashes;
 import gg.projects.mobile.content.RootIndex;
 import gg.projects.mobile.content.Snapshot;
+import gg.projects.mobile.launch.ConnectTarget;
 import gg.projects.mobile.social.Json;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -71,6 +72,9 @@ public final class ServerArts {
         }
     };
 
+    /** The content names a signed document and it did not come at the last look. Only on {@link #DOCS}. */
+    private boolean mSignedLost;
+
     public ServerArts(Context app, OkHttpClient http, String api) {
         mApp = app;
         mHttp = http;
@@ -89,8 +93,9 @@ public final class ServerArts {
                 Log.w(TAG, "server art not read: " + e.getClass().getSimpleName());
             }
             final ServerArt found = art;
-            // The account's machine names a set only for a server that has one.
-            final boolean failed = found == null && ArtDoc.isSet(set);
+            // The account's machine names a set only for a server that has one; the signed document is about Projects' own.
+            ConnectTarget server = ConnectTarget.server(host);
+            final boolean failed = found == null && (ArtDoc.isSet(set) || mSignedLost && server != null && server.projects);
             MAIN.post(() -> ready.ready(found, failed));
         });
     }
@@ -113,10 +118,12 @@ public final class ServerArts {
     @Nullable
     private ArtDoc signed(Snapshot content) {
         RootIndex.DocRef ref = content.index == null ? null : content.index.itemArt();
+        mSignedLost = false;
         if (ref == null) return null;
         String sha256 = ref.sha256();
         ArtDoc known = mDocs.get(sha256);
         if (known != null) return known;
+        mSignedLost = true;
         String name = sha256 + ".json";
         byte[] bytes = mFiles.read(name, sha256, ref.size);
         if (bytes == null) {
@@ -128,7 +135,9 @@ public final class ServerArts {
             }
             mFiles.keep(name, bytes);
         }
-        return remember(sha256, ArtDoc.signed(parse(bytes)));
+        ArtDoc doc = remember(sha256, ArtDoc.signed(parse(bytes)));
+        mSignedLost = doc == null;
+        return doc;
     }
 
     @Nullable

@@ -44,8 +44,13 @@ public final class Interval {
         return min == 1 && max == 1;
     }
 
-    /** The ends lie too far apart for one unit. */
+    /** The ends lie too far apart for one unit, and each can be said exactly in its own ("90 seconds" would lose its half minute). */
     public boolean mixed() {
-        return min != max && max > MOST;
+        return min != max && max > MOST && exact(min) && exact(max);
+    }
+
+    private boolean exact(int value) {
+        long seconds = (long) value * unit.seconds;
+        return seconds < 60 || seconds % 60 == 0;
     }
 }

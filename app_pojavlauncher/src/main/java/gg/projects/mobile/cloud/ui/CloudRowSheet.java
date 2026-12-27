@@ -179,6 +179,8 @@ final class CloudRowSheet {
             else trial.commands.set(index, row.copy());
             delay.setError(null);
             everyError.setVisibility(View.GONE);
+            everyMin.mark(false);
+            everyMax.mark(false);
             timesError.setVisibility(View.GONE);
             words.setError(null);
             boolean ok = true;
@@ -187,7 +189,11 @@ final class CloudRowSheet {
                 String text = CloudWords.issue(c, issue, host.limits());
                 switch (issue.field) {
                     case "delay": delay.setError(text); break;
-                    case "every": show(everyError, text); break;
+                    case "every":
+                        show(everyError, text);
+                        everyMin.mark(CloudEdit.marksPair(row.everyMin, row.everyMax, host.limits().minIntervalSec, CloudEdit.MAX_SECS, false));
+                        everyMax.mark(CloudEdit.marksPair(row.everyMin, row.everyMax, host.limits().minIntervalSec, CloudEdit.MAX_SECS, true));
+                        break;
                     case "at": show(timesError, text); break;
                     default: words.setError(text); break;
                 }
@@ -274,9 +280,9 @@ final class CloudRowSheet {
         final TriggerField match = new TriggerField(c, row.pattern, row.regex);
         sheet.body.addView(match.view, CloudUi.matchWrap());
 
-        // The ready rule for the login screen comes with a hidden reply: its example is the login command.
+        // A hidden reply is a password (the ready rule for the login screen, or one kept before): its example is the login command.
         final SecretField reply = new SecretField(host, row.id, c.getString(R.string.projects_cloud_rule_reply),
-                c.getString(isNew && row.reply.secretKind() ? R.string.projects_questions_login_hint : R.string.projects_cloud_rule_reply_hint), row.reply, false);
+                c.getString(row.reply.secretKind() ? R.string.projects_questions_login_hint : R.string.projects_cloud_rule_reply_hint), row.reply, false);
         final boolean placeholders = host.checks().placeholders;
         if (placeholders) {
             reply.names(part -> part == 0 ? c.getString(R.string.projects_feat_ph_sender)
