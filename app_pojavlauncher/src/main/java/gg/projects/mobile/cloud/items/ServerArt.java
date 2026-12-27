@@ -117,6 +117,13 @@ public final class ServerArt {
         return true;
     }
 
+    /** An item sheet that was needed did not come: those items show the game's own pictures. */
+    @MainThread
+    public boolean itemsMissing() {
+        for (String file : mMissing) if (doc.isSheet(file)) return true;
+        return false;
+    }
+
     /** What is seen of a menu picture, as [left, top, right, bottom] in GUI pixels; null until it came. */
     @MainThread
     @Nullable

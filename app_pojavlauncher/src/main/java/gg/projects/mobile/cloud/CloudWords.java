@@ -61,6 +61,20 @@ public final class CloudWords {
         return ProjectsUi.span(c, seconds * 1000L);
     }
 
+    /** How often a repeated command goes out: "30-40 dakikada bir", "Saatte bir", "En az 45 sn, en çok 10 dk arayla". */
+    public static String every(Context c, int minSeconds, int maxSeconds) {
+        Interval i = Interval.of(minSeconds, maxSeconds);
+        if (i.mixed()) return c.getString(R.string.projects_cloud_trigger_interval_short, span(c, minSeconds), span(c, maxSeconds));
+        switch (i.unit) {
+            case HOURS:
+                return i.single() ? c.getString(R.string.projects_cloud_every_hour) : c.getString(R.string.projects_cloud_every_hours, i.number());
+            case MINUTES:
+                return i.single() ? c.getString(R.string.projects_cloud_every_minute) : c.getString(R.string.projects_cloud_every_minutes, i.number());
+            default:
+                return i.single() ? c.getString(R.string.projects_cloud_every_second) : c.getString(R.string.projects_cloud_every_seconds, i.number());
+        }
+    }
+
     public static String state(Context c, CloudStatus.Line line) {
         switch (line.state) {
             case RUNNING: return c.getString(R.string.projects_cloud_state_running, span(c, line.uptime));
@@ -357,6 +371,8 @@ public final class CloudWords {
             return c.getString(R.string.projects_feat_ph_issue_part, part);
         }
         switch (p) {
+            // Our own rule for the field is kept: its words would say what the player already did.
+            case CloudEdit.REFUSED: return c.getString(R.string.projects_cloud_issue_range);
             case "wrongPassword": return c.getString(R.string.projects_cloud_issue_wrong_password);
             case "wrongPasswordSealed": return c.getString(R.string.projects_cloud_issue_wrong_password_sealed);
             case "placeholder_row": return c.getString(R.string.projects_feat_ph_issue_row);

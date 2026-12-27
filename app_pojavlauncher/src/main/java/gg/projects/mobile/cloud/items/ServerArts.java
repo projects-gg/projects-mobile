@@ -53,8 +53,9 @@ public final class ServerArts {
     private static final ExecutorService PICTURES = Executors.newFixedThreadPool(2);
 
     public interface Ready {
+        /** {@code failed}: this server has art, but its document did not come (with no art at all it is false). */
         @MainThread
-        void ready(@Nullable ServerArt art);
+        void ready(@Nullable ServerArt art, boolean failed);
     }
 
     private final Context mApp;
@@ -77,7 +78,7 @@ public final class ServerArts {
         mFiles = new ArtFiles(new File(app.getCacheDir(), "server-art"));
     }
 
-    /** The art for an account on {@code host} whose machine named {@code set} (null: none); {@code ready} gets it, or null. */
+    /** The art for an account on {@code host} whose machine named {@code set} (null: none); {@code ready} gets it, or null and why. */
     @MainThread
     public void art(final String host, @Nullable final String set, final Ready ready) {
         DOCS.execute(() -> {
@@ -88,7 +89,9 @@ public final class ServerArts {
                 Log.w(TAG, "server art not read: " + e.getClass().getSimpleName());
             }
             final ServerArt found = art;
-            MAIN.post(() -> ready.ready(found));
+            // The account's machine names a set only for a server that has one.
+            final boolean failed = found == null && ArtDoc.isSet(set);
+            MAIN.post(() -> ready.ready(found, failed));
         });
     }
 

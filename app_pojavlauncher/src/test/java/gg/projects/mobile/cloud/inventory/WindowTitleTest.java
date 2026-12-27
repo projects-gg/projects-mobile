@@ -2,6 +2,7 @@ package gg.projects.mobile.cloud.inventory;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import com.google.gson.JsonArray;
@@ -83,6 +84,19 @@ public class WindowTitleTest {
         assertArrayEquals("its empty rest does not count", new int[]{CHEST.title[0] - 48, 0, CHEST.width + 48 - CHEST.title[0], CHEST.height},
                 title.box(CHEST, g -> new double[]{0, 0, 200, 60}));
         assertTrue(title.files().contains(HASH));
+    }
+
+    @Test
+    public void wordsUnderAMenuPictureAreKnown() {
+        // Tall art over the window's own label; short art leaves it free, as does art that has not come.
+        ArtDoc art = art(move("\\uf80a", -48), picture("\\ue002", 257, 256, 200, 13));
+        WindowTitle title = WindowTitle.of(CHEST, "\uf80a\ue002", null, art, "Menü");
+        double x = CHEST.inventoryLabel[0];
+        double y = CHEST.inventoryLabel[1];
+        assertTrue(title.covers(x, y, 40, 8, WHOLE));
+        assertFalse("its empty rest covers nothing", title.covers(x, y, 40, 8, g -> new double[]{0, 0, 200, 40}));
+        assertFalse(title.covers(x, y, 40, 8, g -> null));
+        assertFalse(WindowTitle.of(CHEST, "Depo", null, null, "Menü").covers(x, y, 40, 8, WHOLE));
     }
 
     @Test

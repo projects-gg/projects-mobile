@@ -209,4 +209,13 @@ public final class WindowTitle {
         int b = (int) Math.ceil(Math.min(screen.height + MAX_PAST, bottom));
         return new int[]{l, t, r - l, b - t};
     }
+
+    /** Whether what is seen of a menu picture lies over the box at (x, y), in GUI pixels: words under it cannot be read. */
+    public boolean covers(double x, double y, double width, double height, Seen seen) {
+        for (Picture p : pictures) {
+            double[] part = seen.part(p.glyph);
+            if (part != null && p.x + part[0] < x + width && p.x + part[2] > x && p.y + part[1] < y + height && p.y + part[3] > y) return true;
+        }
+        return false;
+    }
 }

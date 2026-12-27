@@ -16,6 +16,7 @@
     <string name="projects_auto_limited_stored_on">It doesn\'t run on this server. %1$s</string>
     <string name="projects_auto_limited_short">Off on this server</string>
     <string name="projects_auto_slot_player">It\'s on for your other accounts. Turn it off on one of them to turn it on here.</string>
+    <string name="projects_auto_slot_one">%1$s Turn it off there to turn it on here.</string>
     <string name="projects_auto_fishing_no_slot">No room for auto-fishing right now.</string>
     <string name="projects_auto_mining_no_slot">No room for auto-mining right now.</string>
     <string name="projects_auto_fishing_max_accounts">Auto-fishing can be on for at most %1$d of your accounts.</string>

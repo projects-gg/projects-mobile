@@ -292,7 +292,7 @@ public final class CloudAccountFragment extends CloudScreen implements CloudServ
         for (final String mode : AUTO_MODES) {
             if (!gg.projects.mobile.cloud.auto.Auto.shows(a, mode)) continue;
             CloudUi.Row auto = CloudUi.row(c, gg.projects.mobile.cloud.auto.Auto.fishing(mode) ? R.drawable.projects_ic_fish_simple
-                            : R.drawable.projects_ic_cube, getString(gg.projects.mobile.cloud.auto.Auto.tab(mode)),
+                            : R.drawable.projects_ic_pickaxe, getString(gg.projects.mobile.cloud.auto.Auto.tab(mode)),
                     v -> open(gg.projects.mobile.cloud.auto.CloudAutoFragment.class, gg.projects.mobile.cloud.auto.CloudAutoFragment.args(a.id, mode)));
             CloudModel.AutoFeature f = a.features.auto(mode);
             if (f != null && f.limited != null) auto.setLine(getString(R.string.projects_auto_limited_short), R.color.projects_ash_400);
@@ -375,7 +375,7 @@ public final class CloudAccountFragment extends CloudScreen implements CloudServ
         PlusFormat.Ai ai = PlusFormat.ai(a.ai);
         boolean on = a.ai != null && ("on".equals(a.ai.state) || "paused".equals(a.ai.state));
         boolean lockedOff = ai == PlusFormat.Ai.OFF_STAFF || ai == PlusFormat.Ai.OFF_RESTRICTED || ai == PlusFormat.Ai.OFF_SERVICE
-                || ai == PlusFormat.Ai.OFF_SERVER || ai == PlusFormat.Ai.OFF_MODERATION || ai == PlusFormat.Ai.UNKNOWN;
+                || ai == PlusFormat.Ai.OFF_SERVER || ai == PlusFormat.Ai.OFF_MODERATION;
         if (a.ai != null && a.ai.waitsForStart()) {
             // A first grant waits for the player (TRADE-ANY decision 26): one line and the start, through the setup's
             // questions (SETUP-UX); nothing runs before "Başlat".
@@ -393,20 +393,24 @@ public final class CloudAccountFragment extends CloudScreen implements CloudServ
             plusScreens(content, a);
             return;
         }
-        final SwitchCompat toggle = CloudUi.toggle(c, getString(R.string.projects_plus_assistant_switch), on, now -> setAssistant(now));
-        toggle.setEnabled(!lockedOff && !mBusy);
-        assistant.addView(toggle);
+        // While its state is not known there is no switch: one drawn off would say that it is off.
+        boolean known = ai != PlusFormat.Ai.UNKNOWN;
+        if (known) {
+            final SwitchCompat toggle = CloudUi.toggle(c, getString(R.string.projects_plus_assistant_switch), on, now -> setAssistant(now));
+            toggle.setEnabled(!lockedOff && !mBusy);
+            assistant.addView(toggle);
+        }
         // The state in words only when the switch does not say it already ("Asistan çalışıyor" under a switch that is on
         // read twice): a break, the credits, maintenance, notify-only, staff decisions.
         if (ai != PlusFormat.Ai.ON && ai != PlusFormat.Ai.OFF_PLAYER) {
             TextView aiLine = CloudUi.text(c, CloudWords.ai(c, a.ai, mService.nowSeconds()), 13.5f, R.color.projects_ash_300, false);
-            aiLine.setPadding(CloudUi.dp(c, 16), 0, CloudUi.dp(c, 16), CloudUi.dp(c, 12));
+            aiLine.setPadding(CloudUi.dp(c, 16), known ? 0 : CloudUi.dp(c, 14), CloudUi.dp(c, 16), CloudUi.dp(c, known ? 12 : 14));
             aiLine.setLineSpacing(0, 1.15f);
             assistant.addView(aiLine);
             if (ai == PlusFormat.Ai.ON_NOTIFY_ONLY) {
                 // No spending limits: "Sınırlara git" to the first one buying needs (the site's strip, the launcher's).
-                CloudModel.PlusDoc known = mService.lastPlus(a.id);
-                final String field = known != null && new gg.projects.mobile.cloud.PlusConfig(known.config).limit("perDealMax") != null
+                CloudModel.PlusDoc doc = mService.lastPlus(a.id);
+                final String field = doc != null && new gg.projects.mobile.cloud.PlusConfig(doc.config).limit("perDealMax") != null
                         ? "limits.totalBudget" : "limits.perDealMax";
                 LinearLayout.LayoutParams limitsLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT);

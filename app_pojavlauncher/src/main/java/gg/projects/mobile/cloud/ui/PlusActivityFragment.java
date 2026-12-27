@@ -404,7 +404,7 @@ public final class PlusActivityFragment extends CloudScreen implements CloudServ
             // ProBot AI waits for its first "Başlat": nothing has happened yet (the site's line).
             CloudModel.Account a = account();
             boolean notStarted = a != null && a.ai != null && a.ai.waitsForStart();
-            if (!away && !limited) part.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.AFK,
+            if (!away && !limited) part.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.LOGS,
                     getString(notStarted ? R.string.projects_audit_not_started : R.string.projects_audit_empty)));
             return;
         }

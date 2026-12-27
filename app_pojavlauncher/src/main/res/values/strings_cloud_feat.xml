@@ -13,6 +13,7 @@
     <string name="projects_feat_inv_menu">Menu</string>
     <string name="projects_feat_inv_close_menu">Close Menu</string>
     <string name="projects_feat_inv_private">Only you can see your inventory.</string>
+    <string name="projects_feat_inv_art_failed">The server\'s item pictures couldn\'t be loaded.</string>
     <string name="projects_feat_inv_not_running">The inventory shows while the account is in game.</string>
     <string name="projects_feat_inv_off">Inventory view is off for this account.</string>
     <string name="projects_feat_inv_turn_on">Turn On</string>

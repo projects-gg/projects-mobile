@@ -254,11 +254,11 @@ public class CloudAutoTest {
                 "{\"error\":{\"code\":\"invalid_config\",\"field\":\"mining.enabled\",\"reason\":\"other\"}}", null))));
         assertEquals("[general.fishing.command:secret]", String.valueOf(CloudEdit.fromRefusal(CloudProblem.of(400,
                 "{\"error\":{\"code\":\"invalid_command\",\"field\":\"fishing.full.command\",\"reason\":\"secret\"}}", null))));
-        assertEquals("[general.mining.every:range]", String.valueOf(CloudEdit.fromRefusal(CloudProblem.of(400,
+        assertEquals("[general.mining.every:refused]", String.valueOf(CloudEdit.fromRefusal(CloudProblem.of(400,
                 "{\"error\":{\"code\":\"invalid_config\",\"field\":\"mining.idle.every.max\",\"reason\":\"range\"}}", null))));
-        assertEquals("[general.mining.blocks:range]", String.valueOf(CloudEdit.fromRefusal(CloudProblem.of(400,
+        assertEquals("[general.mining.blocks:refused]", String.valueOf(CloudEdit.fromRefusal(CloudProblem.of(400,
                 "{\"error\":{\"code\":\"invalid_config\",\"field\":\"mining.blocks\",\"reason\":\"range\"}}", null))));
-        assertEquals("[general.fishing.keep:range]", String.valueOf(CloudEdit.fromRefusal(CloudProblem.of(400,
+        assertEquals("[general.fishing.keep:refused]", String.valueOf(CloudEdit.fromRefusal(CloudProblem.of(400,
                 "{\"error\":{\"code\":\"invalid_config\",\"field\":\"fishing.rod.keep\",\"reason\":\"range\"}}", null))));
     }
 

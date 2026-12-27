@@ -91,6 +91,11 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         mFlash = null;
         refresh();
     };
+    /** The server has item art and its document did not come. */
+    private boolean mArtFailed;
+    /** "Sunucunun eşya resimleri yüklenemedi.", only while they are missing. */
+    @Nullable
+    private TextView mArtNote;
     /** The player just turned the inventory on: it shows at the next connection (until the machine says otherwise). */
     private boolean mTurnedOn;
     private boolean mBusy;
@@ -196,6 +201,7 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         mHand = null;
         mLine = null;
         mAction = null;
+        mArtNote = null;
         mNoticeShown = "";
         mNotices = new LinearLayout(c);
         mNotices.setOrientation(LinearLayout.VERTICAL);
@@ -284,15 +290,24 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         rowLp.topMargin = CloudUi.dp(c, 4);
         content.addView(row, rowLp);
 
+        TextView artNote = CloudUi.note(c, getString(R.string.projects_feat_inv_art_failed));
+        artNote.setPaddingRelative(0, artNote.getPaddingTop(), 0, artNote.getPaddingBottom());
+        artNote.setVisibility(View.GONE);
+        content.addView(artNote, CloudUi.matchWrap());
+        mArtNote = artNote;
         TextView note = CloudUi.note(c, getString(R.string.projects_feat_inv_private));
         note.setPaddingRelative(0, note.getPaddingTop(), 0, note.getPaddingBottom());
         content.addView(note, CloudUi.matchWrap());
-        // The line under the window and the note under it start and end at the window's visible edge (design.md §6 "Our
-        // frame"), whatever whole-pixel scale the window took: the window is measured first and says where that is.
+        // What stands under the window starts and ends at the window's visible edge (design.md §6 "Our frame"), whatever
+        // whole-pixel scale the window took: the window is measured first and says where that is. A window as wide as the
+        // screen goes past the page's margin; the words never do, they stop where every other page's notes start.
         final int bleed = viewLp.leftMargin;
+        final int side = CloudUi.dp(c, 8);
         view.setPlaced((edge, scale) -> {
-            align(row, bleed + edge);
-            align(note, bleed + edge);
+            int inset = Math.max(side, bleed + edge);
+            align(row, inset);
+            align(artNote, inset);
+            align(note, inset);
             // Another scale (a menu's wide art came or went): the game's own pictures are drawn for it too.
             if (mArtPx != 0 && 16 * scale != mArtPx) view.post(this::refresh);
         });
@@ -395,6 +410,7 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
             view.post(this::refresh);
         }
 
+        if (mArtNote != null) mArtNote.setVisibility(mArtFailed || mServerArt != null && mServerArt.itemsMissing() ? View.VISIBLE : View.GONE);
         boolean carrying = shown.cursor != null && pickKey() == null;
         if (mHand != null) {
             mHand.setVisibility(carrying ? View.VISIBLE : View.GONE);
@@ -439,8 +455,10 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         if (key.equals(mServerArtKey)) return;
         mServerArtKey = key;
         useServerArt(null);
-        mService.serverArts().art(a.server.host, set, art -> {
+        mArtFailed = false;
+        mService.serverArts().art(a.server.host, set, (art, failed) -> {
             if (!key.equals(mServerArtKey) || mView == null) return;
+            mArtFailed = failed;
             useServerArt(art);
             refresh();
         });

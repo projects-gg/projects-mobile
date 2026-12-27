@@ -296,7 +296,7 @@ public abstract class CloudScreen extends Fragment implements CloudService.Liste
     /** A screen the ended AFK+ has nothing for: when it ended, and buying it again where that is open. */
     protected void drawPlusOver(LinearLayout content) {
         Context c = ctx();
-        content.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.AFK, plusOverWords()));
+        content.addView(CloudUi.empty(c, gg.projects.mobile.ui.PixelSprites.Sprite.LOGS, plusOverWords()));
         View link = plusAgain();
         if (link == null) return;
         LinearLayout box = new LinearLayout(c);
@@ -311,7 +311,8 @@ public abstract class CloudScreen extends Fragment implements CloudService.Liste
     protected View plusAgain() {
         final CloudModel.Account a = account();
         if (a == null || a.expired || !mService.plusForSale()) return null;
-        return CloudUi.siteLink(ctx(), getString(R.string.projects_plus_upgrade),
+        boolean ended = a.plusTime(mService.nowSeconds()) == gg.projects.mobile.cloud.PlusTime.ENDED;
+        return CloudUi.siteLink(ctx(), getString(ended ? R.string.projects_plus_renew : R.string.projects_plus_upgrade),
                 v -> mService.openSite(requireActivity(), "/satin-al?hesap=" + a.id + "&tier=plus"));
     }
 

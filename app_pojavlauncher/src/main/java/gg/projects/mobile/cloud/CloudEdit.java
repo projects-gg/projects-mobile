@@ -36,6 +36,8 @@ public final class CloudEdit {
     static final int MAX_SECS = 86_400;
     static final int ANTI_AFK_MIN = 10;
     static final int ANTI_AFK_MAX = 3_600;
+    /** An {@link Issue}'s problem when the service refused a value that our own rules accept. */
+    static final String REFUSED = "refused";
     static final int MAX_PATTERN_CHARS = 256;
 
     /** A row's words in the editor. */
@@ -287,12 +289,19 @@ public final class CloudEdit {
         public final int index;
         public final String field;
         public final String problem;
+        /** Which part of the field a refusal names ({@code delayMin} of {@code antiAfk}); empty when it names none. */
+        public final String part;
 
         public Issue(String place, int index, String field, String problem) {
+            this(place, index, field, problem, "");
+        }
+
+        private Issue(String place, int index, String field, String problem, String part) {
             this.place = place;
             this.index = index;
             this.field = field;
             this.problem = problem;
+            this.part = part;
         }
 
         static Issue general(String field, String problem) {
@@ -323,7 +332,7 @@ public final class CloudEdit {
             }
             if (head.equals("commands") || head.equals("rules")) return new Issue(head, -1, "count", problem);
             if (head.equals("fishing") || head.equals("mining")) return general(autoField(head, rest), problem);
-            return general(head.split("[.\\[]", 2)[0], problem);
+            return new Issue("general", -1, head.split("[.\\[]", 2)[0], problem, rest);
         }
 
         /**
@@ -787,7 +796,7 @@ public final class CloudEdit {
                 out.add(Issue.general("version", "version"));
                 break;
             case "invalid_config":
-                out.add(Issue.fromPath(field, reason == null ? "range" : reason));
+                out.add(Issue.fromPath(field, refusal(reason)));
                 break;
             case "invalid_command":
                 if ("content".equals(reason)) {
@@ -796,7 +805,7 @@ public final class CloudEdit {
                 } else if ("placeholder_part".equals(reason)) {
                     out.add(Issue.fromPath(field, "placeholder_part/" + problem.number("part", 0)));
                 } else {
-                    out.add(Issue.fromPath(field, reason == null ? "range" : reason));
+                    out.add(Issue.fromPath(field, refusal(reason)));
                 }
                 break;
             case "invalid_pattern": {
@@ -824,6 +833,38 @@ public final class CloudEdit {
                 return null;
         }
         return out;
+    }
+
+    /**
+     * A refusal's reason as an issue's problem. Only settings that pass our own checks are sent, so a reason that names no
+     * more than a broken rule ("range") is {@link #REFUSED}: the field's rule would be shown under a value that keeps it.
+     */
+    private static String refusal(@Nullable String reason) {
+        if (reason == null) return REFUSED;
+        switch (reason) {
+            case "range":
+            case "type":
+            case "missing":
+            case "unknown":
+            case "id":
+            case "kid":
+            case "preview":
+            case "sealed":
+                return REFUSED;
+            default:
+                return reason;
+        }
+    }
+
+    /**
+     * Whether a box of the AFK guard's pair ({@code most}: the second) is what {@code issue} is about: the one the service
+     * named, the one out of range, or both when only their order is wrong.
+     */
+    public static boolean marksAntiAfk(Issue issue, int least, int most, boolean second) {
+        if (REFUSED.equals(issue.problem)) return issue.part.isEmpty() || issue.part.equals(second ? "delayMax" : "delayMin");
+        boolean leastOut = least < ANTI_AFK_MIN || least > ANTI_AFK_MAX;
+        boolean mostOut = most < ANTI_AFK_MIN || most > ANTI_AFK_MAX;
+        return leastOut == mostOut || (second ? mostOut : leastOut);
     }
 
     /** The change of name, server, version and language for {@code PATCH} (only what differs from {@code account}). */

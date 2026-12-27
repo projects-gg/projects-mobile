@@ -132,9 +132,15 @@ public final class Auto {
         return !stored && !checked && f.slot != null;
     }
 
-    /** Why the switch cannot be turned on now ({@code features.<mode>.slot}): the player's, number-free; or the machine's. */
-    public static String slot(Context c, String mode, String slot) {
-        if ("player".equals(slot)) return c.getString(R.string.projects_auto_slot_player);
+    /**
+     * Why the switch cannot be turned on now ({@code features.<mode>.slot}): the player's or the machine's. The service
+     * sends no number with it; {@code elsewhere} (the player's other accounts with the mode on) being one means the limit is
+     * one, and it is said. With more of them it stays number-free.
+     */
+    public static String slot(Context c, String mode, String slot, int elsewhere) {
+        if ("player".equals(slot)) {
+            return elsewhere == 1 ? c.getString(R.string.projects_auto_slot_one, limit(c, mode, "player", 1)) : c.getString(R.string.projects_auto_slot_player);
+        }
         return c.getString(fishing(mode) ? R.string.projects_auto_fishing_no_slot : R.string.projects_auto_mining_no_slot);
     }
 

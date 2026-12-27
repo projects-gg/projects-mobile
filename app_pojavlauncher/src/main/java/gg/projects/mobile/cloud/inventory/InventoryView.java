@@ -65,6 +65,8 @@ public final class InventoryView extends View {
     private static final int SLOT_DARK = 0xff373737;
     private static final int SLOT_LIGHT = 0xffffffff;
     private static final int GHOST = 0xff555555;
+    /** The game's letters, their descenders with them. */
+    private static final int LABEL_HEIGHT = 8;
     private static final long LONG_PRESS_MS = 520;
     private static final long PENDING_SHOWS_MS = 80;
     private static final long LOCK_MS = 900;
@@ -166,11 +168,12 @@ public final class InventoryView extends View {
     /**
      * The screen and what is in it: the player inventory as shown (with moves on their way), the window's items, the
      * slots that wait, the title ("Ekipman" on the player's own screen, else the window's, with a server's menu art) and
-     * the "Envanter" label.
+     * the "Envanter" label (left out where that art covers its place).
      */
     public void show(InvLayout.Screen screen, InvRules.State inv, Map<Integer, InvItem> win, Set<String> waiting, WindowTitle title,
                      String inventoryLabel) {
-        int[] box = title.box(screen, glyph -> mServerArt == null ? null : mServerArt.seen(glyph));
+        WindowTitle.Seen seen = glyph -> mServerArt == null ? null : mServerArt.seen(glyph);
+        int[] box = title.box(screen, seen);
         boolean sizeChanged = screen.height != mScreen.height || screen.width != mScreen.width || !Arrays.equals(box, mBox);
         mScreen = screen;
         mBox = box;
@@ -181,7 +184,9 @@ public final class InventoryView extends View {
         mWaiting = new HashSet<>(waiting);
         mWin = win;
         mTitle = title;
-        mInventoryLabel = inventoryLabel;
+        // A server's menu art over the label's place: the game's grey word on it reads as dirt, so it stays away.
+        mInventoryLabel = screen.inventoryLabel != null && title.covers(screen.inventoryLabel[0], screen.inventoryLabel[1],
+                PixelFont.width(inventoryLabel), LABEL_HEIGHT, seen) ? "" : inventoryLabel;
         glideHeld(inv.held, mInv.held != inv.held && mHeldX >= 0);
         mInv = inv;
         if (sizeChanged) requestLayout();

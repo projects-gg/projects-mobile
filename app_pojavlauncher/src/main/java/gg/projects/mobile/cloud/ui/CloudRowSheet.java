@@ -274,8 +274,9 @@ final class CloudRowSheet {
         final TriggerField match = new TriggerField(c, row.pattern, row.regex);
         sheet.body.addView(match.view, CloudUi.matchWrap());
 
+        // The ready rule for the login screen comes with a hidden reply: its example is the login command.
         final SecretField reply = new SecretField(host, row.id, c.getString(R.string.projects_cloud_rule_reply),
-                c.getString(R.string.projects_cloud_rule_reply_hint), row.reply, false);
+                c.getString(isNew && row.reply.secretKind() ? R.string.projects_questions_login_hint : R.string.projects_cloud_rule_reply_hint), row.reply, false);
         final boolean placeholders = host.checks().placeholders;
         if (placeholders) {
             reply.names(part -> part == 0 ? c.getString(R.string.projects_feat_ph_sender)
@@ -635,6 +636,7 @@ final class CloudRowSheet {
                 sealed.setOrientation(LinearLayout.HORIZONTAL);
                 sealed.setGravity(Gravity.CENTER_VERTICAL);
                 sealed.setBackgroundResource(R.drawable.projects_input);
+                sealed.setActivated(mError != null);
                 sealed.setMinimumHeight(CloudUi.dp(c, 52));
                 sealed.setPadding(CloudUi.dp(c, 14), CloudUi.dp(c, 8), CloudUi.dp(c, 14), CloudUi.dp(c, 8));
                 ImageView lock = new ImageView(c);
@@ -680,6 +682,7 @@ final class CloudRowSheet {
                 }
                 EditText input = mNames != null && !secret ? new TokenEditText(c) : new EditText(c);
                 input.setBackgroundResource(R.drawable.projects_input);
+                input.setActivated(mError != null);
                 input.setTypeface(mMono ? android.graphics.Typeface.MONOSPACE : CloudUi.font(c, R.font.figtree_regular));
                 input.setTextSize(mMono ? 15 : 16);
                 input.setTextColor(CloudUi.color(c, R.color.projects_bone_100));

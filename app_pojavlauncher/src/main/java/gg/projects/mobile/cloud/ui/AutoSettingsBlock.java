@@ -54,6 +54,9 @@ final class AutoSettingsBlock {
 
         void openLimited();
 
+        /** How many of the player's other accounts have {@code mode} on. */
+        int onElsewhere(String mode);
+
         void fishing(AutoSettings.Fishing edited);
 
         void mining(AutoSettings.Mining edited);
@@ -227,7 +230,7 @@ final class AutoSettingsBlock {
             lp.setMarginStart(CloudUi.dp(c, -4));
             content.addView(see, lp);
         } else {
-            content.addView(CloudUi.note(c, noSlot ? Auto.slot(c, mode, feature.slot) : c.getString(Auto.line(mode))));
+            content.addView(CloudUi.note(c, noSlot ? Auto.slot(c, mode, feature.slot, h.onElsewhere(mode)) : c.getString(Auto.line(mode))));
         }
         // One mode at a time: said while the other one is on (turning this one on turns that one off).
         TextView exclusive = CloudUi.note(c, "");

@@ -462,6 +462,12 @@ public final class CloudUi {
         public void setError(@Nullable CharSequence text) {
             error.setText(text);
             error.setVisibility(text == null ? View.GONE : View.VISIBLE);
+            mark(text != null);
+        }
+
+        /** The box's outline in the error colour (words that stand under a pair of boxes mark theirs here). */
+        public void mark(boolean wrong) {
+            input.setActivated(wrong);
         }
 
         public void setHelp(@Nullable CharSequence text) {

@@ -221,7 +221,13 @@
     <string name="projects_cloud_trigger_join_short">Her girişte, %1$d sn sonra</string>
     <string name="projects_cloud_trigger_start_short">Başlatınca, %1$d sn sonra</string>
     <string name="projects_cloud_trigger_reconnect_short">Yeniden bağlanınca, %1$d sn sonra</string>
-    <string name="projects_cloud_trigger_interval_short">%1$s ile %2$s arasında bir</string>
+    <string name="projects_cloud_trigger_interval_short">En az %1$s, en çok %2$s arayla</string>
+    <string name="projects_cloud_every_second">Saniyede bir</string>
+    <string name="projects_cloud_every_seconds">%1$s saniyede bir</string>
+    <string name="projects_cloud_every_minute">Dakikada bir</string>
+    <string name="projects_cloud_every_minutes">%1$s dakikada bir</string>
+    <string name="projects_cloud_every_hour">Saatte bir</string>
+    <string name="projects_cloud_every_hours">%1$s saatte bir</string>
     <string name="projects_cloud_trigger_daily_short">Her gün %1$s</string>
     <string name="projects_cloud_command_later">sn sonra</string>
     <string name="projects_cloud_command_delay">Bekleme</string>
@@ -293,7 +299,7 @@
     <string name="projects_cloud_issue_unicode">Bozuk bir karakter var. Satırı yeniden yazın.</string>
     <string name="projects_cloud_issue_variable" formatted="false">Yalnız %username%, %serverip%, %serverport% ve %datetime% kullanılabilir.</string>
     <string name="projects_cloud_issue_secret">Şifre içeren komut gizli olmalı.</string>
-    <string name="projects_cloud_issue_range">Bu değer kabul edilmiyor.</string>
+    <string name="projects_cloud_issue_range">Bu değer kabul edilmedi.</string>
     <string name="projects_cloud_issue_order">En çok, en azdan küçük olamaz.</string>
     <string name="projects_cloud_issue_delay">0 ile 60 saniye arasında girin.</string>
     <string name="projects_cloud_issue_every">En az %1$d saniye, en çok bir gün.</string>
@@ -478,6 +484,7 @@
     <string name="projects_plus_history">Ayar Geçmişi</string>
     <string name="projects_plus_ended">AFK+ %1$s bitti</string>
     <string name="projects_plus_upgrade">AFK+\'ya Yükseltin</string>
+    <string name="projects_plus_renew">AFK+\'yı Yenileyin</string>
     <string name="projects_plus_downgrade">AFK+\'yı Bırakın</string>
     <string name="projects_plus_downgrade_note">AFK+ biter, kalan süreniz 7/24 Bulut süresine çevrilir.</string>
     <string name="projects_plus_downgrade_title">AFK+ bırakılsın mı?</string>

@@ -15,6 +15,7 @@
     <string name="projects_feat_inv_menu">Menü</string>
     <string name="projects_feat_inv_close_menu">Menüyü Kapatın</string>
     <string name="projects_feat_inv_private">Envanterinizi yalnız siz görürsünüz.</string>
+    <string name="projects_feat_inv_art_failed">Sunucunun eşya resimleri yüklenemedi.</string>
     <string name="projects_feat_inv_not_running">Hesap oyunda değilken envanter görünmez.</string>
     <string name="projects_feat_inv_off">Envanter görünümü bu hesapta kapalı.</string>
     <string name="projects_feat_inv_turn_on">Açın</string>

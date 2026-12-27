@@ -510,7 +510,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
             case JOIN: return R.drawable.projects_ic_terminal;
             case REPLIES: return R.drawable.projects_ic_chat;
             case FISHING: return R.drawable.projects_ic_fish_simple;
-            case MINING: return R.drawable.projects_ic_cube;
+            case MINING: return R.drawable.projects_ic_pickaxe;
             default: return R.drawable.projects_ic_sliders;
         }
     }
@@ -843,6 +843,11 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
             TextView error = CloudRowSheet.error(c);
             CloudRowSheet.show(error, antiIssue);
             delays.addView(error);
+            for (CloudEdit.Issue i : mIssues) {
+                if (!i.field.equals("antiAfk")) continue;
+                least.mark(CloudEdit.marksAntiAfk(i, mConfig.delayMin, mConfig.delayMax, false));
+                most.mark(CloudEdit.marksAntiAfk(i, mConfig.delayMin, mConfig.delayMax, true));
+            }
         }
         delays.setVisibility(mConfig.antiAfk ? View.VISIBLE : View.GONE);
         content.addView(delays, CloudUi.matchWrap());
@@ -1001,6 +1006,17 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
             @Override
             public void openLimited() {
                 mService.openSite(requireActivity(), gg.projects.mobile.cloud.auto.Auto.limitedPath(ctx()));
+            }
+
+            @Override
+            public int onElsewhere(String mode) {
+                int on = 0;
+                for (CloudModel.Account other : mService.accounts()) {
+                    if (other.id.equals(accountId()) || other.config == null) continue;
+                    if (AutoSettings.FISHING.equals(mode) ? other.config.fishing != null && other.config.fishing.enabled
+                            : other.config.mining != null && other.config.mining.enabled) on++;
+                }
+                return on;
             }
 
             @Override
@@ -1354,7 +1370,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
         switch (cmd.on) {
             case "start": return getString(R.string.projects_cloud_trigger_start_short, cmd.delay);
             case "reconnect": return getString(R.string.projects_cloud_trigger_reconnect_short, cmd.delay);
-            case "interval": return getString(R.string.projects_cloud_trigger_interval_short, CloudWords.span(c, cmd.everyMin), CloudWords.span(c, cmd.everyMax));
+            case "interval": return CloudWords.every(c, cmd.everyMin, cmd.everyMax);
             case "daily": return getString(R.string.projects_cloud_trigger_daily_short, TextUtils.join(", ", cmd.at));
             default: return getString(R.string.projects_cloud_trigger_join_short, cmd.delay);
         }
@@ -1469,10 +1485,18 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
         mIssues.addAll(issues);
         // The first marked question opens; one that is open and marked itself stays.
         Set<String> login = login();
-        if (!issues.isEmpty() && (mOpen == null || !refused(mOpen, login))) mOpen = CloudQuestions.of(issues.get(0), mConfig, login);
+        boolean moved = !issues.isEmpty() && (mOpen == null || !refused(mOpen, login));
+        if (moved && mOpen == null && mScroll != null) mListScroll = mScroll.getScrollY();
+        if (moved) mOpen = CloudQuestions.of(issues.get(0), mConfig, login);
         head();
         draw();
         bar();
+        // Another question opened: from its top, as go() opens one.
+        final ScrollView scroll = mScroll;
+        if (moved && scroll != null) {
+            scroll.scrollTo(0, 0);
+            scroll.post(() -> scroll.scrollTo(0, 0));
+        }
         Haptics.reject(saveButton());
         // No app-wide message here: it covered "Vazgeç" and "Kaydet". The marked fields say what is wrong and the bar's own
         // line says to fix them (bar()).

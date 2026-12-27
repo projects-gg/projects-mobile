@@ -163,6 +163,37 @@ public class CloudEditTest {
         assertEquals("general.antiAfk:range", CloudEdit.Issue.fromPath("antiAfk.delayMin", "range").toString());
     }
 
+    private static CloudEdit.Issue refused(String field, String reason) {
+        List<CloudEdit.Issue> issues = CloudEdit.fromRefusal(CloudProblem.of(400, "{\"error\":{\"code\":\"invalid_config\",\"field\":\"" + field + "\""
+                + (reason == null ? "" : ",\"reason\":\"" + reason + "\"") + "}}", null));
+        assertEquals(1, issues.size());
+        return issues.get(0);
+    }
+
+    @Test
+    public void aRefusedValueThatKeepsOurRuleIsNotGivenThatRule() {
+        // Only settings that pass our own checks are sent: "10 to 3600 seconds" under 75 and 90 said nothing.
+        assertEquals("general.antiAfk:refused", refused("antiAfk.delayMin", "range").toString());
+        assertEquals("general.antiAfk:refused", refused("antiAfk", null).toString());
+        assertEquals("commands[2].every:refused", refused("commands[2].every.min", "range").toString());
+        // A reason with words of its own keeps them.
+        assertEquals("rules[0].ownerOnly:owner", refused("rules[0].ownerOnly", "owner").toString());
+        assertEquals("commands[0].text:reseal", refused("commands[0].keep", "reseal").toString());
+    }
+
+    @Test
+    public void theMarkedBoxIsTheOneThatIsWrong() {
+        CloudEdit.Issue least = refused("antiAfk.delayMin", "range");
+        assertTrue(CloudEdit.marksAntiAfk(least, 75, 90, false));
+        assertFalse(CloudEdit.marksAntiAfk(least, 75, 90, true));
+        CloudEdit.Issue both = refused("antiAfk", null);
+        assertTrue(CloudEdit.marksAntiAfk(both, 75, 90, false) && CloudEdit.marksAntiAfk(both, 75, 90, true));
+        CloudEdit.Issue own = new CloudEdit.Issue("general", -1, "antiAfk", "range");
+        assertFalse(CloudEdit.marksAntiAfk(own, 75, 9_000, false));
+        assertTrue(CloudEdit.marksAntiAfk(own, 75, 9_000, true));
+        assertTrue("only their order", CloudEdit.marksAntiAfk(own, 90, 75, false) && CloudEdit.marksAntiAfk(own, 90, 75, true));
+    }
+
     @Test
     public void thePatchCarriesOnlyWhatChanged() {
         CloudModel.Account account = sample();
