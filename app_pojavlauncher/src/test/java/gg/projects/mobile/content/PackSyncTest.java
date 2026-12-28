@@ -701,6 +701,92 @@ public class PackSyncTest {
         assertTrue(state.items.get("sodium"));
     }
 
+    /** A list as {@link LeftJars} has it: Sodium 6 and Fabric API 6 of the pack and of another one, gone since {@code until}. */
+    private static List<LeftJars.Row> leftRows(long until) {
+        return Arrays.asList(LeftJars.Row.parse(sha1("sodium 6") + " projects " + until + " sodium mods/sodium 0.6.jar"),
+                LeftJars.Row.parse(sha1("fabric 6") + " projects " + until + " fabric-api mods/fabric-api-6.jar"),
+                LeftJars.Row.parse(sha1("iris 6") + " projects-26.3 - iris mods/iris-6.jar"));
+    }
+
+    @Test
+    public void theListOfLeftJarsIsWellFormed() throws Exception {
+        List<LeftJars.Row> rows = LeftJars.rows();
+        assertEquals(129, rows.size());
+        for (LeftJars.Row row : rows) {
+            assertTrue(row.path, row.sha1.matches("[0-9a-f]{40}") && row.path.matches("mods/.+\\.jar"));
+            assertTrue(row.pack, row.pack.equals("projects") || row.pack.equals("projects-26.3"));
+        }
+    }
+
+    @Test
+    public void aJarLeftBehindCatchesUpAfterThePackMovedOn() throws Exception {
+        File game = tmp.newFolder("game");
+        PackManifest v5 = itemManifest("mods/sodium-0.5.jar", "zoom", true);
+        PackState installed = installed(game, plan(v5, game, null), "fabric", "sodium", "zoom", "{}");
+        assertTrue("a new set has nothing left behind", installed.leftJarsChecked);
+        installed.leftJarsChecked = false;
+        // An update of an older app ended between its deletions and its state; the pack moved on since.
+        write(game, "mods/sodium 0.6.jar", "sodium 6");
+        assertTrue(new File(game, "mods/sodium-0.5.jar").delete());
+        long until = System.currentTimeMillis() / 1000 + 60;
+
+        PackManifest v7 = itemManifest("mods/sodium-0.7.jar", "zoom", true);
+        v7.files.set(1, file("mods/sodium-0.7.jar", "sodium 7"));
+        // What the older app made of it: Sodium off, its jar still there.
+        PackSyncPlanner.Plan old = plan(v7, game, installed);
+        assertFalse(old.status("sodium").effectivelyEnabled);
+        for (PackState state : Arrays.asList(installed, old.nextState)) {
+            state.leftJarsChecked = false;
+            PackState claimed = LeftJars.claimed(game, v7, state, leftRows(until));
+            PackSyncPlanner.Plan plan = plan(v7, game, claimed);
+            assertTrue(plan.adopted.isEmpty() && plan.nextState.manual.isEmpty());
+            assertTrue(plan.status("sodium").effectivelyEnabled && plan.nextState.leftJarsChecked);
+            assertEquals(Collections.singletonList("mods/sodium 0.6.jar"), deleted(plan));
+            assertEquals(Collections.singletonList("mods/sodium-0.7.jar (update)"), paths(plan));
+        }
+
+        // Asked once: afterwards the same jar is the player's.
+        PackState asked = installed.copy();
+        asked.leftJarsChecked = true;
+        assertTrue(PackState.parse(asked.toJson().getBytes(StandardCharsets.UTF_8)).leftJarsChecked);
+        assertTrue(LeftJars.claimed(game, v7, asked) == asked);
+    }
+
+    @Test
+    public void aJarThePlayerPutThereIsNotTakenForOneLeftBehind() throws Exception {
+        File game = tmp.newFolder("game");
+        PackManifest v5 = itemManifest("mods/sodium-0.5.jar", "zoom", true);
+        PackState installed = installed(game, plan(v5, game, null), "fabric", "sodium", "zoom", "{}");
+        installed.leftJarsChecked = false;
+        long now = System.currentTimeMillis() / 1000;
+        write(game, "mods/sodium 0.6.jar", "sodium 6");
+
+        // Written after the pack had moved on, switched off by the player, other content, another pack's.
+        assertEquals(installed.files.keySet(), LeftJars.claimed(game, v5, installed, leftRows(now - 60)).files.keySet());
+        PackState off = installed.copy();
+        off.items.put("sodium", false);
+        assertEquals(off.files.keySet(), LeftJars.claimed(game, v5, off, leftRows(now + 60)).files.keySet());
+        write(game, "mods/sodium 0.6.jar", "my own build");
+        write(game, "mods/iris-6.jar", "iris 6");
+        installed.items.put("iris", true);
+        PackState claimed = LeftJars.claimed(game, v5, installed, leftRows(now + 60));
+        assertEquals(installed.files.keySet(), claimed.files.keySet());
+        assertTrue(claimed.leftJarsChecked);
+    }
+
+    @Test
+    public void aLibraryLeftBehindStaysWhenNoItemNeedsIt() throws Exception {
+        File game = tmp.newFolder("game");
+        PackManifest v5 = itemManifest("mods/sodium-0.5.jar", "zoom", true);
+        PackState installed = installed(game, plan(v5, game, null), "fabric", "sodium", "zoom", "{}");
+        installed.leftJarsChecked = false;
+        write(game, "mods/fabric-api-6.jar", "fabric 6");
+        long until = System.currentTimeMillis() / 1000 + 60;
+        assertTrue(LeftJars.claimed(game, v5, installed, leftRows(until)).files.containsKey("mods/fabric-api-6.jar"));
+        installed.items.put("sodium", false);
+        assertFalse(LeftJars.claimed(game, v5, installed, leftRows(until)).files.containsKey("mods/fabric-api-6.jar"));
+    }
+
     @Test
     public void deletedItemFilesSwitchTheirItemsOff() throws Exception {
         File game = tmp.newFolder("game");

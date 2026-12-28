@@ -46,6 +46,8 @@ public final class PackState {
     public Set<String> seenItems = new TreeSet<>();
     /** Item id to a manual change the player has not confirmed in the mod screen yet. */
     public Map<String, String> manual = new TreeMap<>();
+    /** This set was searched for jars a cut-off update of an older app left ({@link LeftJars}). */
+    public boolean leftJarsChecked;
 
     @Keep
     public static final class InstalledFile {
@@ -181,6 +183,7 @@ public final class PackState {
             }
             root.add("manual", changes);
         }
+        if (leftJarsChecked) root.addProperty("leftJarsChecked", true);
         return new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(root);
     }
 
@@ -201,6 +204,7 @@ public final class PackState {
         copy.items.putAll(items);
         copy.seenItems.addAll(seenItems);
         copy.manual.putAll(manual);
+        copy.leftJarsChecked = leftJarsChecked;
         return copy;
     }
 
@@ -257,6 +261,7 @@ public final class PackState {
             active.groups.putAll(groups);
             active.items.putAll(items);
             active.seenItems.addAll(seenItems);
+            active.leftJarsChecked = true;
         }
         PackState parked = new PackState();
         parked.packId = packId;
@@ -268,6 +273,7 @@ public final class PackState {
         parked.items.putAll(items);
         parked.seenItems.addAll(seenItems);
         parked.manual.putAll(manual);
+        parked.leftJarsChecked = leftJarsChecked;
         return new VersionSwitch(parked, active);
     }
 

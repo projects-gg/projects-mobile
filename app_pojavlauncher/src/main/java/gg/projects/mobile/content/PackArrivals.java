@@ -56,9 +56,13 @@ public final class PackArrivals {
 
     /**
      * {@code previous} with the records of the files a sync of this pack had put in place when it was cut
-     * off; {@code previous} itself when there are none.
+     * off, by this app or an older one ({@link LeftJars}); {@code previous} itself when there are none.
      */
     public static PackState recorded(File gameDir, PackManifest manifest, PackState previous) {
+        return LeftJars.claimed(gameDir, manifest, listed(gameDir, manifest, previous));
+    }
+
+    private static PackState listed(File gameDir, PackManifest manifest, PackState previous) {
         PackManifest.Projects ext = manifest.projects;
         PackState list = read(file(gameDir, ext.packId == null ? "" : ext.packId));
         if (list == null) return previous;
@@ -96,7 +100,7 @@ public final class PackArrivals {
     }
 
     /** The item's older file went with the same update: its record would read as the player's removal. */
-    private static void dropGone(File gameDir, PackState state, String item) {
+    static void dropGone(File gameDir, PackState state, String item) {
         List<String> gone = new ArrayList<>();
         for (Map.Entry<String, PackState.InstalledFile> entry : state.files.entrySet()) {
             if (!item.equals(entry.getValue().item)) continue;

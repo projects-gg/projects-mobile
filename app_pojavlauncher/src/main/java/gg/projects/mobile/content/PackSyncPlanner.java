@@ -450,6 +450,7 @@ public final class PackSyncPlanner {
         next.groups.putAll(groups);
         next.items.putAll(resolution.choices);
         next.seenItems.addAll(resolution.seen);
+        next.leftJarsChecked = prev.leftJarsChecked || prev.files.isEmpty();
 
         Set<String> modifiedItems = new HashSet<>();
         for (Desired d : desired) {
