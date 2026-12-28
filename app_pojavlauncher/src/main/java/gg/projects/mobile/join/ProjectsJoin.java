@@ -30,6 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import gg.projects.mobile.ProjectsContent;
 import gg.projects.mobile.content.ContentException;
 import gg.projects.mobile.content.LocalFileException;
+import gg.projects.mobile.content.PackArrivals;
 import gg.projects.mobile.content.PackChoice;
 import gg.projects.mobile.content.PackManifest;
 import gg.projects.mobile.content.PackState;
@@ -267,7 +268,7 @@ public final class ProjectsJoin {
         if (!gameDir.isDirectory() && !gameDir.mkdirs()) throw new LocalFileException("cannot create " + gameDir);
 
         PackSyncPlanner.Plan plan = PackSyncPlanner.plan(manifest, PackSyncPlanner.directoryProbe(gameDir),
-                PackState.load(gameDir), null, ProjectsPacks.syncOptions(app, manifest));
+                PackArrivals.recorded(gameDir, manifest, PackState.load(gameDir)), null, ProjectsPacks.syncOptions(app, manifest));
         if (keep && !plan.downloads.isEmpty() && !Tools.isOnline(app)) {
             throw new java.net.UnknownHostException("no connection for the pack's update");
         }

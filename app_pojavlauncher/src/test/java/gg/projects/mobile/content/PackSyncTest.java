@@ -656,6 +656,51 @@ public class PackSyncTest {
         assertEquals(Arrays.asList("mods/fabric-api.jar", "mods/sodium-0.5.jar"), deleted(plan));
     }
 
+    /** PHONE-060: the phone ends the app between the moves and the saved state, and the pack moves on before the next sync. */
+    @Test
+    public void aSyncCutOffBeforeItsStateLeavesNothingBehind() throws Exception {
+        File game = tmp.newFolder("game");
+        PackManifest v5 = itemManifest("mods/sodium-0.5.jar", "zoom", true);
+        PackState installed = installed(game, plan(v5, game, null), "fabric", "sodium", "zoom", "{}");
+        installed.save(game);
+
+        PackManifest v6 = itemManifest("mods/sodium-0.6.jar");
+        v6.files.set(0, file("mods/fabric-api.jar", "fabric 6"));
+        v6.files.set(1, file("mods/sodium-0.6.jar", "sodium 6"));
+        try {
+            // The old Sodium is gone, Zoom's file is not yet.
+            PackSyncApplier.apply(game, plan(v6, game, installed), new TestPacks.FakeTransport().serve("fabric 6", "sodium 6"),
+                    (phase, done, total) -> {
+                        if (phase == PackSyncApplier.Phase.REMOVING && done == 1) throw new IllegalStateException("ended");
+                    }, 1);
+            fail("not cut off");
+        } catch (IllegalStateException expected) {
+            // The state still says 0.5.
+        }
+        assertFalse(new File(game, "mods/sodium-0.5.jar").exists());
+        assertTrue(PackState.load(game).sameAs(installed));
+
+        PackManifest v7 = itemManifest("mods/sodium-0.7.jar");
+        v7.files.set(0, file("mods/fabric-api.jar", "fabric 7"));
+        v7.files.set(1, file("mods/sodium-0.7.jar", "sodium 7"));
+        PackSyncPlanner.Plan plan = plan(v7, game, PackArrivals.recorded(game, v7, PackState.load(game)));
+        assertTrue(plan.adopted.isEmpty());
+        assertTrue(plan.status("sodium").effectivelyEnabled);
+        assertEquals(Arrays.asList("mods/sodium-0.6.jar", "mods/zoom.jar"), deleted(plan));
+        assertEquals(2, plan.downloads.size());
+
+        // The player's own content under that name is not what was to come.
+        write(game, "mods/sodium-0.6.jar", "my own build");
+        assertFalse(PackArrivals.recorded(game, v7, PackState.load(game)).files.containsKey("mods/sodium-0.6.jar"));
+        write(game, "mods/sodium-0.6.jar", "sodium 6");
+
+        apply(game, plan, new TestPacks.FakeTransport().serve("fabric 7", "sodium 7"));
+        assertFalse(PackArrivals.file(game, plan.packId).exists());
+        PackState state = PackState.load(game);
+        assertTrue(plan(v7, game, PackArrivals.recorded(game, v7, state)).isNoop());
+        assertTrue(state.items.get("sodium"));
+    }
+
     @Test
     public void deletedItemFilesSwitchTheirItemsOff() throws Exception {
         File game = tmp.newFolder("game");

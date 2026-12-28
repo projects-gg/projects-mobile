@@ -67,6 +67,7 @@ public final class PackSyncApplier {
         // Everything came: from the first change below until the new state is written this is no whole set.
         if (plan.changesFiles()) PackWhole.clear(gameDir);
         if (!plan.downloads.isEmpty()) {
+            PackArrivals.note(gameDir, plan);
             for (PackSyncPlanner.Download download : plan.downloads) {
                 putInPlace(new File(incoming, download.path), new File(gameDir, download.path));
             }
@@ -104,6 +105,7 @@ public final class PackSyncApplier {
         }
 
         state.save(gameDir);
+        PackArrivals.clear(gameDir, plan.packId);
         PackWhole.mark(gameDir, state);
         discard(incoming);
         if (progress != null) progress.onProgress(Phase.FINISHED, total, total);

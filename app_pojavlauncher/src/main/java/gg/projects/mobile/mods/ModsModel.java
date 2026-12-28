@@ -15,6 +15,7 @@ import java.util.Set;
 import gg.projects.mobile.ProjectsContent;
 import gg.projects.mobile.content.ContentException;
 import gg.projects.mobile.content.ItemResolver;
+import gg.projects.mobile.content.PackArrivals;
 import gg.projects.mobile.content.PackChoice;
 import gg.projects.mobile.content.PackManifest;
 import gg.projects.mobile.content.PackSelection;
@@ -147,6 +148,7 @@ public final class ModsModel {
                 return new ModsModel(Status.DROPPED, null, null, gameDir, recommended, null, null);
             }
             PackManifest manifest = ProjectsContent.repository(context).packManifest(snapshot, choice.pack);
+            state = PackArrivals.recorded(gameDir, manifest, state);
             PackSyncPlanner.Plan plan = PackSyncPlanner.plan(manifest, PackSyncPlanner.directoryProbe(gameDir),
                     state, null, ProjectsPacks.syncOptions(context, manifest));
             Sodium sodium = sodium(context, manifest, state, plan);
@@ -191,7 +193,8 @@ public final class ModsModel {
         if (manifest == null) throw new IllegalStateException("no pack");
         PackSyncPlanner.Options options = ProjectsPacks.syncOptions(context, manifest);
         if (holdLifted) options.heldOff(null);
-        return PackSyncPlanner.plan(manifest, PackSyncPlanner.directoryProbe(gameDir), PackState.load(gameDir), selection, options);
+        return PackSyncPlanner.plan(manifest, PackSyncPlanner.directoryProbe(gameDir),
+                PackArrivals.recorded(gameDir, manifest, PackState.load(gameDir)), selection, options);
     }
 
     /**

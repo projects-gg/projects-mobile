@@ -18,6 +18,7 @@ import java.io.IOException;
 
 import gg.projects.mobile.content.ContentException;
 import gg.projects.mobile.content.LocalFileException;
+import gg.projects.mobile.content.PackArrivals;
 import gg.projects.mobile.content.PackManifest;
 import gg.projects.mobile.content.PackSelection;
 import gg.projects.mobile.content.PackState;
@@ -100,7 +101,7 @@ public final class ModsApply {
                 PackWhole.check(gameDir, installed, manifest);
                 // Plan again against the disk as it is now; the screen's preview may be stale.
                 PackSyncPlanner.Plan plan = PackSyncPlanner.plan(manifest, PackSyncPlanner.directoryProbe(gameDir),
-                        installed, selection, ProjectsPacks.syncOptions(app, manifest));
+                        PackArrivals.recorded(gameDir, manifest, installed), selection, ProjectsPacks.syncOptions(app, manifest));
                 // Any account may download (since 0.1.3; upstream kept modpack downloads for
                 // Microsoft accounts that own the game).
                 if (!gameDir.isDirectory() && !gameDir.mkdirs()) throw new LocalFileException("cannot create " + gameDir);
