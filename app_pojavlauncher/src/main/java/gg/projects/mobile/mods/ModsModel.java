@@ -204,11 +204,7 @@ public final class ModsModel {
     @WorkerThread
     public void markSeen() throws IOException {
         if (manifest == null) return;
-        PackState state = PackArrivals.recorded(gameDir, manifest, PackState.load(gameDir));
-        if (state == null) return;
-        PackState before = state.copy();
-        state.markItemsSeen(manifest, ItemResolver.MANIFEST_DEFAULTS);
-        if (!state.sameAs(before)) state.save(gameDir);
+        PackArrivals.seen(gameDir, manifest);
     }
 
     public PackManifest.PackItem item(String id) {

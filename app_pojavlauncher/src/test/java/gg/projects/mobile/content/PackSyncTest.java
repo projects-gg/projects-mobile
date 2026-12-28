@@ -775,6 +775,50 @@ public class PackSyncTest {
     }
 
     @Test
+    public void lookingAtTheModScreenKeepsAJarLeftBehindForTheSync() throws Exception {
+        File game = tmp.newFolder("game");
+        PackManifest v5 = itemManifest("mods/sodium-0.5.jar", "zoom", true);
+        PackState installed = installed(game, plan(v5, game, null), "fabric", "sodium", "zoom", "{}");
+        write(game, "mods/sodium 0.6.jar", "sodium 6");
+        assertTrue(new File(game, "mods/sodium-0.5.jar").delete());
+        List<LeftJars.Row> rows = leftRows(System.currentTimeMillis() / 1000 + 60);
+        PackManifest v7 = itemManifest("mods/sodium-0.7.jar", "zoom", true);
+        v7.files.set(1, file("mods/sodium-0.7.jar", "sodium 7"));
+        PackState off = plan(v7, game, installed).nextState;
+        off.leftJarsChecked = false;
+        assertEquals(PackState.MANUAL_REMOVED, off.manual.get("sodium"));
+        off.save(game);
+
+        PackArrivals.seen(game, v7, off, LeftJars.claimed(game, v7, off, rows));
+        PackState seen = PackState.load(game);
+        assertTrue(seen.items.get("sodium") && seen.manual.isEmpty());
+        assertFalse("the records are the sync's", seen.leftJarsChecked || seen.files.containsKey("mods/sodium 0.6.jar"));
+        assertEquals(Collections.singletonList("mods/sodium 0.6.jar"), deleted(plan(v7, game, LeftJars.claimed(game, v7, seen, rows))));
+    }
+
+    @Test
+    public void aFirstInstallCutOffLeavesNoStateToTheModScreenAndNoOldJar() throws Exception {
+        File game = tmp.newFolder("game");
+        PackManifest v6 = itemManifest("mods/sodium 0.6.jar", "zoom", true);
+        v6.files.set(1, file("mods/sodium 0.6.jar", "sodium 6"));
+        PackArrivals.note(game, plan(v6, game, null));
+        write(game, "mods/sodium 0.6.jar", "sodium 6");
+        PackArrivals.seen(game, v6);
+        assertNull(PackState.load(game));
+
+        // The same by an older app, which kept no list; the pack moved on since.
+        PackArrivals.clear(game, "projects");
+        PackManifest v7 = itemManifest("mods/sodium-0.7.jar", "zoom", true);
+        v7.files.set(1, file("mods/sodium-0.7.jar", "sodium 7"));
+        PackState installed = installed(game, plan(v7, game, null), "fabric", "sodium 7", "zoom", "{}");
+        assertFalse(installed.leftJarsChecked);
+        PackState claimed = LeftJars.claimed(game, v7, installed, leftRows(System.currentTimeMillis() / 1000 + 60));
+        PackSyncPlanner.Plan plan = plan(v7, game, claimed);
+        assertEquals(Collections.singletonList("mods/sodium 0.6.jar"), deleted(plan));
+        assertTrue(plan.downloads.isEmpty() && plan.nextState.leftJarsChecked);
+    }
+
+    @Test
     public void aLibraryLeftBehindStaysWhenNoItemNeedsIt() throws Exception {
         File game = tmp.newFolder("game");
         PackManifest v5 = itemManifest("mods/sodium-0.5.jar", "zoom", true);

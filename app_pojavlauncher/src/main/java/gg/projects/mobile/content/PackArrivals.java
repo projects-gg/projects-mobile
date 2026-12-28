@@ -62,6 +62,24 @@ public final class PackArrivals {
         return LeftJars.claimed(gameDir, manifest, listed(gameDir, manifest, previous));
     }
 
+    /**
+     * The player looked at the mod screen, which shows {@link #recorded}: its choices are kept as seen. The
+     * records of files stay the next sync's to write ({@link PackWhole} goes by them).
+     */
+    public static void seen(File gameDir, PackManifest manifest) throws IOException {
+        PackState state = PackState.load(gameDir);
+        if (state != null) seen(gameDir, manifest, state, recorded(gameDir, manifest, state));
+    }
+
+    static void seen(File gameDir, PackManifest manifest, PackState state, PackState shown) throws IOException {
+        PackState before = state.copy();
+        shown.markItemsSeen(manifest, ItemResolver.MANIFEST_DEFAULTS);
+        state.items = shown.items;
+        state.seenItems = shown.seenItems;
+        state.manual = shown.manual;
+        if (!state.sameAs(before)) state.save(gameDir);
+    }
+
     private static PackState listed(File gameDir, PackManifest manifest, PackState previous) {
         PackManifest.Projects ext = manifest.projects;
         PackState list = read(file(gameDir, ext.packId == null ? "" : ext.packId));
