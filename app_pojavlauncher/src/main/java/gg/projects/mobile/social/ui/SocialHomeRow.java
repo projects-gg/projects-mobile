@@ -176,7 +176,8 @@ public final class SocialHomeRow implements SocialService.Listener {
                 title = gg.projects.mobile.social.SocialNotifications.callTitle(context, caller == null ? null : caller.name(),
                         names, line.severalCrews);
                 text = line.call == null ? context.getString(R.string.projects_crew_call_ready)
-                        : gg.projects.mobile.social.SocialNotifications.callPlace(context, line.call.place(), line.call.serverHost);
+                        : gg.projects.mobile.social.SocialNotifications.callPlace(context, line.call.place(), line.call.serverHost,
+                                line.call.mode);
                 gold = true;
                 break;
             }

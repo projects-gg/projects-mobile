@@ -49,6 +49,9 @@ public final class PushMessage {
     public final String where;
     @Nullable
     public final String host;
+    /** Call from one of our games: what the caller waits for ({@link SocialModel.Call#MODES}). */
+    @Nullable
+    public final String mode;
     /** Message: its conversation ({@code d:<id>:<id>}); null when a tagged push left it out ({@link #conversation}). */
     @Nullable
     public final String conv;
@@ -56,8 +59,8 @@ public final class PushMessage {
     public final List<String> crews;
 
     private PushMessage(String type, String to, String sender, String name, @Nullable String id, long at, long until,
-                        @Nullable String kind, @Nullable String where, @Nullable String host, @Nullable String conv,
-                        List<String> crews) {
+                        @Nullable String kind, @Nullable String where, @Nullable String host, @Nullable String mode,
+                        @Nullable String conv, List<String> crews) {
         this.type = type;
         this.to = to;
         this.sender = sender;
@@ -68,6 +71,7 @@ public final class PushMessage {
         this.kind = kind;
         this.where = where;
         this.host = host;
+        this.mode = mode;
         this.conv = conv;
         this.crews = Collections.unmodifiableList(crews);
     }
@@ -85,7 +89,7 @@ public final class PushMessage {
             case REQUEST: {
                 String sender = data.get("sender");
                 if (!SocialModel.isUserId(sender)) return null;
-                return new PushMessage(type, to, sender, name, null, number(data.get("at")), 0, null, null, null, null, none);
+                return new PushMessage(type, to, sender, name, null, number(data.get("at")), 0, null, null, null, null, null, none);
             }
             case INVITE: {
                 String sender = data.get("sender");
@@ -95,7 +99,7 @@ public final class PushMessage {
                 long expires = number(data.get("expires"));
                 if (expires <= 0) expires = at > 0 ? at + SocialModel.Invite.LIFETIME_SECONDS : 0;
                 return new PushMessage(type, to, sender, name, id, at, expires, null, where(data.get("where")),
-                        host(data.get("host")), null, none);
+                        host(data.get("host")), null, null, none);
             }
             case CALL: {
                 String caller = data.get("caller");
@@ -113,14 +117,14 @@ public final class PushMessage {
                     }
                 }
                 return new PushMessage(type, to, caller, name, id, number(data.get("at")), until, kind,
-                        where(data.get("where")), host(data.get("host")), null, crews);
+                        where(data.get("where")), host(data.get("host")), SocialModel.Call.mode(data.get("mode")), null, crews);
             }
             case CALL_END: {
                 String id = data.get("call");
                 if (!isId(id)) return null;
                 String caller = data.get("caller");
                 return new PushMessage(type, to, SocialModel.isUserId(caller) ? caller : "", "", id, 0, 0, null, null, null,
-                        null, none);
+                        null, null, none);
             }
             case MESSAGE: {
                 String sender = data.get("sender");
@@ -137,7 +141,7 @@ public final class PushMessage {
                 }
                 // SOC9: a tagged push may leave conv out (it would name the recipient's id): conversation() makes it from
                 // the signed-in id and the sender.
-                return new PushMessage(type, to, sender, name, null, number(data.get("at")), 0, null, null, null, conv, none);
+                return new PushMessage(type, to, sender, name, null, number(data.get("at")), 0, null, null, null, null, conv, none);
             }
             default:
                 return null;

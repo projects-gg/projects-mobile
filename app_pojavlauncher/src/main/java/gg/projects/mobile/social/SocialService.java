@@ -2115,7 +2115,8 @@ public final class SocialService implements ProjectsContent.Listener, PresenceCo
                     String title = SocialNotifications.callTitle(context, notice.who == null ? null : notice.who.name(), names,
                             mState.crews().size() > 1);
                     SocialNotifications.showCall(context, call.id, crews.isEmpty() ? null : crews.get(0).id(), title,
-                            SocialNotifications.callPlace(context, call.place(), call.serverHost), mState.secondsLeft(call, now) * 1000L);
+                            SocialNotifications.callPlace(context, call.place(), call.serverHost, call.mode),
+                            mState.secondsLeft(call, now) * 1000L);
                     break;
                 }
                 case CALL_ENDED:

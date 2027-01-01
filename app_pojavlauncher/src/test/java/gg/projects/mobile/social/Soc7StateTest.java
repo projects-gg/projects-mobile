@@ -150,6 +150,19 @@ public class Soc7StateTest {
         SocialModel.Call ready = SocialModel.Call.read(Json.parseObject("{\"id\":\"r\",\"from\":\"" + B + "\",\"kind\":\"ready\",\"at\":1,\"until\":2}"));
         assertEquals(SocialModel.Call.Place.READY, ready.place());
         assertNull(ready.otherHost());
+        assertNull(ready.mode);
+    }
+
+    @Test
+    public void aCallFromAGameKeepsWhatItIsFor() {
+        String call = "{\"id\":\"g\",\"from\":\"" + B + "\",\"kind\":\"join\",\"at\":1,\"until\":2,"
+                + "\"server\":{\"where\":\"projects\"},\"activity\":{\"mode\":\"%s\",\"server\":\"hg\"}}";
+        SocialModel.Call pixel = SocialModel.Call.read(Json.parseObject(String.format(call, "pixel_strike")));
+        assertEquals("pixel_strike", pixel.mode);
+        assertTrue(pixel.onProjects());
+        assertEquals("pixel_strike", pixel.withAnswer(A, "yes").withoutAnswer(A).withCrews(Collections.singletonList(K2)).mode);
+        // A game this app does not know yet: any call to Projects.
+        assertNull(SocialModel.Call.read(Json.parseObject(String.format(call, "sky_wars"))).mode);
     }
 
     @Test

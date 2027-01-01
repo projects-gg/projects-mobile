@@ -127,6 +127,6 @@ public final class SocialPush {
         else if ("other".equals(message.where)) place = SocialModel.Call.Place.OTHER;
         else place = SocialModel.Call.JOIN.equals(message.kind) ? SocialModel.Call.Place.PROJECTS : SocialModel.Call.Place.READY;
         String title = SocialNotifications.callTitle(c, message.name, named, names.size() > 1);
-        SocialNotifications.showCall(c, message.id, first, title, SocialNotifications.callPlace(c, place, message.host), timeoutMs);
+        SocialNotifications.showCall(c, message.id, first, title, SocialNotifications.callPlace(c, place, message.host, message.mode), timeoutMs);
     }
 }

@@ -244,6 +244,14 @@
     <string name="projects_crew_call_sent">Ekibiniz çağrıldı</string>
     <string name="projects_crew_call_mine">Çağrınız sürüyor</string>
     <string name="projects_crew_call_theirs">%1$s ekibi çağırıyor</string>
+    <string name="projects_crew_call_game">Projects\'te %1$s</string>
+    <string name="projects_mode_hunger_games">Açlık Oyunları</string>
+    <string name="projects_mode_murder_mystery">Murder Mystery</string>
+    <string name="projects_mode_bedwars">Bed Wars</string>
+    <string name="projects_mode_disasters">Disasters</string>
+    <string name="projects_mode_pixel_strike">Pixel Strike</string>
+    <string name="projects_mode_skyblock">SkyBlock</string>
+    <string name="projects_mode_survival">Survival</string>
     <string name="projects_crew_call_ready">Hazır mısınız?</string>
     <string name="projects_crew_call_left">%d dk kaldı</string>
     <string name="projects_crew_call_end">Bitirin</string>

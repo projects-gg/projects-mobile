@@ -17,7 +17,7 @@ import java.util.HashMap;
 public class InGameRulesTest {
     private static SocialModel.Call call(String where, String host) {
         return new SocialModel.Call("3f9c0a1b2c3d4e5f", "111111111111111111", "join", 0, 100,
-                new HashMap<String, String>(), Collections.<String>emptyList(), where, host);
+                new HashMap<String, String>(), Collections.<String>emptyList(), where, host, null);
     }
 
     @Test

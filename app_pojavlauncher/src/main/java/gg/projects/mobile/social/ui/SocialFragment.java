@@ -1296,7 +1296,7 @@ public class SocialFragment extends Fragment implements SocialService.Listener {
                 Profile caller = service.state().profile(call.from);
                 line.setText(gg.projects.mobile.ui.Apart.of(context,
                         getString(R.string.projects_crew_call_theirs, caller == null ? getString(R.string.projects_crew_someone) : caller.name()),
-                        gg.projects.mobile.social.SocialNotifications.callPlace(context, call.place(), call.serverHost), R.color.projects_ash_300));
+                        gg.projects.mobile.social.SocialNotifications.callPlaceShort(context, call.place(), call.serverHost, call.mode), R.color.projects_ash_300));
                 line.setTextColor(ContextCompat.getColor(context, R.color.projects_bone_100));
             } else if (own != null) {
                 line.setText(R.string.projects_crew_call_mine);

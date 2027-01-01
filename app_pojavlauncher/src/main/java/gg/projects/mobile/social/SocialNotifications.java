@@ -212,15 +212,43 @@ public final class SocialNotifications {
         return c.getResources().getQuantityString(R.plurals.projects_crews_call_many, crewNames.size(), who, crewNames.size());
     }
 
-    /** "Projects'te", "mc.example.com sunucusunda" ("Başka sunucuda" without its address) or "Hazır mısın?". */
-    public static String callPlace(Context c, SocialModel.Call.Place place, @Nullable String host) {
+    /** As {@link #callPlace}, for a line with little room: a call from one of our games says only the game. */
+    public static String callPlaceShort(Context c, SocialModel.Call.Place place, @Nullable String host, @Nullable String mode) {
+        int game = place == SocialModel.Call.Place.PROJECTS ? modeName(mode) : 0;
+        return game == 0 ? callPlace(c, place, host, mode) : c.getString(game);
+    }
+
+    /**
+     * "Projects'te" ("Projects'te Pixel Strike" for a call from that game), "mc.example.com sunucusunda" ("Başka sunucuda"
+     * without its address) or "Hazır mısın?".
+     */
+    public static String callPlace(Context c, SocialModel.Call.Place place, @Nullable String host, @Nullable String mode) {
         switch (place) {
-            case PROJECTS: return c.getString(R.string.projects_social_on_projects);
+            case PROJECTS: {
+                int game = modeName(mode);
+                return game == 0 ? c.getString(R.string.projects_social_on_projects)
+                        : c.getString(R.string.projects_crew_call_game, c.getString(game));
+            }
             case OTHER:
                 return host != null && !host.isEmpty() ? c.getString(R.string.projects_social_presence_other_host, host)
                         : c.getString(R.string.projects_social_presence_other);
             case READY:
             default: return c.getString(R.string.projects_crew_call_ready);
+        }
+    }
+
+    /** The name of a game of ours ({@link SocialModel.Call#MODES}), or 0 for none. */
+    static int modeName(@Nullable String mode) {
+        if (mode == null) return 0;
+        switch (mode) {
+            case "hunger_games": return R.string.projects_mode_hunger_games;
+            case "murder_mystery": return R.string.projects_mode_murder_mystery;
+            case "bedwars": return R.string.projects_mode_bedwars;
+            case "disasters": return R.string.projects_mode_disasters;
+            case "pixel_strike": return R.string.projects_mode_pixel_strike;
+            case "skyblock": return R.string.projects_mode_skyblock;
+            case "survival": return R.string.projects_mode_survival;
+            default: return 0;
         }
     }
 

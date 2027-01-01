@@ -63,6 +63,17 @@ public class PushMessageTest {
     }
 
     @Test
+    public void aCallFromAGameSaysWhatItIsFor() {
+        Map<String, String> data = call();
+        assertNull(PushMessage.parse(data).mode);
+        data.put("mode", "pixel_strike");
+        assertEquals("pixel_strike", PushMessage.parse(data).mode);
+        // A game this app does not know yet: any call to Projects.
+        data.put("mode", "sky_wars");
+        assertNull(PushMessage.parse(data).mode);
+    }
+
+    @Test
     public void otherVersionsTypesAndBrokenMessagesAreIgnored() {
         Map<String, String> v2 = request();
         v2.put("v", "2");

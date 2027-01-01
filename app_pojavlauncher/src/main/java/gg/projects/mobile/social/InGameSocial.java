@@ -298,7 +298,7 @@ public final class InGameSocial implements PresenceConnection.Listener, GameWher
             if (name != null) named.add(name);
         }
         String title = SocialNotifications.callTitle(c, mNames.get(call.from), named, crewNames.size() > 1);
-        String place = SocialNotifications.callPlace(c, call.place(), call.serverHost);
+        String place = SocialNotifications.callPlace(c, call.place(), call.serverHost, call.mode);
         ConnectTarget target = call.place() == SocialModel.Call.Place.PROJECTS ? ConnectTarget.PROJECTS
                 : call.place() == SocialModel.Call.Place.OTHER ? ConnectTarget.server(call.serverHost) : null;
         PendingIntent connect = target == null ? null : connectIntent(target, "call:" + call.id, SocialNotifications.ID_CALL);

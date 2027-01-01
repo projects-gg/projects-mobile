@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -1625,6 +1626,10 @@ public final class SocialModel {
         /** Where a call is: on projects.gg, on another server, or (an older service) "Hazır mısın?". */
         public enum Place { PROJECTS, OTHER, READY }
 
+        /** The games a call from one of our servers can be for ({@code activity.mode}). */
+        public static final List<String> MODES = Collections.unmodifiableList(Arrays.asList("hunger_games",
+                "murder_mystery", "bedwars", "disasters", "pixel_strike", "skyblock", "survival"));
+
         public final String id;
         public final String from;
         public final String kind;
@@ -1644,13 +1649,16 @@ public final class SocialModel {
         /** The server's address as the caller's launcher reported it ({@code play.projects.gg}, another host). */
         @Nullable
         public final String serverHost;
+        /** A call from one of our games: what the caller waits for (one of {@link #MODES}); null for any other call. */
+        @Nullable
+        public final String mode;
 
         public Call(String id, String from, String kind, long at, long until, Map<String, String> answers) {
-            this(id, from, kind, at, until, answers, Collections.<String>emptyList(), null, null);
+            this(id, from, kind, at, until, answers, Collections.<String>emptyList(), null, null, null);
         }
 
         public Call(String id, String from, String kind, long at, long until, Map<String, String> answers,
-                    List<String> crews, @Nullable String serverWhere, @Nullable String serverHost) {
+                    List<String> crews, @Nullable String serverWhere, @Nullable String serverHost, @Nullable String mode) {
             this.id = id;
             this.from = from;
             this.kind = kind;
@@ -1660,6 +1668,13 @@ public final class SocialModel {
             this.crews = Collections.unmodifiableList(new ArrayList<>(crews));
             this.serverWhere = serverWhere;
             this.serverHost = serverHost;
+            this.mode = mode(mode);
+        }
+
+        /** A game this app knows the name of, or null (a newer one: the call reads as any call to Projects). */
+        @Nullable
+        static String mode(@Nullable String mode) {
+            return mode != null && MODES.contains(mode) ? mode : null;
         }
 
         @Nullable
@@ -1686,7 +1701,8 @@ public final class SocialModel {
                 host = cleanHost(Json.str(server, "host"));
                 where = "projects".equals(w) || isProjectsHost(host) ? "projects" : "other";
             }
-            return new Call(id, from, kind, Json.num(o, "at", 0), Json.num(o, "until", 0), answers, crews, where, host);
+            return new Call(id, from, kind, Json.num(o, "at", 0), Json.num(o, "until", 0), answers, crews, where, host,
+                    Json.str(Json.obj(o, "activity"), "mode"));
         }
 
         /** A host name as the service passes it on, or null when it does not look like one. */
@@ -1704,18 +1720,18 @@ public final class SocialModel {
         public Call withAnswer(String userId, String answer) {
             Map<String, String> next = new LinkedHashMap<>(answers);
             if (isAnswer(answer)) next.put(userId, answer);
-            return new Call(id, from, kind, at, until, next, crews, serverWhere, serverHost);
+            return new Call(id, from, kind, at, until, next, crews, serverWhere, serverHost, mode);
         }
 
         public Call withoutAnswer(String userId) {
             Map<String, String> next = new LinkedHashMap<>(answers);
             next.remove(userId);
-            return new Call(id, from, kind, at, until, next, crews, serverWhere, serverHost);
+            return new Call(id, from, kind, at, until, next, crews, serverWhere, serverHost, mode);
         }
 
         /** The same call naming only {@code crews} (a crew of the player's ended or the player left it). */
         public Call withCrews(List<String> crews) {
-            return new Call(id, from, kind, at, until, answers, crews, serverWhere, serverHost);
+            return new Call(id, from, kind, at, until, answers, crews, serverWhere, serverHost, mode);
         }
 
         /**

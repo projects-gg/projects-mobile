@@ -255,6 +255,15 @@
     <string name="projects_crew_call_sent">Crew called</string>
     <string name="projects_crew_call_mine">Your call is on</string>
     <string name="projects_crew_call_theirs">%1$s is calling the crew</string>
+    <!-- A call from one of our games: where it is, with the game's name. -->
+    <string name="projects_crew_call_game">%1$s on Projects</string>
+    <string name="projects_mode_hunger_games">Hunger Games</string>
+    <string name="projects_mode_murder_mystery">Murder Mystery</string>
+    <string name="projects_mode_bedwars">Bed Wars</string>
+    <string name="projects_mode_disasters">Disasters</string>
+    <string name="projects_mode_pixel_strike">Pixel Strike</string>
+    <string name="projects_mode_skyblock">SkyBlock</string>
+    <string name="projects_mode_survival">Survival</string>
     <string name="projects_crew_call_ready">Ready to play?</string>
     <string name="projects_crew_call_left">%d min left</string>
     <string name="projects_crew_call_end">End</string>

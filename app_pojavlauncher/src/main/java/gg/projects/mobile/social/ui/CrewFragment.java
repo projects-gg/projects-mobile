@@ -1484,7 +1484,7 @@ public class CrewFragment extends Fragment implements SocialService.Listener {
         avatar.setVisibility(mine ? View.GONE : View.VISIBLE);
         icon.setVisibility(mine ? View.VISIBLE : View.GONE);
         String left = getString(R.string.projects_crew_call_left, minutes);
-        String place = SocialNotifications.callPlace(context, call.place(), call.serverHost);
+        String place = SocialNotifications.callPlace(context, call.place(), call.serverHost, call.mode);
         if (mine) {
             title.setText(R.string.projects_crew_call_mine);
             line.setText(place + ", " + left);
