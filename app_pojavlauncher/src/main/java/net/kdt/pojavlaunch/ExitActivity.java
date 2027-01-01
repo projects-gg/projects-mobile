@@ -29,8 +29,17 @@ public class ExitActivity extends AppCompatActivity {
     /** Projects fork: the server "Bağlan" closed the game for ({@link ConnectTarget#wire()}). */
     private static final String EXTRA_CONNECT = "connect";
 
-    @Nullable
-    private EndInspector.Ending mEnding;
+    /** Projects fork: the one look at a game's end; it uses the launch record up, so an activity made again waits for it. */
+    private static final class Look {
+        int code;
+        @Nullable String connect;
+        boolean done;
+        @Nullable EndInspector.Ending ending;
+        /** The activity to show it, the newest one. */
+        @Nullable ExitActivity screen;
+    }
+
+    private Look mLook;
 
     /** Projects fork: in the app's language on Android 12 and older too (13+ has the app locale). */
     @Override
@@ -59,15 +68,20 @@ public class ExitActivity extends AppCompatActivity {
         // log file name (gg.projects.mobile.launch.GameEnd).
         final int exitCode = code;
         final boolean signal = isSignal;
-        final String connect = extras == null ? null : extras.getString(EXTRA_CONNECT);
         final Context app = getApplicationContext();
-        // The activity made again (the phone's theme or language changed under it) keeps what it found.
-        mEnding = (EndInspector.Ending) getLastCustomNonConfigurationInstance();
-        if (mEnding != null) {
-            show(mEnding);
+        // This opens in the game's landscape and is made again as the phone turns back.
+        mLook = (Look) getLastCustomNonConfigurationInstance();
+        if (mLook != null) {
+            mLook.screen = this;
+            if (mLook.done) ended(mLook);
             return;
         }
-        new Handler(Looper.getMainLooper()).postDelayed(() -> PojavApplication.sExecutorService.execute(() -> {
+        final Look look = mLook = new Look();
+        look.screen = this;
+        look.code = exitCode;
+        look.connect = extras == null ? null : extras.getString(EXTRA_CONNECT);
+        final Handler main = new Handler(Looper.getMainLooper());
+        main.postDelayed(() -> PojavApplication.sExecutorService.execute(() -> {
             EndInspector.Ending found;
             try {
                 found = EndInspector.inspect(app, exitCode, signal);
@@ -76,26 +90,38 @@ public class ExitActivity extends AppCompatActivity {
                 found = null;
             }
             final EndInspector.Ending ending = found;
-            runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                mEnding = ending;
-                if (ending != null && ending.sodium.outcome == SodiumFallback.Outcome.NONE && ending.step == GameEnd.Step.LAUNCHER) {
-                    // The player quit and the game failed, or took too long, while it closed: no message.
-                    Log.i("ExitActivity", "game exit " + exitCode + " after the player quit: no message");
-                    ConnectTarget target = ConnectTarget.read(connect);
-                    if (target != null) ProjectsRelaunch.startConnect(app, target);
-                    else GameQuit.openLauncher(app);
-                    finish();
-                } else {
-                    show(ending);
-                }
+            main.post(() -> {
+                look.ending = ending;
+                look.done = true;
+                if (look.screen != null) look.screen.ended(look);
             });
         }), SETTLE_MS);
     }
 
+    private void ended(Look look) {
+        if (isFinishing() || isDestroyed()) return;
+        EndInspector.Ending ending = look.ending;
+        if (ending != null && ending.sodium.outcome == SodiumFallback.Outcome.NONE && ending.step == GameEnd.Step.LAUNCHER) {
+            // The player quit and the game failed, or took too long, while it closed: no message.
+            Log.i("ExitActivity", "game exit " + look.code + " after the player quit: no message");
+            ConnectTarget target = ConnectTarget.read(look.connect);
+            if (target != null) ProjectsRelaunch.startConnect(getApplicationContext(), target);
+            else GameQuit.openLauncher(getApplicationContext());
+            finish();
+        } else {
+            show(ending);
+        }
+    }
+
     @Override
     public Object onRetainCustomNonConfigurationInstance() {
-        return mEnding;
+        return mLook;
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (mLook != null && mLook.screen == this) mLook.screen = null;
     }
 
     private void show(@Nullable EndInspector.Ending ending) {
