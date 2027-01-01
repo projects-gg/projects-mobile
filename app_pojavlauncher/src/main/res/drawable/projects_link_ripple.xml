@@ -2,7 +2,7 @@
 <!-- Press feedback for quiet text links ("Mod sayfası"): the gold ripple of projects_row_ripple, drawn
      only around the text line; the padding above and below stays touch area without a highlight. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#1FF6D58E">
+    android:color="@color/projects_gold_300_a12">
     <item android:id="@android:id/mask">
         <inset
             android:insetTop="6dp"

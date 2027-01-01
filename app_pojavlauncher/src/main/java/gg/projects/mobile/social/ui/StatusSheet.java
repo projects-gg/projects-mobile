@@ -124,7 +124,7 @@ public final class StatusSheet {
             mPaint.setStyle(android.graphics.Paint.Style.FILL);
             switch (mKind) {
                 case DND:
-                    mPaint.setColor(ContextCompat.getColor(getContext(), R.color.projects_gold_400));
+                    mPaint.setColor(ContextCompat.getColor(getContext(), R.color.projects_caution_400));
                     canvas.drawCircle(cx, cy, r, mPaint);
                     mPaint.setColor(ContextCompat.getColor(getContext(), R.color.projects_obsidian_950));
                     canvas.drawRoundRect(cx - r / 2f - dp, cy - dp, cx + r / 2f + dp, cy + dp, dp, dp, mPaint);

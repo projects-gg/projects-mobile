@@ -27,9 +27,32 @@
     <color name="projects_ripple">#29F6D58E</color>
     <color name="projects_ripple_strong">#3DF6D58E</color>
     <color name="projects_hairline">#14FFFFFF</color>
+    <!-- PHONE-061: the accent and the surfaces at an opacity (aNN is the percentage), so a season's colours
+         (values-mcc999-mncNNN, gg.projects.mobile.season) reach every wash, line and ripple. -->
+    <color name="projects_gold_300_a10">#1AF6D58E</color>
+    <color name="projects_gold_300_a12">#1FF6D58E</color>
+    <color name="projects_gold_300_a14">#24F6D58E</color>
+    <color name="projects_gold_300_a20">#33F6D58E</color>
+    <color name="projects_gold_300_a30">#4DF6D58E</color>
+    <color name="projects_gold_300_a40">#66F6D58E</color>
+    <color name="projects_gold_400_a40">#66F0B849</color>
+    <color name="projects_gold_400_a60">#99F0B849</color>
+    <color name="projects_gold_500_a7">#12E89A2C</color>
+    <color name="projects_gold_500_a12">#1FE89A2C</color>
+    <color name="projects_gold_500_a15">#26E89A2C</color>
+    <color name="projects_gold_500_a20">#33E89A2C</color>
+    <color name="projects_gold_500_a24">#3DE89A2C</color>
+    <color name="projects_gold_500_a70">#B3E89A2C</color>
+    <color name="projects_obsidian_900_a60">#99121016</color>
+    <color name="projects_obsidian_900_a96">#F5121016</color>
+    <color name="projects_obsidian_700_a50">#8027222C</color>
     <!-- M048: the light scrim behind the open profile list (obsidian-950 at 40 %; sheets and the message menu dim
          harder, 55-60 %). -->
     <color name="projects_scrim_light">#660A090C</color>
+    <!-- States: no season changes them. Caution is the brand's gold where it warns (a warning mark, maintenance,
+         "Rahatsız etmeyin"), so a winter-white warning never passes for a plain icon. -->
+    <color name="projects_caution_300">#F6D58E</color>
+    <color name="projects_caution_400">#F0B849</color>
     <color name="projects_jade_400">#5FCB8E</color>
     <color name="projects_flare_400">#F0624D</color>
     <!-- Text on gold. -->

@@ -327,7 +327,7 @@ public final class AfkFragment extends AfkScreen {
         ImageView glyph = new ImageView(c);
         // The same warning mark as the rows' state lines (CloudUi.warnMark).
         glyph.setImageResource(R.drawable.projects_ic_warning);
-        glyph.setImageTintList(ColorStateList.valueOf(AfkUi.color(c, R.color.projects_gold_300)));
+        glyph.setImageTintList(ColorStateList.valueOf(AfkUi.color(c, R.color.projects_caution_300)));
         glyph.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams glyphLp = new LinearLayout.LayoutParams(AfkUi.dp(c, 20), AfkUi.dp(c, 20));
         glyphLp.topMargin = AfkUi.dp(c, 1);

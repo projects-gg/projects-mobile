@@ -676,7 +676,7 @@ final class CloudRowSheet {
                     if (mInput != null) mInput.requestFocus();
                 }));
                 view.addView(buttons, CloudUi.matchWrap());
-                if (mHost.serverChanged()) note(c, c.getString(R.string.projects_cloud_secret_reseal), R.color.projects_gold_300);
+                if (mHost.serverChanged()) note(c, c.getString(R.string.projects_cloud_secret_reseal), R.color.projects_caution_300);
             } else {
                 final boolean secret = mWords.secretKind();
                 if (secret) {

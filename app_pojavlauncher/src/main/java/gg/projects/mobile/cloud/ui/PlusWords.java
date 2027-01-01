@@ -241,7 +241,7 @@ final class PlusWords {
             case "ask_owner":
             case "confirm_item":
             case "handoff":
-                return new int[]{R.drawable.projects_ic_clock, R.color.projects_gold_300};
+                return new int[]{R.drawable.projects_ic_clock, R.color.projects_caution_300};
             case "trade_done":
             case "handoff_done":
             case "order_done":

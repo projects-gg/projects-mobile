@@ -36,8 +36,6 @@ final class SocialChips {
     private static final int CHOSEN_FILL = 0x1FF3EBDD;
     static final int CHOSEN_LINE = 0x80F3EBDD;
     private static final int CHOSEN_PRESSED_FILL = 0x2EF3EBDD;
-    private static final int GOLD_FILL = 0x1FE89A2C;
-    private static final int GOLD_PRESSED_FILL = 0x33E89A2C;
 
     private static float dp(Context context) {
         return context.getResources().getDisplayMetrics().density;
@@ -77,9 +75,10 @@ final class SocialChips {
     static Drawable gold(Context context, float cutDp) {
         float cut = cutDp * dp(context);
         StateListDrawable states = new StateListDrawable();
-        states.addState(new int[]{android.R.attr.state_pressed}, new ChamferDrawable(GOLD_PRESSED_FILL, cut, null));
-        states.addState(new int[]{android.R.attr.state_focused}, focusRing(context, GOLD_FILL, cut));
-        states.addState(new int[]{}, new ChamferDrawable(GOLD_FILL, cut, null));
+        states.addState(new int[]{android.R.attr.state_pressed}, new ChamferDrawable(ContextCompat.getColor(context, R.color.projects_gold_500_a20), cut, null));
+        int fill = ContextCompat.getColor(context, R.color.projects_gold_500_a12);
+        states.addState(new int[]{android.R.attr.state_focused}, focusRing(context, fill, cut));
+        states.addState(new int[]{}, new ChamferDrawable(fill, cut, null));
         return states;
     }
 

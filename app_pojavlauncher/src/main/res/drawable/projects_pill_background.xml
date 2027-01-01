@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Small pill ("+2 etkinlik"): a faint white backing with a gold ripple. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33F6D58E">
+    android:color="@color/projects_gold_300_a20">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="999dp" />

@@ -257,7 +257,7 @@ public final class CloudAccountFragment extends CloudScreen implements CloudServ
         String moderation = CloudWords.moderation(c, a);
         if (moderation != null) {
             LinearLayout notice = CloudUi.notice(c, R.drawable.projects_ic_warning_circle,
-                    "suspend".equals(a.moderation == null ? null : a.moderation.step) ? R.color.projects_flare_400 : R.color.projects_gold_300,
+                    "suspend".equals(a.moderation == null ? null : a.moderation.step) ? R.color.projects_flare_400 : R.color.projects_caution_300,
                     moderation);
             content.addView(notice);
             if (a.moderation != null && a.moderation.appealCan) {

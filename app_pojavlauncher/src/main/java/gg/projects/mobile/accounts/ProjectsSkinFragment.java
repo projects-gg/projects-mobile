@@ -675,7 +675,7 @@ public final class ProjectsSkinFragment extends Fragment implements ProjectsSkin
                 mContent.addView(CloudUi.notice(c, R.drawable.projects_ic_info, R.color.projects_ash_300, getString(R.string.projects_skin_off)));
                 return;
             case UNREACHABLE:
-                mContent.addView(CloudUi.notice(c, R.drawable.projects_ic_warning, R.color.projects_gold_300,
+                mContent.addView(CloudUi.notice(c, R.drawable.projects_ic_warning, R.color.projects_caution_300,
                         getString(R.string.projects_skin_unreachable)));
                 mContent.addView(centered(c, CloudUi.button(c, getString(R.string.projects_retry), false, v -> {
                     mBody = Body.LOADING;

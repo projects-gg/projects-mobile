@@ -23,7 +23,7 @@
         <shape android:shape="rectangle">
             <corners android:radius="13dp" />
             <size android:width="46dp" android:height="26dp" />
-            <solid android:color="#8027222C" />
+            <solid android:color="@color/projects_obsidian_700_a50" />
             <stroke android:width="1dp" android:color="#0DFFFFFF" />
         </shape>
     </item>

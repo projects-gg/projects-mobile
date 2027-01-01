@@ -156,7 +156,7 @@ abstract class PlusScreen extends CloudScreen {
         if (content == null || mEdit == null) return;
         if (mConflict) {
             Context c = ctx();
-            content.addView(CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_gold_300,
+            content.addView(CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_caution_300,
                     getString(R.string.projects_cloud_settings_conflict)));
             content.addView(CloudUi.textButton(c, getString(R.string.projects_cloud_settings_load_latest), v -> {
                 mDoc = null;

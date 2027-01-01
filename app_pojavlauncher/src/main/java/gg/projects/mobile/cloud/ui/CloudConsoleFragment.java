@@ -415,7 +415,7 @@ public final class CloudConsoleFragment extends CloudScreen implements CloudServ
         Context c = ctx();
         int words = 0;
         int icon = R.drawable.projects_ic_warning_circle;
-        int tone = R.color.projects_gold_300;
+        int tone = R.color.projects_caution_300;
         boolean reopen = false;
         if (mNoHost) {
             words = R.string.projects_cloud_console_no_host;

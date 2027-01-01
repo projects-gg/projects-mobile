@@ -228,7 +228,7 @@ public final class AvatarView extends View {
                 canvas.drawCircle(cx, cy, r - mDp, mDot);
                 break;
             case DND:
-                mDot.setColor(ContextCompat.getColor(getContext(), R.color.projects_gold_400));
+                mDot.setColor(ContextCompat.getColor(getContext(), R.color.projects_caution_400));
                 canvas.drawCircle(cx, cy, r, mDot);
                 mDot.setColor(ContextCompat.getColor(getContext(), R.color.projects_obsidian_950));
                 float bar = Math.max(4 * mDp, r);

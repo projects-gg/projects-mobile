@@ -724,7 +724,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
         if (content == null || mBase == null) return;
         Context c = ctx();
         if (mConflict != null) {
-            content.addView(CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_gold_300,
+            content.addView(CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_caution_300,
                     getString(R.string.projects_cloud_settings_conflict)));
             final CloudModel.Account newer = mConflict;
             content.addView(CloudUi.textButton(c, getString(R.string.projects_cloud_settings_load_latest), v -> begin(newer)),
@@ -1249,7 +1249,7 @@ public final class CloudSettingsFragment extends CloudScreen implements CloudRow
         content.addView(CloudUi.gap(c, 8));
         // CAFK-FEAT: console kinds came on but these rules still match the old way until the settings are saved once.
         if (mBase != null && mBase.features.legacyRules) {
-            LinearLayout notice = CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_gold_300, getString(R.string.projects_feat_legacy_rules));
+            LinearLayout notice = CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_caution_300, getString(R.string.projects_feat_legacy_rules));
             Button now = CloudUi.textButton(c, getString(R.string.projects_feat_legacy_save), v -> saveConfig(true));
             now.setEnabled(!mSaving);
             // MOB-POLISH: the action inside its notice, under the words (a second look: "Şimdi kaydet" floated

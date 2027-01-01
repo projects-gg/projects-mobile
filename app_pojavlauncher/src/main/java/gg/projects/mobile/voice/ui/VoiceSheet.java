@@ -765,7 +765,7 @@ public final class VoiceSheet implements VoiceLink.Listener {
         else if (s.me.mute || s.mic != null) row.addView(mark(c, R.drawable.projects_ic_voice_mic_slash, R.color.projects_ash_400,
                 R.string.projects_voice_mic_off));
         if (s.me.deaf) row.addView(mark(c, R.drawable.projects_ic_voice_deaf, R.color.projects_ash_400, R.string.projects_voice_deafened));
-        if (s.me.quality > 0) row.addView(mark(c, R.drawable.projects_ic_voice_weak, R.color.projects_gold_300, R.string.projects_voice_weak));
+        if (s.me.quality > 0) row.addView(mark(c, R.drawable.projects_ic_voice_weak, R.color.projects_caution_300, R.string.projects_voice_weak));
         return row;
     }
 
@@ -784,7 +784,7 @@ public final class VoiceSheet implements VoiceLink.Listener {
         if (p.deaf) row.addView(mark(c, R.drawable.projects_ic_voice_deaf, R.color.projects_ash_400, R.string.projects_voice_deafened));
         if (p.mutedForMe) row.addView(mark(c, R.drawable.projects_ic_voice_speaker, R.color.projects_ash_400,
                 R.string.projects_voice_muted_for_me));
-        if (p.quality > 0) row.addView(mark(c, R.drawable.projects_ic_voice_weak, R.color.projects_gold_300, R.string.projects_voice_their_weak));
+        if (p.quality > 0) row.addView(mark(c, R.drawable.projects_ic_voice_weak, R.color.projects_caution_300, R.string.projects_voice_their_weak));
         // MOB-WATCH: "İzle" beside whoever shares (the desktop's row button).
         if (p.sharing && p.shareN > 0) row.addView(watchButton(c, p.id, p.shareN, name));
         row.setClickable(true);

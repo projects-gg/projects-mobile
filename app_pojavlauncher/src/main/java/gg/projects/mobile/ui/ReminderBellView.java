@@ -36,8 +36,6 @@ public final class ReminderBellView extends FrameLayout {
     private static final long FILL_MS = 200;
     private static final long SWING_MS = 420;
     private static final long SETTLE_MS = 120;
-    /** The rows' gold ripple (projects_row_ripple). */
-    private static final int RIPPLE = 0x1FF6D58E;
 
     private final FrameLayout mSwing;
     private final ImageView mOff;
@@ -104,7 +102,7 @@ public final class ReminderBellView extends FrameLayout {
         ShapeDrawable circle = new ShapeDrawable(new OvalShape());
         circle.getPaint().setColor(Color.WHITE);
         Drawable mask = new InsetDrawable(circle, left, top, right, h - diameter - top);
-        setBackground(new RippleDrawable(ColorStateList.valueOf(RIPPLE), null, mask));
+        setBackground(new RippleDrawable(ColorStateList.valueOf(ContextCompat.getColor(getContext(), R.color.projects_gold_300_a12)), null, mask));
     }
 
     public boolean isSet() {

@@ -408,7 +408,7 @@ public final class CloudAutoFragment extends CloudScreen implements CloudService
         stateRow.setOrientation(LinearLayout.HORIZONTAL);
         stateRow.setGravity(Gravity.TOP);
         ImageView warn = new ImageView(c);
-        warn.setImageDrawable(CloudUi.tinted(c, R.drawable.projects_ic_warning, R.color.projects_gold_300, 15));
+        warn.setImageDrawable(CloudUi.tinted(c, R.drawable.projects_ic_warning, R.color.projects_caution_300, 15));
         warn.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         warn.setVisibility(View.GONE);
         LinearLayout.LayoutParams warnLp = new LinearLayout.LayoutParams(CloudUi.dp(c, 15), CloudUi.dp(c, 15));
@@ -682,7 +682,7 @@ public final class CloudAutoFragment extends CloudScreen implements CloudService
         String figures = Auto.count(c, tool.dur) + " / " + Auto.count(c, tool.max);
         mToolValue.setText(figures);
         float left = tool.left();
-        @ColorRes int tone = tool.dur <= keep ? R.color.projects_flare_400 : left <= 0.25f ? R.color.projects_gold_300 : R.color.projects_jade_400;
+        @ColorRes int tone = tool.dur <= keep ? R.color.projects_flare_400 : left <= 0.25f ? R.color.projects_caution_300 : R.color.projects_jade_400;
         mToolBar.set(left, CloudUi.color(c, tone), !first);
         box.setContentDescription(mToolTitle.getText() + ", " + getString(R.string.projects_auto_durability) + " " + figures);
         box.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);

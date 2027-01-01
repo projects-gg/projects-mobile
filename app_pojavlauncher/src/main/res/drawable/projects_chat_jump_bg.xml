@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- M20: "Yeni mesaj" above the composer while the player reads older messages: a raised pill. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33F6D58E">
+    android:color="@color/projects_gold_300_a20">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="999dp" />
             <solid android:color="@color/projects_obsidian_700" />
-            <stroke android:width="1dp" android:color="#66F6D58E" />
+            <stroke android:width="1dp" android:color="@color/projects_gold_300_a40" />
         </shape>
     </item>
 </ripple>

@@ -336,7 +336,7 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         if (notices == null) return;
         String key = "";
         int words = 0;
-        int tone = R.color.projects_gold_300;
+        int tone = R.color.projects_caution_300;
         if (a.host == null) {
             key = "nohost";
             words = R.string.projects_cloud_console_no_host;
@@ -367,7 +367,7 @@ public final class CloudInventoryFragment extends CloudScreen implements Invento
         Context ctx = ctx();
         if (offer != null && offer.paused()) {
             String m = offer.maintenance != null ? offer.maintenance.in(lang()) : null;
-            notices.addView(CloudUi.notice(ctx, R.drawable.projects_ic_clock, R.color.projects_gold_300,
+            notices.addView(CloudUi.notice(ctx, R.drawable.projects_ic_clock, R.color.projects_caution_300,
                     TextUtils.isEmpty(m) ? getString(R.string.projects_cloud_maintenance) : m));
         }
         if (words != 0) notices.addView(CloudUi.notice(ctx, R.drawable.projects_ic_warning_circle, tone, getString(words)));

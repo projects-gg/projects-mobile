@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Press feedback for plain rows (no backing of their own): a gold ripple inside rounded corners. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#1FF6D58E">
+    android:color="@color/projects_gold_300_a12">
     <item android:id="@android:id/mask">
         <shape android:shape="rectangle">
             <corners android:radius="10dp" />

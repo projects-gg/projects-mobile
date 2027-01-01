@@ -169,11 +169,12 @@ public final class ChamferDrawable extends Drawable {
         float cut = cut(context);
         float stroke = context.getResources().getDisplayMetrics().density;
         int gold = ContextCompat.getColor(context, R.color.projects_gold_300);
+        int held = ContextCompat.getColor(context, R.color.projects_gold_300_a14);
         StateListDrawable states = new StateListDrawable();
         states.addState(new int[]{-android.R.attr.state_enabled}, new ChamferDrawable(0, 0x1FF3EBDD, stroke, cut, padding));
         states.addState(new int[]{android.R.attr.state_activated, android.R.attr.state_focused},
-                new ChamferDrawable(0x24F6D58E, gold, 2 * stroke, cut, padding));
-        states.addState(new int[]{android.R.attr.state_activated}, new ChamferDrawable(0x24F6D58E, gold, 1.5f * stroke, cut, padding));
+                new ChamferDrawable(held, gold, 2 * stroke, cut, padding));
+        states.addState(new int[]{android.R.attr.state_activated}, new ChamferDrawable(held, gold, 1.5f * stroke, cut, padding));
         states.addState(new int[]{android.R.attr.state_pressed}, new ChamferDrawable(0x1AF3EBDD, 0x66F3EBDD, stroke, cut, padding));
         states.addState(new int[]{android.R.attr.state_focused}, new ChamferDrawable(0, gold, 2 * stroke, cut, padding));
         states.addState(new int[]{}, new ChamferDrawable(0, 0x47F3EBDD, stroke, cut, padding));

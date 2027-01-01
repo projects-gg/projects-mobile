@@ -797,7 +797,7 @@ public final class CloudUi {
 
     /** A real-state warning's mark: a small gold triangle before the (bone) words, design.md section 2; off clears it. */
     public static void warnMark(TextView words, boolean on) {
-        Drawable mark = on ? tinted(words.getContext(), R.drawable.projects_ic_warning, R.color.projects_gold_300, 15) : null;
+        Drawable mark = on ? tinted(words.getContext(), R.drawable.projects_ic_warning, R.color.projects_caution_300, 15) : null;
         words.setCompoundDrawablesRelative(mark, null, null, null);
         words.setCompoundDrawablePadding(dp(words.getContext(), 6));
     }

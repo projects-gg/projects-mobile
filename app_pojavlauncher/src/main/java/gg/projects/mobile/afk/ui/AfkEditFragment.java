@@ -270,7 +270,7 @@ public final class AfkEditFragment extends AfkScreen {
         TextView intro = CloudUi.note(c, getString(R.string.projects_afk_ui_login_intro));
         content.addView(intro);
         if (d.loginCommandsUnreadable) {
-            content.addView(CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_gold_300,
+            content.addView(CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_caution_300,
                     getString(R.string.projects_afk_ui_login_unreadable)));
         }
         LinearLayout commandsGroup = CloudUi.group(c);

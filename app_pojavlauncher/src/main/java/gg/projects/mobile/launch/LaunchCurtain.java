@@ -633,10 +633,16 @@ public final class LaunchCurtain extends FrameLayout implements Logger.eventLogL
         float cy = h / 2f - 8 * getResources().getDisplayMetrics().density - dp(24);
         float ember = Math.max(w, h) * 0.45f;
         mEmberPaint.setShader(new RadialGradient(cx, cy, ember,
-                new int[]{0x663F0A0A, 0x243F0A0A, 0x003F0A0A}, new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+                fading(R.color.projects_ember_900, 0x66, 0x24), new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
         float gold = dp(150);
         mGoldPaint.setShader(new RadialGradient(cx, cy, gold,
-                new int[]{0x2EE89A2C, 0x12E89A2C, 0x00E89A2C}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+                fading(R.color.projects_gold_500, 0x2E, 0x12), new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+    }
+
+    /** A colour at two strengths and then gone. */
+    private int[] fading(int color, int inner, int middle) {
+        int rgb = ContextCompat.getColor(getContext(), color) & 0x00FFFFFF;
+        return new int[]{inner << 24 | rgb, middle << 24 | rgb, rgb};
     }
 
     @Override

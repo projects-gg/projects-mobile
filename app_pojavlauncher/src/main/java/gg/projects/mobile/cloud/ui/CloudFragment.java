@@ -309,7 +309,7 @@ public final class CloudFragment extends CloudScreen {
         }
         if (offer != null && offer.paused()) {
             String words = offer.maintenance != null ? offer.maintenance.in(lang()) : null;
-            content.addView(CloudUi.notice(c, R.drawable.projects_ic_clock, R.color.projects_gold_300,
+            content.addView(CloudUi.notice(c, R.drawable.projects_ic_clock, R.color.projects_caution_300,
                     TextUtils.isEmpty(words) ? getString(R.string.projects_cloud_maintenance) : words));
         }
         CloudService.Load load = mService.load();

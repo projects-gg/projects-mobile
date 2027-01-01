@@ -90,7 +90,7 @@ public final class CloudNotifyFragment extends CloudScreen {
         LinearLayout content = clear();
         if (content == null) return;
         if (!osOn) {
-            content.addView(CloudUi.notice(c, R.drawable.projects_ic_bell_slash, R.color.projects_gold_300,
+            content.addView(CloudUi.notice(c, R.drawable.projects_ic_bell_slash, R.color.projects_caution_300,
                     getString(R.string.projects_social_notifications_off)));
             content.addView(CloudUi.textButton(c, getString(R.string.projects_cloud_notify_os_open), v -> openSystemSettings()),
                     new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));

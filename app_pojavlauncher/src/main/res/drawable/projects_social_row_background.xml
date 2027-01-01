@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- M19: the main menu's "Arkadaşlar" row: the card's surface with the gold press ripple. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#1FF6D58E">
+    android:color="@color/projects_gold_300_a12">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="10dp" />

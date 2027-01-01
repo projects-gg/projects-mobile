@@ -191,7 +191,7 @@ public final class PlusThreadFragment extends CloudScreen {
             return;
         }
         if (mFailed) {
-            mStrip.addView(CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_gold_300,
+            mStrip.addView(CloudUi.notice(c, R.drawable.projects_ic_warning_circle, R.color.projects_caution_300,
                     getString(R.string.projects_cloud_error_host_offline)));
             return;
         }
