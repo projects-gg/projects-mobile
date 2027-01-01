@@ -64,6 +64,8 @@ public final class GameConnect {
     private static volatile long sRequestedAt;
     private static final AtomicBoolean sOpened = new AtomicBoolean();
     private static boolean sHooked;
+    /** The exit screen opened for this game. */
+    private static volatile boolean sFailed;
     /** The game's activity the overdue question shows over. */
     private static WeakReference<Activity> sGame = new WeakReference<>(null);
     @Nullable
@@ -76,6 +78,7 @@ public final class GameConnect {
      */
     public static void gameStarting(Context context) {
         sGameStarted = true;
+        hookOnce(context.getApplicationContext());
         gg.projects.mobile.social.GameWhere.start();
         gg.projects.mobile.social.InGameSocial.start(context);
     }
@@ -203,7 +206,7 @@ public final class GameConnect {
             sPending = null;
             return;
         }
-        open(context.getApplicationContext(), "main returned");
+        ended(context.getApplicationContext(), "main returned");
     }
 
     /**
@@ -213,6 +216,7 @@ public final class GameConnect {
      */
     @Nullable
     public static String gameFailed() {
+        sFailed = true;
         ConnectTarget target = sPending;
         sPending = null;
         return target == null ? null : target.wire();
@@ -223,9 +227,24 @@ public final class GameConnect {
         sHooked = true;
         try {
             // Minecraft ends with System.exit: Pojav calls Android's, which runs these hooks.
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> open(app, "exit"), "ProjectsConnect"));
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> ended(app, "exit"), "ProjectsConnect"));
         } catch (IllegalStateException | SecurityException e) {
             Log.w(TAG, "no exit hook", e);
+        }
+    }
+
+    /** The game closed as it should: on to where "Bağlan" was going, or back to the launcher it was started from. */
+    private static void ended(Context app, String how) {
+        if (sPending != null) {
+            open(app, how);
+            return;
+        }
+        if (sFailed || !sOpened.compareAndSet(false, true)) return;
+        try {
+            // The launcher's own activity went as the game opened: without this the player is left on the phone's home screen.
+            GameQuit.openLauncher(app);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "launcher not opened", e);
         }
     }
 

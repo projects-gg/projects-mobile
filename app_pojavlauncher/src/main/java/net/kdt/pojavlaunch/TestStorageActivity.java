@@ -19,6 +19,8 @@ import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
 
 public class TestStorageActivity extends Activity {
     private final int REQUEST_STORAGE_REQUEST_CODE = 1;
+    /** Projects fork: on this activity's own intent once the launcher was opened from it. */
+    private static final String EXTRA_OPENED = "gg.projects.mobile.OPENED";
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -57,6 +59,12 @@ public class TestStorageActivity extends Activity {
     }
 
     private void exit() {
+        // Projects fork: the phone turns back from the game's landscape just as this opens, and a splash made again
+        // after its finish() gets no saved state: it would open a second launcher, asked to start the game once more.
+        if (getIntent().getBooleanExtra(EXTRA_OPENED, false)) {
+            finish();
+            return;
+        }
         if(!Tools.checkStorageRoot(this)) {
             startActivity(new Intent(this, MissingStorageActivity.class));
             return;
@@ -72,6 +80,7 @@ public class TestStorageActivity extends Activity {
         // Projects fork: "Tekrar başlat" after Sodium kept the game from starting.
         gg.projects.mobile.launch.ProjectsRelaunch.forward(getIntent(), intent);
         startActivity(intent);
+        getIntent().putExtra(EXTRA_OPENED, true);
         finish();
     }
 }
