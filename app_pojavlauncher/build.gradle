@@ -55,8 +55,8 @@ def getVersionName = {
 }
 
 // Projects fork: own version line. versionCode must grow with every published build.
-def projectsVersionCode = 38
-def projectsVersionName = "0.5.11"
+def projectsVersionCode = 39
+def projectsVersionName = "0.5.12"
 def getProjectsVersionName = {
     String commit = ""
     try {
