@@ -32,6 +32,11 @@ public final class LauncherConfig {
     JsonElement recommendedMinecraftVersionJson;
     @SerializedName("features")
     JsonElement featuresJson;
+    @SerializedName("theme")
+    JsonElement themeElement;
+
+    /** PHONE-061: {@code theme} as written (the season calendar), kept as text for the next start; null without one. */
+    public transient String themeJson;
 
     /**
      * M19: {@code features.friends} (the friends feature: Discord sign-in, friends, presence) and
@@ -221,6 +226,9 @@ public final class LauncherConfig {
         config.phoneAfkFeature = isTrue(features, "phoneAfk");
         config.socNextFeature = config.friendsFeature && isTrue(features, "socNext");
         config.skinsFeature = config.friendsFeature && isTrue(features, "skins");
+        config.themeJson = config.themeElement != null && config.themeElement.isJsonObject()
+                ? config.themeElement.toString() : null;
+        config.themeElement = null;
         config.eventsJson = null;
         config.newsFeedJson = null;
         config.recommendedMinecraftVersionJson = null;
