@@ -94,6 +94,7 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
         addPreferencesFromResource(R.xml.pref_main);
         setupNotificationRequestPreference();
         setupLanguagePreference();
+        setupSeasonPreference();
         setupTools();
         setupUpdates();
     }
@@ -162,6 +163,18 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
                 net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.mainProfileJson.profiles.get(current);
         if (profile == null) return new java.io.File(Tools.DIR_GAME_NEW);
         return Tools.getGameDirPath(profile);
+    }
+
+    /** PHONE-061: "Sezon Teması": the launcher changes its clothes at once when a season is on. */
+    private void setupSeasonPreference() {
+        requirePreference(gg.projects.mobile.season.Seasons.KEY_ON).setOnPreferenceChangeListener((preference, value) -> {
+            // After the preference has kept the new value.
+            requireView().post(() -> {
+                Activity activity = getActivity();
+                if (activity != null && gg.projects.mobile.season.Seasons.outdated(activity)) activity.recreate();
+            });
+            return true;
+        });
     }
 
     /** Projects fork: "Dil": "Otomatik (Türkçe)", "Türkçe", "English" (each language in its own words). */

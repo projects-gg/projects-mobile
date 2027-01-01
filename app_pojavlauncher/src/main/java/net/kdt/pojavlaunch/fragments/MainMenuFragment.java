@@ -51,6 +51,8 @@ public class MainMenuFragment extends Fragment implements gg.projects.mobile.ui.
                 if (mProjectsCard != null) mProjectsCard.onNotificationPermission(granted);
             });
 
+    private gg.projects.mobile.season.SeasonClock mSeasonClock;
+
     public MainMenuFragment(){
         super(R.layout.fragment_launcher);
     }
@@ -112,6 +114,7 @@ public class MainMenuFragment extends Fragment implements gg.projects.mobile.ui.
         }
 
         mProjectsCard = new ProjectsHomeCard(this, view, mVersionSpinner, mPlayButton, mNotificationPermission);
+        mSeasonClock = new gg.projects.mobile.season.SeasonClock(requireActivity());
         // Projects fork (M19): the "Arkadaşlar" row (friends on Projects, a crew call, an invite).
         mSocialRow = new gg.projects.mobile.social.ui.SocialHomeRow(this, view);
         mCloudRow = new gg.projects.mobile.cloud.ui.CloudHomeRow(this, view);
@@ -161,6 +164,7 @@ public class MainMenuFragment extends Fragment implements gg.projects.mobile.ui.
         mSocialRow.onResume();
         mCloudRow.onResume();
         mAfkRow.onResume();
+        mSeasonClock.start();
         gameDeath();
     }
 
@@ -183,5 +187,6 @@ public class MainMenuFragment extends Fragment implements gg.projects.mobile.ui.
         mSocialRow.onPause();
         mCloudRow.onPause();
         mAfkRow.onPause();
+        mSeasonClock.stop();
     }
 }

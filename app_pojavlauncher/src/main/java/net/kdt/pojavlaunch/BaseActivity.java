@@ -11,7 +11,9 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(LocaleUtils.setLocale(newBase));
+        Context base = LocaleUtils.setLocale(newBase);
+        super.attachBaseContext(base);
+        gg.projects.mobile.season.Seasons.dress(this, base);
     }
 
     @Override

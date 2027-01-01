@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PHONE-061: the season's look, in the desktop's words (locales tr-season, en-season). -->
+<resources>
+    <string name="projects_season_title">Season Theme</string>
+    <string name="projects_season_summary">The look changes on holidays and special days.</string>
+</resources>

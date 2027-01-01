@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sacrifice: the desktop's season skin (packages/ui/src/seasons.css), worn through gg.projects.mobile.season.Seasons.
+     The qualifier is no network: it is how one context gets a season's colours. Status colours never change. -->
+<resources>
+    <color name="projects_obsidian_950">#060911</color>
+    <color name="projects_obsidian_900">#0B111E</color>
+    <color name="projects_obsidian_850">#0F1727</color>
+    <color name="projects_obsidian_800">#151F35</color>
+    <color name="projects_obsidian_700">#1E2D4C</color>
+    <color name="projects_obsidian_600">#314873</color>
+    <color name="projects_gold_200">#EDF3FF</color>
+    <color name="projects_gold_300">#C5D7FB</color>
+    <color name="projects_gold_400">#94B4F4</color>
+    <color name="projects_gold_500">#618CE4</color>
+    <color name="projects_gold_600">#4D79D4</color>
+    <color name="projects_gold_700">#203C7C</color>
+    <color name="projects_ember_950">#03091C</color>
+    <color name="projects_ember_900">#0E204C</color>
+    <color name="projects_on_gold">#040F2A</color>
+    <color name="projects_chat_mine">#1F3055</color>
+    <color name="projects_chat_mine_edge">#2A4274</color>
+    <color name="projects_chat_theirs">#18233B</color>
+    <color name="projects_scrim_light">#66060911</color>
+    <color name="projects_ripple">#29C5D7FB</color>
+    <color name="projects_ripple_strong">#3DC5D7FB</color>
+    <color name="projects_gold_300_a10">#1AC5D7FB</color>
+    <color name="projects_gold_300_a12">#1FC5D7FB</color>
+    <color name="projects_gold_300_a14">#24C5D7FB</color>
+    <color name="projects_gold_300_a20">#33C5D7FB</color>
+    <color name="projects_gold_300_a30">#4DC5D7FB</color>
+    <color name="projects_gold_300_a40">#66C5D7FB</color>
+    <color name="projects_gold_400_a40">#6694B4F4</color>
+    <color name="projects_gold_400_a60">#9994B4F4</color>
+    <color name="projects_gold_500_a7">#12618CE4</color>
+    <color name="projects_gold_500_a12">#1F618CE4</color>
+    <color name="projects_gold_500_a15">#26618CE4</color>
+    <color name="projects_gold_500_a20">#33618CE4</color>
+    <color name="projects_gold_500_a24">#3D618CE4</color>
+    <color name="projects_gold_500_a70">#B3618CE4</color>
+    <color name="projects_obsidian_900_a60">#990B111E</color>
+    <color name="projects_obsidian_900_a96">#F50B111E</color>
+    <color name="projects_obsidian_700_a50">#801E2D4C</color>
+</resources>

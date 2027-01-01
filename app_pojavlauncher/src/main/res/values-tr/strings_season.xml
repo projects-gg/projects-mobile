@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PHONE-061: the season's look, in the desktop's words (locales tr-season, en-season). -->
+<resources>
+    <string name="projects_season_title">Sezon Teması</string>
+    <string name="projects_season_summary">Bayramlarda ve özel günlerde görünüm değişir.</string>
+</resources>

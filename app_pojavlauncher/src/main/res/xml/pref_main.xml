@@ -66,6 +66,16 @@
         android:icon="@drawable/projects_pref_translate"
         />
 
+    <!-- PHONE-061: the season's colours and key art on holidays and special days (gg.projects.mobile.season). -->
+    <androidx.preference.SwitchPreferenceCompat
+        android:key="projects_season_theme"
+        app:singleLineTitle="false"
+        android:title="@string/projects_season_title"
+        android:summary="@string/projects_season_summary"
+        android:defaultValue="true"
+        android:icon="@drawable/projects_pref_season"
+        />
+
     <!-- Projects fork (M14): touch feedback the player feels on presses, switches and sliders
          (gg.projects.mobile.ui.Haptics); Android's own touch feedback setting applies as well. -->
     <androidx.preference.SwitchPreferenceCompat
