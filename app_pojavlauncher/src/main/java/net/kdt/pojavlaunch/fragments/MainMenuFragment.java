@@ -125,6 +125,7 @@ public class MainMenuFragment extends Fragment implements gg.projects.mobile.ui.
             if (connect.projects) gg.projects.mobile.ui.ProjectsHomeCard.requestJoin();
             else gg.projects.mobile.ui.ProjectsHomeCard.requestServer(connect);
         } else if (gg.projects.mobile.launch.ProjectsRelaunch.take(requireActivity())) view.postDelayed(() -> startAgain(40), 500);
+        else if (gg.projects.mobile.launch.ProjectsRelaunch.takeMods(requireActivity())) view.post(() -> { if (isAdded()) mProjectsCard.openMods(); });
 
 
 
@@ -160,6 +161,19 @@ public class MainMenuFragment extends Fragment implements gg.projects.mobile.ui.
         mSocialRow.onResume();
         mCloudRow.onResume();
         mAfkRow.onResume();
+        gameDeath();
+    }
+
+    /** PHONE-061: a game the phone took away (its memory) left no exit screen: said here, once. */
+    private void gameDeath() {
+        final android.content.Context app = requireContext().getApplicationContext();
+        net.kdt.pojavlaunch.PojavApplication.sExecutorService.execute(() -> {
+            final gg.projects.mobile.launch.EndInspector.Ending ending = gg.projects.mobile.launch.GameDeath.look(app);
+            if (ending == null) return;
+            runOnUiThread(() -> {
+                if (isAdded() && isResumed()) gg.projects.mobile.launch.EndSteps.show(requireActivity(), ending, null);
+            });
+        });
     }
 
     @Override

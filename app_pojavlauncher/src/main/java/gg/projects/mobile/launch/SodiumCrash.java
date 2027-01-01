@@ -72,7 +72,7 @@ public final class SodiumCrash {
     static final long STARTUP_LIMIT_MS = 15 * 60_000;
     private static final Pattern TIME = Pattern.compile("^\\[(\\d{2}):(\\d{2}):(\\d{2})\\]", Pattern.MULTILINE);
 
-    private static final String CRASH_REPORT_START = "---- Minecraft Crash Report ----";
+    static final String CRASH_REPORT_START = "---- Minecraft Crash Report ----";
     private static final String FATAL_ERROR = "A fatal error has been detected by the Java Runtime Environment";
     /** Lines at the end of the log searched for the error that ended the game. */
     private static final int LAST_ERROR_LINES = 400;
@@ -91,15 +91,10 @@ public final class SodiumCrash {
         String report = crashReport != null ? crashReport : crashReportIn(text);
         if (report != null) return failurePart(report) ? Verdict.SODIUM : Verdict.NONE;
 
-        boolean fatal = fatalReport != null || text.contains(FATAL_ERROR);
-        if (fatal) {
-            String fatalText = fatalReport != null ? fatalReport : text.substring(text.lastIndexOf(FATAL_ERROR));
-            if (CODE.matcher(javaFrames(fatalText)).find()) return Verdict.SODIUM;
-            String problematic = problematicFrame(fatalText);
-            if (GRAPHICS_LIBRARY.matcher(problematic).find() || RENDER_FRAMES.matcher(javaFrames(fatalText)).find()) {
-                return Verdict.RENDERER_WITH_SODIUM;
-            }
-            return Verdict.NONE;
+        String fatal = fatalReport != null ? fatalReport : fatalIn(text);
+        if (fatal != null) {
+            if (CODE.matcher(javaFrames(fatal)).find()) return Verdict.SODIUM;
+            return inGraphics(fatal) ? Verdict.RENDERER_WITH_SODIUM : Verdict.NONE;
         }
         return lastErrorIsSodium(text) ? Verdict.SODIUM : Verdict.NONE;
     }
@@ -170,13 +165,41 @@ public final class SodiumCrash {
      * details, which list every mod) names the family.
      */
     static boolean failurePart(String report) {
-        int details = report.indexOf("-- System Details --");
-        String failure = details < 0 ? report : report.substring(0, details);
+        String failure = failureOf(report);
         return SUSPECTED.matcher(failure).find() || CODE.matcher(failure).find() || MIXINS.matcher(failure).find();
+    }
+
+    /** What a crash report says about the failure: everything before the system details. */
+    static String failureOf(String report) {
+        int details = report.indexOf("-- System Details --");
+        return details < 0 ? report : report.substring(0, details);
+    }
+
+    /** The JVM's fatal error printed into the log, if there is one. */
+    static String fatalIn(String log) {
+        int at = log.lastIndexOf(FATAL_ERROR);
+        return at < 0 ? null : log.substring(at);
+    }
+
+    /** A native crash inside the renderer, the graphics driver or the game's drawing. */
+    static boolean inGraphics(String fatal) {
+        return GRAPHICS_LIBRARY.matcher(problematicFrame(fatal)).find() || RENDER_FRAMES.matcher(javaFrames(fatal)).find();
     }
 
     /** The error that ended the game: the last exception (with its causes) near the end of the log. */
     static boolean lastErrorIsSodium(String log) {
+        String block = lastErrorBlock(log);
+        if (block != null) return CODE.matcher(block).find() || MIXINS.matcher(block).find();
+        // No stack trace: a loader or mixin error line may still name the family.
+        String[] lines = log.split("\r?\n", -1);
+        for (int i = Math.max(0, lines.length - LAST_ERROR_LINES); i < lines.length; i++) {
+            if (isErrorLine(lines[i]) && MIXINS.matcher(lines[i]).find()) return true;
+        }
+        return false;
+    }
+
+    /** The last stack trace near the end of the log with its message and causes, or null when there is none. */
+    static String lastErrorBlock(String log) {
         String[] lines = log.split("\r?\n", -1);
         int from = Math.max(0, lines.length - LAST_ERROR_LINES);
         // Walk back to the last stack trace and take the whole block with its message line.
@@ -187,11 +210,7 @@ public final class SodiumCrash {
                 break;
             }
         }
-        if (end < 0) {
-            // No stack trace: a loader or mixin error line may still name the family.
-            for (int i = from; i < lines.length; i++) if (isErrorLine(lines[i]) && MIXINS.matcher(lines[i]).find()) return true;
-            return false;
-        }
+        if (end < 0) return null;
         int start = end;
         while (start > from && (isFrame(lines[start - 1]) || lines[start - 1].trim().startsWith("Caused by:")
                 || lines[start - 1].trim().startsWith("..."))) {
@@ -203,8 +222,7 @@ public final class SodiumCrash {
         for (int i = 0; i < 3 && start > from && isErrorLogLine(lines[start - 1]); i++) start--;
         StringBuilder block = new StringBuilder();
         for (int i = start; i <= end; i++) block.append(lines[i]).append('\n');
-        String text = block.toString();
-        return CODE.matcher(text).find() || MIXINS.matcher(text).find();
+        return block.toString();
     }
 
     private static boolean isFrame(String line) {

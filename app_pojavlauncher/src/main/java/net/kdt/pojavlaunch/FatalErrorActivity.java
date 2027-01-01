@@ -26,20 +26,18 @@ public class FatalErrorActivity extends AppCompatActivity {
 			finish();
 			return;
 		}
-		boolean storageAllow = extras.getBoolean("storageAllow", false);
 		Throwable throwable = (Throwable) extras.getSerializable("throwable");
 		final String stackTrace = throwable != null ? Tools.printToString(throwable) : "<null>";
-		String strSavePath = extras.getString("savePath");
-		String errHeader = storageAllow ?
-			"Crash stack trace saved to " + strSavePath + "." :
-			"Storage permission is required to save crash stack trace!";
-		
+		// Projects fork: one sentence and what the player can do; upstream filled the screen with the stack trace,
+		// which "Kaydı Kopyalayın" still takes along (latestcrash.txt holds it too).
 		new AlertDialog.Builder(this)
-			.setTitle(R.string.error_fatal)
-			.setMessage(errHeader + "\n\n" + stackTrace)
-			.setPositiveButton(android.R.string.ok, (p1, p2) -> finish())
-			.setNegativeButton(R.string.global_restart, (p1, p2) -> startActivity(new Intent(FatalErrorActivity.this, LauncherActivity.class)))
-			.setNeutralButton(android.R.string.copy, (p1, p2) -> {
+			.setMessage(R.string.projects_app_closed)
+			.setPositiveButton(R.string.projects_app_open_again, (p1, p2) -> {
+				startActivity(new Intent(FatalErrorActivity.this, LauncherActivity.class));
+				finish();
+			})
+			.setNegativeButton(R.string.projects_close, (p1, p2) -> finish())
+			.setNeutralButton(R.string.projects_app_copy_log, (p1, p2) -> {
 				ClipboardManager mgr = (ClipboardManager) FatalErrorActivity.this.getSystemService(CLIPBOARD_SERVICE);
 				mgr.setPrimaryClip(ClipData.newPlainText("error", stackTrace));
 

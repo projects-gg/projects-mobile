@@ -14,6 +14,10 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import gg.projects.mobile.launch.ConnectTarget;
+import gg.projects.mobile.launch.EndInspector;
+import gg.projects.mobile.launch.EndSteps;
+import gg.projects.mobile.launch.GameEnd;
 import gg.projects.mobile.launch.GameQuit;
 import gg.projects.mobile.launch.ProjectsRelaunch;
 import gg.projects.mobile.launch.SodiumFallback;
@@ -22,6 +26,11 @@ import gg.projects.mobile.launch.SodiumFallback;
 public class ExitActivity extends AppCompatActivity {
     /** Projects fork: the game process may still be writing its last log lines when this opens. */
     private static final long SETTLE_MS = 400;
+    /** Projects fork: the server "Bağlan" closed the game for ({@link ConnectTarget#wire()}). */
+    private static final String EXTRA_CONNECT = "connect";
+
+    @Nullable
+    private EndInspector.Ending mEnding;
 
     /** Projects fork: in the app's language on Android 12 and older too (13+ has the app locale). */
     @Override
@@ -44,35 +53,55 @@ public class ExitActivity extends AppCompatActivity {
         }
         // Projects fork: when Sodium kept the game from starting, it is switched off and the player
         // is told in one line, with "start again" (upstream offered to delete it before every start).
-        // Otherwise a short, code-free message replaces upstream's exit code and log file name.
+        // Otherwise one short, code-free sentence and the step that helps replace upstream's exit code and
+        // log file name (gg.projects.mobile.launch.GameEnd).
         final int exitCode = code;
         final boolean signal = isSignal;
+        final String connect = extras == null ? null : extras.getString(EXTRA_CONNECT);
         final Context app = getApplicationContext();
+        // The activity made again (the phone's theme or language changed under it) keeps what it found.
+        mEnding = (EndInspector.Ending) getLastCustomNonConfigurationInstance();
+        if (mEnding != null) {
+            show(mEnding);
+            return;
+        }
         new Handler(Looper.getMainLooper()).postDelayed(() -> PojavApplication.sExecutorService.execute(() -> {
-            SodiumFallback.Result result;
+            EndInspector.Ending found;
             try {
-                result = SodiumFallback.inspect(app, exitCode, signal);
+                found = EndInspector.inspect(app, exitCode, signal);
             } catch (RuntimeException e) {
                 Log.w("ExitActivity", "exit not inspected", e);
-                result = null;
+                found = null;
             }
-            final SodiumFallback.Result finalResult = result;
-            // The player quit and something failed while the game closed: back to the launcher, no message.
-            final boolean quit = (result == null || result.outcome == SodiumFallback.Outcome.NONE) && GameQuit.failedAfterQuit();
+            final EndInspector.Ending ending = found;
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
-                if (quit) {
+                mEnding = ending;
+                if (ending != null && ending.sodium.outcome == SodiumFallback.Outcome.NONE && ending.step == GameEnd.Step.LAUNCHER) {
+                    // The player quit and the game failed, or took too long, while it closed: no message.
                     Log.i("ExitActivity", "game exit " + exitCode + " after the player quit: no message");
-                    GameQuit.openLauncher(app);
+                    ConnectTarget target = ConnectTarget.read(connect);
+                    if (target != null) ProjectsRelaunch.startConnect(app, target);
+                    else GameQuit.openLauncher(app);
                     finish();
                 } else {
-                    show(finalResult);
+                    show(ending);
                 }
             });
         }), SETTLE_MS);
     }
 
-    private void show(@Nullable SodiumFallback.Result result) {
+    @Override
+    public Object onRetainCustomNonConfigurationInstance() {
+        return mEnding;
+    }
+
+    private void show(@Nullable EndInspector.Ending ending) {
+        SodiumFallback.Result result = ending == null ? null : ending.sodium;
+        if (ending != null && result.outcome == SodiumFallback.Outcome.NONE) {
+            EndSteps.show(this, ending, dialog -> finish());
+            return;
+        }
         AlertDialog.Builder builder = new AlertDialog.Builder(this)
                 .setOnDismissListener(dialog -> ExitActivity.this.finish());
         if (result != null && result.outcome == SodiumFallback.Outcome.PROJECTS) {
@@ -100,8 +129,10 @@ public class ExitActivity extends AppCompatActivity {
 
     public static void showExitMessage(Context ctx, int code, boolean isSignal) {
         // Projects fork (FIX2): a game that failed while closing for "Bağlan" is not followed by a start.
-        gg.projects.mobile.launch.GameConnect.gameFailed();
+        // One that only closed too slowly goes on into the server it was closed for.
+        String connect = gg.projects.mobile.launch.GameConnect.gameFailed();
         Intent i = new Intent(ctx,ExitActivity.class);
+        if (connect != null) i.putExtra(EXTRA_CONNECT, connect);
         i.putExtra("code",code);
         i.putExtra("isSignal", isSignal);
         i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);

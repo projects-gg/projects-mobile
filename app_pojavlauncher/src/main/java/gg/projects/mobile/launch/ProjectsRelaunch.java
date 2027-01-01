@@ -24,6 +24,24 @@ public final class ProjectsRelaunch {
     /** FIX2: where the relaunch connects ({@link ConnectTarget#wire()}). */
     public static final String EXTRA_CONNECT = "gg.projects.mobile.RELAUNCH_CONNECT";
 
+    /** PHONE-061: the mods screen, where a mod of the pack that stopped the game is switched off. */
+    public static final String EXTRA_MODS = "gg.projects.mobile.OPEN_MODS";
+
+    /** Opens the launcher on the mods screen. */
+    public static void startMods(Context context) {
+        context.startActivity(new Intent(context, TestStorageActivity.class)
+                .putExtra(EXTRA_MODS, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+    }
+
+    /** True once for an activity opened for the mods screen. */
+    public static boolean takeMods(Activity activity) {
+        Intent intent = activity.getIntent();
+        if (intent == null || !intent.getBooleanExtra(EXTRA_MODS, false)) return false;
+        intent.removeExtra(EXTRA_MODS);
+        return true;
+    }
+
     /** Opens the launcher with the request to start again. */
     public static void start(Context context) {
         Intent intent = new Intent(context, TestStorageActivity.class)
@@ -43,6 +61,7 @@ public final class ProjectsRelaunch {
 
     /** Carries the request from the splash screen's intent to the launcher's. */
     public static void forward(Intent from, Intent to) {
+        if (from != null && from.getBooleanExtra(EXTRA_MODS, false)) to.putExtra(EXTRA_MODS, true);
         if (from != null && from.getBooleanExtra(EXTRA, false)) {
             to.putExtra(EXTRA, true);
             String connect = from.getStringExtra(EXTRA_CONNECT);

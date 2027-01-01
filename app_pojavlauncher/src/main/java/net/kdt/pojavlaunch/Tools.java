@@ -1389,6 +1389,7 @@ public final class Tools {
     }
 
     public static void fullyExit() {
+        gg.projects.mobile.launch.GameDeath.leaving();
         android.os.Process.killProcess(android.os.Process.myPid());
     }
 

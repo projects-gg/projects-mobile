@@ -191,6 +191,7 @@ public final class ProjectsLaunchHook {
      * the game starts, after the renderer was picked.
      */
     public static void recordLaunch(Context context, MinecraftProfile profile, String versionId) {
+        GameDeath.gameStarting(context);
         try {
             // SOC9: friends see the Minecraft version this game runs: a loader version's vanilla id, never its name.
             gg.projects.mobile.social.GameWhere.setVersion(
@@ -205,6 +206,7 @@ public final class ProjectsLaunchHook {
             LaunchRecord record = new LaunchRecord(profileKey, gameDir.getAbsolutePath(), Tools.LOCAL_RENDERER,
                     versionId, sodium, System.currentTimeMillis());
             record.profileRenderer = profile.pojavRendererName;
+            record.afterGoodEnd = LaunchRecord.read(context) != null;
             record.write(context);
             if (!sodium.isEmpty()) Log.i(TAG, "Sodium installed (" + sodium.size() + " jars), renderer " + Tools.LOCAL_RENDERER);
         } catch (RuntimeException | IOException e) {

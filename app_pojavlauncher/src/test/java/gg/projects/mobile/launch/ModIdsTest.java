@@ -56,6 +56,45 @@ public class ModIdsTest {
     }
 
     @Test
+    public void aModGoesOffUnlessAnotherNeedsItOrThePackPutsItBack() {
+        Map<String, ModIds.Info> jars = new LinkedHashMap<>();
+        jars.put("litematica.jar", json("{\"id\":\"litematica\",\"name\":\"Litematica\",\"depends\":{\"malilib\":\"*\"}}"));
+        jars.put("malilib.jar", json("{\"id\":\"malilib\",\"name\":\"MaLiLib\"}"));
+        jars.put("zoom.jar", toml("[[mods]]\nmodId=\"wi-zoom\"\ndisplayName=\"WI Zoom\"\n"));
+        java.util.Set<String> none = new HashSet<>();
+
+        ModIds.TurnOff off = ModIds.turnOff(jars, none, Arrays.asList("litematica"));
+        assertEquals(new HashSet<>(Arrays.asList("litematica.jar")), off.jars);
+        assertEquals("Litematica", off.names.get("litematica"));
+
+        off = ModIds.turnOff(jars, none, Arrays.asList("malilib"));
+        assertTrue("Litematica stays on and needs it", off.jars.isEmpty() && off.needed);
+        assertEquals("both go together", 2, ModIds.turnOff(jars, none, Arrays.asList("malilib", "litematica")).jars.size());
+
+        // A mixin handler's name writes "-" as "_".
+        off = ModIds.turnOff(jars, none, Arrays.asList("wi_zoom"));
+        assertEquals(new HashSet<>(Arrays.asList("zoom.jar")), off.jars);
+        assertEquals("WI Zoom", off.names.get("wi_zoom"));
+
+        off = ModIds.turnOff(jars, new HashSet<>(Arrays.asList("zoom.jar")), Arrays.asList("wi-zoom"));
+        assertTrue(off.jars.isEmpty() && off.managed && !off.needed);
+        assertTrue("a mod nobody has", ModIds.turnOff(jars, none, Arrays.asList("gone")).jars.isEmpty());
+    }
+
+    @Test
+    public void theModOfAClass() throws Exception {
+        File mods = tmp.newFolder("classes");
+        try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(new File(mods, "example.jar")))) {
+            zip.putNextEntry(new ZipEntry("fabric.mod.json"));
+            zip.write("{\"id\":\"example\"}".getBytes(StandardCharsets.UTF_8));
+            zip.putNextEntry(new ZipEntry("com/example/Mod.class"));
+        }
+        Map<String, ModIds.Info> jars = ModIds.folder(mods);
+        assertEquals("example", ModIds.idOfClass(mods, jars, Arrays.asList("dev.other.Lib", "com.example.Mod")));
+        assertEquals(null, ModIds.idOfClass(mods, jars, Arrays.asList("dev.other.Lib")));
+    }
+
+    @Test
     public void theFamilyIsSodiumItsForksIrisAndWhatNeedsThem() {
         Map<String, ModIds.Info> jars = new LinkedHashMap<>();
         jars.put("sodium-fabric.jar", json("{\"id\":\"sodium\"}"));

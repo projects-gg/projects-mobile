@@ -34,10 +34,10 @@ public final class SodiumFallback {
 
     private static final String TAG = "SodiumFallback";
     /** The end of the game log that is read; the error that ended the game is near the end. */
-    private static final int LOG_TAIL_BYTES = 768 * 1024;
+    static final int LOG_TAIL_BYTES = 768 * 1024;
     private static final int REPORT_BYTES = 512 * 1024;
     /** A record older than this is not the start that just ended. */
-    private static final long MAX_RECORD_AGE_MS = 12L * 60 * 60 * 1000;
+    static final long MAX_RECORD_AGE_MS = 12L * 60 * 60 * 1000;
 
     public enum Outcome {
         /** Nothing to do: show the game's exit as before. */
@@ -77,11 +77,9 @@ public final class SodiumFallback {
         return names;
     }
 
-    /** Looks at the start that just ended with an error (exit {@code code}); runs once per start. */
+    /** Looks at the start that just ended with an error (exit {@code code}); {@code record} is what was started. */
     @WorkerThread
-    public static Result inspect(Context context, int code, boolean signal) {
-        LaunchRecord record = LaunchRecord.read(context);
-        LaunchRecord.consume(context);
+    static Result inspect(Context context, @Nullable LaunchRecord record, int code, boolean signal) {
         if (record == null || record.sodiumJars.isEmpty()) return new Result(Outcome.NONE, null);
         long age = System.currentTimeMillis() - record.startedAt;
         if (age < 0 || age > MAX_RECORD_AGE_MS) return new Result(Outcome.NONE, null);

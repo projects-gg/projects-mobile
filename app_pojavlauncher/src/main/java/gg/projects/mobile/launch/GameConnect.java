@@ -206,9 +206,16 @@ public final class GameConnect {
         open(context.getApplicationContext(), "main returned");
     }
 
-    /** The exit screen opens for a game that failed: it is not followed by a start. */
-    public static void gameFailed() {
+    /**
+     * The exit screen opens for a game that failed: no start follows it from here. Returns where "Bağlan" was going
+     * ({@link ConnectTarget#wire()}), or null: a game that only closed too slowly (Minecraft ends itself after 15
+     * seconds) still goes there, which the exit screen decides.
+     */
+    @Nullable
+    public static String gameFailed() {
+        ConnectTarget target = sPending;
         sPending = null;
+        return target == null ? null : target.wire();
     }
 
     private static synchronized void hookOnce(final Context app) {

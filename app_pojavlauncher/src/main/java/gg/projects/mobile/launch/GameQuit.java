@@ -4,12 +4,9 @@ import android.content.Context;
 import android.content.Intent;
 
 import androidx.annotation.Nullable;
-import androidx.annotation.WorkerThread;
 
 import net.kdt.pojavlaunch.TestStorageActivity;
-import net.kdt.pojavlaunch.Tools;
 
-import java.io.File;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -21,7 +18,6 @@ import java.util.regex.Pattern;
 public final class GameQuit {
     private GameQuit() {}
 
-    private static final int LOG_TAIL_BYTES = 768 * 1024;
     /** What the client logs as it begins its normal shutdown ({@code Minecraft.stop}); a crash never gets there. */
     private static final Pattern STOPPING = Pattern.compile(
             "^(?:\\[[^\\]]*\\] )?\\[(?:Render thread|Client thread|main)/INFO\\](?: \\[[^\\]]*\\])?: Stopping!\\s*$", Pattern.MULTILINE);
@@ -30,29 +26,31 @@ public final class GameQuit {
             "^(?:\\[[^\\]]*\\] )?\\[Server thread/INFO\\](?: \\[[^\\]]*\\])?: (?:Stopping server|Saving worlds)\\s*$", Pattern.MULTILINE);
     /** ... and is on disk once this is logged (1.16 and newer). */
     private static final String SAVED = "All dimensions are saved";
-    private static final String CRASH_SAVED = "Crash report saved to: #@!@#";
 
-    /** The game that just ended had been played, and failed only while it was closing. */
-    @WorkerThread
-    public static boolean failedAfterQuit() {
-        if (Tools.DIR_GAME_HOME == null) return false;
-        File file = new File(Tools.DIR_GAME_HOME, "latestlog.txt");
-        String log = SodiumFallback.tail(file, LOG_TAIL_BYTES);
-        return failedAfterQuit(log) && (file.length() > LOG_TAIL_BYTES || SodiumCrash.soundWasUp(log));
+    /** How far the game got with closing before it ended. */
+    enum Close {
+        /** It was not closing, or a crash made it close. */
+        NONE,
+        /** It was closing and its world's save had not finished. */
+        SAVE_CUT,
+        /** It was closing with nothing left to save. */
+        SAVED
     }
 
     /**
-     * The log shows the game's normal shutdown, no crash report saved before it, and no world save left
-     * unfinished (a version that does not log the save's end counts as unfinished).
+     * The log shows the game's normal shutdown and no crash before it; {@link Close#SAVED} with no world save left
+     * unfinished (a version that does not log the save's end counts as unfinished). Minecraft's report about its own
+     * slow close ("Client shutdown", 15 seconds after the quit; since 26.2 it then exits with -8) is no crash, also
+     * when it comes before the shutdown's first line: for "Bağlan" the clock starts as the window is asked to close.
      */
-    static boolean failedAfterQuit(@Nullable String log) {
-        if (log == null) return false;
+    static Close close(@Nullable String log) {
+        if (log == null) return Close.NONE;
         int stopping = last(STOPPING, log);
-        if (stopping < 0) return false;
-        int crash = log.indexOf(CRASH_SAVED);
-        if (crash >= 0 && crash < stopping) return false;
+        if (stopping < 0) return Close.NONE;
+        int crash = GameEnd.firstCrash(log);
+        if (crash >= 0 && crash < stopping) return Close.NONE;
         int save = last(SAVE_STARTED, log);
-        return save < 0 || log.indexOf(SAVED, save) >= 0;
+        return save < 0 || log.indexOf(SAVED, save) >= 0 ? Close.SAVED : Close.SAVE_CUT;
     }
 
     private static int last(Pattern pattern, String log) {

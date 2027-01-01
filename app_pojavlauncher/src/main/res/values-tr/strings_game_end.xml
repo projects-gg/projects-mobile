@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PHONE-061: the exit screen's sentences and buttons, one per way a game can end (gg.projects.mobile.launch.GameEnd). -->
+<resources>
+    <string name="projects_end_save_cut">Oyun dünyanızı kaydederken kapandı. Son değişiklikler kaybolmuş olabilir.</string>
+    <string name="projects_end_heap">Oyuna ayrılan bellek yetmedi.</string>
+    <string name="projects_end_heap_most">Oyunun belleği yetmedi. Daha az modla ya da daha kısa görüş mesafesiyle deneyin.</string>
+    <string name="projects_end_memory">Telefonun belleği oyuna yetmedi.</string>
+    <string name="projects_end_memory_apps">Telefonun belleği oyuna yetmedi. Açık uygulamaları kapatıp deneyin.</string>
+    <string name="projects_end_killed">Telefon, belleği yetmediği için oyunu kapattı. Açık uygulamaları kapatıp deneyin.</string>
+    <string name="projects_end_disk">Telefonda yer kalmadığı için oyun kapandı.</string>
+    <string name="projects_end_args">Oyun, eklediğiniz JVM argümanlarıyla açılmadı.</string>
+    <string name="projects_end_java">Bir mod daha yeni bir Java sürümü istiyor.</string>
+    <string name="projects_end_renderer">Oyun, seçtiğiniz işleyiciyle çalışmadı.</string>
+    <string name="projects_end_mod_missing">\"%1$s\" modu, \"%2$s\" modu olmadan açılmıyor.</string>
+    <string name="projects_end_mod_wrong">\"%1$s\" modu bu sürümle çalışmıyor.</string>
+    <string name="projects_end_mod_clash">\"%1$s\" ve \"%2$s\" modları birlikte çalışmıyor.</string>
+    <string name="projects_end_mod_failed">Oyunu \"%1$s\" modu durdurdu.</string>
+    <string name="projects_end_mod_maybe">Oyunu \"%1$s\" modu durduruyor olabilir.</string>
+    <string name="projects_end_mods_two">Oyunu \"%1$s\" ve \"%2$s\" modları durdurdu.</string>
+    <string name="projects_end_mods_more">Oyunu \"%1$s\", \"%2$s\" ve %3$d mod daha durdurdu.</string>
+    <string name="projects_end_again">Oyun yine kapandı. Sürerse kaydı Discord sunucumuzda paylaşın.</string>
+    <string name="projects_end_do_mod_off">Bu Modu Kapatıp Başlatın</string>
+    <string name="projects_end_do_mods_off">Bu Modları Kapatıp Başlatın</string>
+    <string name="projects_end_do_mods">Modları Açın</string>
+    <string name="projects_end_do_memory_more">Belleği Artırıp Başlatın</string>
+    <string name="projects_end_do_memory_less">Belleği Düşürüp Başlatın</string>
+    <string name="projects_end_do_args">Argümanları Silip Başlatın</string>
+    <string name="projects_end_do_java">Yeni Java ile Başlatın</string>
+    <string name="projects_end_do_renderer">Varsayılanla Başlatın</string>
+    <string name="projects_end_do_storage">Depolamayı Açın</string>
+    <string name="projects_app_closed">Uygulama beklenmedik şekilde kapandı.</string>
+    <string name="projects_app_open_again">Tekrar Açın</string>
+    <string name="projects_app_copy_log">Kaydı Kopyalayın</string>
+</resources>

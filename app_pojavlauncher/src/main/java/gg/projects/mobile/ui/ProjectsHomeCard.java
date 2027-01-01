@@ -1293,7 +1293,7 @@ public final class ProjectsHomeCard implements ProjectsContent.Listener, Project
         Tools.swapFragment(mFragment.requireActivity(), ProjectsNewsFragment.class, ProjectsNewsFragment.TAG, null);
     }
 
-    private void openMods() {
+    public void openMods() {
         Tools.swapFragment(mFragment.requireActivity(), ProjectsModsFragment.class, ProjectsModsFragment.TAG, null);
     }
 

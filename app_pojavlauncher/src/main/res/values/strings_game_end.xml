@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PHONE-061: the exit screen's sentences and buttons, one per way a game can end (gg.projects.mobile.launch.GameEnd). -->
+<resources>
+    <string name="projects_end_save_cut">The game closed while saving your world. Your last changes may be lost.</string>
+    <string name="projects_end_heap">The game ran out of the memory it was given.</string>
+    <string name="projects_end_heap_most">The game ran out of memory. Try fewer mods or a shorter render distance.</string>
+    <string name="projects_end_memory">Your phone didn\'t have enough memory for the game.</string>
+    <string name="projects_end_memory_apps">Your phone didn\'t have enough memory for the game. Close other apps and try again.</string>
+    <string name="projects_end_killed">Your phone closed the game to free memory. Close other apps and try again.</string>
+    <string name="projects_end_disk">The game closed because your phone is out of space.</string>
+    <string name="projects_end_args">The game didn\'t start with the JVM arguments you added.</string>
+    <string name="projects_end_java">A mod needs a newer version of Java.</string>
+    <string name="projects_end_renderer">The game didn\'t run with the renderer you picked.</string>
+    <string name="projects_end_mod_missing">\"%1$s\" doesn\'t start without \"%2$s\".</string>
+    <string name="projects_end_mod_wrong">\"%1$s\" doesn\'t work with this version.</string>
+    <string name="projects_end_mod_clash">\"%1$s\" and \"%2$s\" don\'t work together.</string>
+    <string name="projects_end_mod_failed">\"%1$s\" stopped the game.</string>
+    <string name="projects_end_mod_maybe">\"%1$s\" may be stopping the game.</string>
+    <string name="projects_end_mods_two">\"%1$s\" and \"%2$s\" stopped the game.</string>
+    <string name="projects_end_mods_more">\"%1$s\", \"%2$s\" and %3$d more mods stopped the game.</string>
+    <string name="projects_end_again">The game closed again. If it keeps happening, share the log on our Discord.</string>
+    <string name="projects_end_do_mod_off">Turn Off This Mod and Start</string>
+    <string name="projects_end_do_mods_off">Turn Off These Mods and Start</string>
+    <string name="projects_end_do_mods">Open Mods</string>
+    <string name="projects_end_do_memory_more">Give More Memory and Start</string>
+    <string name="projects_end_do_memory_less">Use Less Memory and Start</string>
+    <string name="projects_end_do_args">Remove Arguments and Start</string>
+    <string name="projects_end_do_java">Start with Newer Java</string>
+    <string name="projects_end_do_renderer">Start with the Default</string>
+    <string name="projects_end_do_storage">Open Storage</string>
+    <string name="projects_app_closed">The app closed unexpectedly.</string>
+    <string name="projects_app_open_again">Open Again</string>
+    <string name="projects_app_copy_log">Copy Log</string>
+</resources>

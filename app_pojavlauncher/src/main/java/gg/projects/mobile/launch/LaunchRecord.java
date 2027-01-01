@@ -33,6 +33,8 @@ public final class LaunchRecord {
     /** Jars of Sodium and its family in the profile's mods folder (file names). */
     public List<String> sodiumJars = new ArrayList<>();
     public long startedAt;
+    /** The game before this one ended without an error: its record was still there as this one started. */
+    public boolean afterGoodEnd;
 
     LaunchRecord() {}
 
