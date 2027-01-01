@@ -233,6 +233,13 @@ public final class GameConnect {
         }
     }
 
+    /** The player closed the game from the app's own menu, without its shutdown: the launcher opens, then the process ends. */
+    @MainThread
+    public static void forceClose(Context game) {
+        ended(game.getApplicationContext(), "forced by the player");
+        MAIN.postDelayed(Tools::fullyExit, 400);
+    }
+
     /** The game closed as it should: on to where "Bağlan" was going, or back to the launcher it was started from. */
     private static void ended(Context app, String how) {
         if (sPending != null) {

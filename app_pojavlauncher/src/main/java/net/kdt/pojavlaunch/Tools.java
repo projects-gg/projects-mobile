@@ -1772,12 +1772,14 @@ public final class Tools {
     }
 
     public static void dialogForceClose(Context ctx) {
-        new android.app.AlertDialog.Builder(ctx)
+        new AlertDialog.Builder(ctx)
                 .setMessage(R.string.mcn_exit_confirm)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok, (p1, p2) -> {
+                .setNegativeButton(R.string.projects_social_cancel, null)
+                .setPositiveButton(R.string.control_forceclose, (p1, p2) -> {
                     try {
-                        Tools.fullyExit();
+                        // Projects fork: back to the launcher, as from any other end of the game.
+                        if (ctx instanceof MainActivity) gg.projects.mobile.launch.GameConnect.forceClose(ctx);
+                        else Tools.fullyExit();
                     } catch (Throwable th) {
                         Log.w(Tools.APP_NAME, "Could not enable System.exit() method!", th);
                     }

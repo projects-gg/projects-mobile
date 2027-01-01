@@ -34,6 +34,8 @@ public class ExitActivity extends AppCompatActivity {
         int code;
         @Nullable String connect;
         boolean done;
+        /** The launcher was opened from it; an activity made again after its finish() must not open another. */
+        boolean left;
         @Nullable EndInspector.Ending ending;
         /** The activity to show it, the newest one. */
         @Nullable ExitActivity screen;
@@ -100,6 +102,10 @@ public class ExitActivity extends AppCompatActivity {
 
     private void ended(Look look) {
         if (isFinishing() || isDestroyed()) return;
+        if (look.left) {
+            finish();
+            return;
+        }
         EndInspector.Ending ending = look.ending;
         if (ending != null && ending.sodium.outcome == SodiumFallback.Outcome.NONE && ending.step == GameEnd.Step.LAUNCHER) {
             // The player quit and the game failed, or took too long, while it closed: no message.
@@ -107,6 +113,7 @@ public class ExitActivity extends AppCompatActivity {
             ConnectTarget target = ConnectTarget.read(look.connect);
             if (target != null) ProjectsRelaunch.startConnect(getApplicationContext(), target);
             else GameQuit.openLauncher(getApplicationContext());
+            look.left = true;
             finish();
         } else {
             show(ending);
