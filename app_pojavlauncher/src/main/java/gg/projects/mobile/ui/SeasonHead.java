@@ -174,7 +174,7 @@ final class SeasonHead extends Drawable {
             art = mHeight;
         }
         float head = art / KEPT * HEAD;
-        float up = Math.max(0, Math.min(art - mHeight, head - mHeight * 0.42f));
+        float up = Math.max(0, Math.min(art - mHeight, head - mHeight * 0.5f));
         Matrix matrix = new Matrix();
         matrix.setScale(scale, scale);
         matrix.postTranslate(bounds.left + (bounds.width() - mArt.getWidth() * scale) / 2f, bounds.top - up);

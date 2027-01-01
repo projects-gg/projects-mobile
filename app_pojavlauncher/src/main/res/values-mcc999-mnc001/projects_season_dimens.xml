@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Room for the snow on OYNA under the bar's edge. -->
+    <dimen name="projects_play_bar_over">12dp</dimen>
+</resources>

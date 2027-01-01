@@ -139,7 +139,7 @@
 	<Space
 		android:id="@+id/projects_play_bar_top"
 		android:layout_width="match_parent"
-		android:layout_height="6dp"
+		android:layout_height="@dimen/projects_play_bar_over"
 		app:layout_constraintBottom_toTopOf="@id/play_button" />
 
 	<View

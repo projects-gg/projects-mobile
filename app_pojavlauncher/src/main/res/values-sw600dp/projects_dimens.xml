@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PHONE-061: a tablet's card is twice as wide: the dragon from its horns to the castle. -->
+    <dimen name="projects_season_head">216dp</dimen>
+</resources>
