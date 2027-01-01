@@ -20,13 +20,23 @@ import androidx.core.content.ContextCompat;
 
 import net.kdt.pojavlaunch.R;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import gg.projects.mobile.mods.Motion;
+import gg.projects.mobile.season.PlayTrim;
+import gg.projects.mobile.season.SeasonSkin;
+import gg.projects.mobile.season.Seasons;
+import gg.projects.mobile.season.Stroke;
 
 /**
  * The gold play actions (M14; the desktop's PlayButton, design.md's "one loud thing"): a hextech
  * cut face with the gold gradient (gold-200 → 400 → 500 → 600), an inner bevel (a light top edge,
  * an ember foot), optionally seated in a darker socket plate, darker while pressed. A sheen crosses
  * it once when the action is accepted ({@link #sheen}); nothing moves on its own.
+ *
+ * <p>PHONE-061: in a season OYNA also wears its ornament ({@link PlayTrim}): snow on its top edge, tiles at its ends, a
+ * web in its corner. What lies on the edge rises above the view, so its parent must not clip ({@link #risesAbove}).
  */
 public final class PlayButtonDrawable extends Drawable {
     private final Paint mSocketPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -55,6 +65,29 @@ public final class PlayButtonDrawable extends Drawable {
     private LinearGradient mFaceUp, mFaceDown;
     private int mAlpha = 255;
 
+    /** One path of the season's ornament, in px from the drawable's own origin. */
+    private static final class Mark {
+        final Path path;
+        final int color;
+        final float width;
+
+        Mark(Path path, int color, float width) {
+            this.path = path;
+            this.color = color;
+            this.width = width;
+        }
+    }
+
+    /** A disabled button's ornament steps back with it. */
+    private static final float QUIET = 0.45f;
+
+    @Nullable
+    private final SeasonSkin mSkin;
+    private final int mWord, mSocketTop, mSocketFoot;
+    private final Paint mMarkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final List<Mark> mEngraved = new ArrayList<>();
+    private final List<Mark> mOnEdge = new ArrayList<>();
+
     public PlayButtonDrawable(Context context, boolean withSocket) {
         mDensity = context.getResources().getDisplayMetrics().density;
         mWithSocket = withSocket;
@@ -66,6 +99,11 @@ public final class PlayButtonDrawable extends Drawable {
         mGold600 = ContextCompat.getColor(context, R.color.projects_gold_600);
         mDisabled = ContextCompat.getColor(context, R.color.projects_obsidian_700);
         mInk = ContextCompat.getColor(context, R.color.projects_ember_900);
+        mWord = ContextCompat.getColor(context, R.color.projects_on_gold);
+        mSocketTop = (mInk & 0x00FFFFFF) | 0xE6000000;
+        mSocketFoot = (ContextCompat.getColor(context, R.color.projects_obsidian_950) & 0x00FFFFFF) | 0xF2000000;
+        mSkin = withSocket ? Seasons.worn(context) : null;
+        mMarkPaint.setStrokeCap(Paint.Cap.ROUND);
         mFocusPaint.setStyle(Paint.Style.STROKE);
         mFocusPaint.setStrokeWidth(2 * mDensity);
         // MOB-PARITY: the focus ring (a keyboard, a gamepad). gold-200 drawn on the face vanished into its gold top.
@@ -75,6 +113,48 @@ public final class PlayButtonDrawable extends Drawable {
                 : (ContextCompat.getColor(context, R.color.projects_ember_900) & 0x00FFFFFF) | 0xD9000000);
         int h = Math.round(16 * mDensity + mSocketInset), v = Math.round(8 * mDensity + mSocketInset);
         mPadding = new Rect(h, v, h, v);
+    }
+
+    /** The season's ornament rises above the button's own bounds. */
+    public boolean risesAbove() {
+        return mSkin != null && !PlayTrim.of(mSkin, PlayTrim.HEIGHT * 4).edge.isEmpty();
+    }
+
+    /** The season's ornament for a face {@code l t r b} px: drawn for a face 48 high, scaled to this one. */
+    private void trim(float l, float t, float r, float b) {
+        mEngraved.clear();
+        mOnEdge.clear();
+        if (mSkin == null || b <= t) return;
+        float scale = (b - t) / PlayTrim.HEIGHT;
+        Matrix place = new Matrix();
+        place.setScale(scale, scale);
+        place.postTranslate(l, t);
+        PlayTrim trim = PlayTrim.of(mSkin, (r - l) / scale);
+        marks(trim.face, place, scale, mEngraved);
+        marks(trim.edge, place, scale, mOnEdge);
+    }
+
+    @android.annotation.SuppressLint("RestrictedApi") // The parser vector drawables use; the ornaments are SVG paths.
+    private void marks(List<Stroke> strokes, Matrix place, float scale, List<Mark> out) {
+        for (Stroke stroke : strokes) {
+            Path path = androidx.core.graphics.PathParser.createPathFromPathData(stroke.path);
+            if (path == null) continue;
+            path.transform(place);
+            int color = stroke.fill != 0 ? stroke.fill : stroke.stroke;
+            if (color == Stroke.INK) color = mWord;
+            color = (color & 0x00FFFFFF) | Math.round((color >>> 24) * stroke.opacity) << 24;
+            out.add(new Mark(path, color, stroke.fill != 0 ? 0 : stroke.width * scale));
+        }
+    }
+
+    private void drawMarks(Canvas canvas, List<Mark> marks) {
+        for (Mark mark : marks) {
+            mMarkPaint.setStyle(mark.width > 0 ? Paint.Style.STROKE : Paint.Style.FILL);
+            mMarkPaint.setStrokeWidth(mark.width);
+            mMarkPaint.setColor(mark.color);
+            mMarkPaint.setAlpha(Math.round((mark.color >>> 24) * (mAlpha / 255f) * (mEnabled ? 1f : QUIET)));
+            canvas.drawPath(mark.path, mMarkPaint);
+        }
     }
 
     /** How long one crossing of the sheen takes. */
@@ -125,7 +205,7 @@ public final class PlayButtonDrawable extends Drawable {
         float ring = mWithSocket ? -Math.min(2 * mDensity, mSocketInset - mDensity) : 3 * mDensity;
         chamfer(mFocusRing, l + ring, t + ring, r - ring, b - ring, mCut - ring * 0.4f);
         mSocketPaint.setShader(new LinearGradient(0, bounds.top, 0, bounds.bottom,
-                0xE63F0A0A, 0xF20A090C, Shader.TileMode.CLAMP));
+                mSocketTop, mSocketFoot, Shader.TileMode.CLAMP));
         mFaceUp = new LinearGradient(0, t, 0, b, new int[]{mGold200, mGold400, mGold500, mGold600},
                 new float[]{0f, 0.38f, 0.62f, 1f}, Shader.TileMode.CLAMP);
         mFaceDown = new LinearGradient(0, t, 0, b, new int[]{mGold400, mGold500, mGold600, mGold600},
@@ -133,6 +213,7 @@ public final class PlayButtonDrawable extends Drawable {
         float band = (r - l) / 3f;
         mSheenPaint.setShader(new LinearGradient(0, 0, band, 0,
                 new int[]{0x00FFFFFF, 0x8CFFFFFF, 0x00FFFFFF}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+        trim(l, t, r, b);
     }
 
     @Override
@@ -148,6 +229,7 @@ public final class PlayButtonDrawable extends Drawable {
             mFacePaint.setColor(mDisabled);
             mFacePaint.setAlpha(mAlpha);
             canvas.drawPath(mFace, mFacePaint);
+            drawMarks(canvas, mOnEdge);
             return;
         }
         mFacePaint.setColor(0xFFFFFFFF);
@@ -158,12 +240,16 @@ public final class PlayButtonDrawable extends Drawable {
         int save = canvas.save();
         canvas.clipPath(mFace);
         // Inner bevel: a light top edge and an ember foot (the desktop's inset shadows).
-        mEdgePaint.setColor(mPressed ? 0x40FFFFFF : 0x8CFFFFFF);
-        mEdgePaint.setAlpha(Math.round(mEdgePaint.getAlpha() * (mAlpha / 255f)));
-        canvas.drawRect(mFaceRect.left, mFaceRect.top, mFaceRect.right, mFaceRect.top + mDensity, mEdgePaint);
+        // An event's bunting hangs there instead: a straight line through its cord reads as a mistake.
+        if (mSkin != SeasonSkin.EVENT) {
+            mEdgePaint.setColor(mPressed ? 0x40FFFFFF : 0x8CFFFFFF);
+            mEdgePaint.setAlpha(Math.round(mEdgePaint.getAlpha() * (mAlpha / 255f)));
+            canvas.drawRect(mFaceRect.left, mFaceRect.top, mFaceRect.right, mFaceRect.top + mDensity, mEdgePaint);
+        }
         mEdgePaint.setColor(mInk);
         mEdgePaint.setAlpha(Math.round(0x59 * (mAlpha / 255f)));
         canvas.drawRect(mFaceRect.left, mFaceRect.bottom - 2 * mDensity, mFaceRect.right, mFaceRect.bottom, mEdgePaint);
+        drawMarks(canvas, mEngraved);
         if (mSheen >= 0f) {
             float width = mFaceRect.width();
             float band = width / 3f;
@@ -181,6 +267,7 @@ public final class PlayButtonDrawable extends Drawable {
         canvas.restoreToCount(save);
 
         if (mFocused) canvas.drawPath(mFocusRing, mFocusPaint);
+        drawMarks(canvas, mOnEdge);
     }
 
     @Override

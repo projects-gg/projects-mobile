@@ -4,6 +4,7 @@ import android.animation.ObjectAnimator;
 import android.app.Activity;
 import android.util.TypedValue;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -23,7 +24,10 @@ public final class PlayButtons {
 
     /** OYNA: the socketed gold face, Tektur with the desktop's letter spacing. */
     public static void decoratePlay(TextView button) {
-        button.setBackground(new PlayButtonDrawable(button.getContext(), true));
+        PlayButtonDrawable face = new PlayButtonDrawable(button.getContext(), true);
+        button.setBackground(face);
+        // The play bar's own backing is drawn over what the list under it would spill.
+        if (face.risesAbove() && button.getParent() instanceof ViewGroup) ((ViewGroup) button.getParent()).setClipChildren(false);
         button.setTextSize(TypedValue.COMPLEX_UNIT_PX, button.getResources().getDimension(R.dimen.projects_text_play));
         button.setLetterSpacing(0.08f);
         Press.attach(button, Press.Style.BUTTON);
