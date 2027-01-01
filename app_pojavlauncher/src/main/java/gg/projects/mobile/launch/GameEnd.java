@@ -166,12 +166,14 @@ public final class GameEnd {
     public static End diagnose(@Nullable String log, boolean logTruncated, @Nullable String crashReport, @Nullable String fatalReport) {
         String text = log == null ? "" : log;
         GameQuit.Close close = GameQuit.close(log);
-        if (close != GameQuit.Close.NONE && (logTruncated || SodiumCrash.soundWasUp(text))) {
+        String report = crashReport != null ? crashReport : SodiumCrash.crashReportIn(text);
+        boolean slowClose = report != null && isSlowClose(report);
+        // A shutdown while the game still loads may be the renderer's doing, unless the slow close's own report says
+        // that the game got through its normal end.
+        if (close != GameQuit.Close.NONE && (logTruncated || slowClose || SodiumCrash.soundWasUp(text))) {
             return End.of(close == GameQuit.Close.SAVED ? Kind.QUIT : Kind.SAVE_CUT);
         }
-
-        String report = crashReport != null ? crashReport : SodiumCrash.crashReportIn(text);
-        if (report != null && isSlowClose(report)) report = null;
+        if (slowClose) report = null;
         String fatal = fatalReport != null ? fatalReport : SodiumCrash.fatalIn(text);
         String error = report != null ? SodiumCrash.failureOf(report) : lastError(text);
         // What the failure says, and around it: the loader's own words come right before or after the exception.

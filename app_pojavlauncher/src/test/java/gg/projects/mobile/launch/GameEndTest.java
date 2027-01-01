@@ -53,6 +53,15 @@ public class GameEndTest {
     }
 
     @Test
+    public void aSlowCloseWhileTheGameStillLoadsIsAQuitToo() {
+        String loading = "[19:58:10] [Render thread/INFO]: Reloading ResourceManager: vanilla\n";
+        String report = slowClose("Client shutdown from post-main");
+        assertEquals(GameEnd.Kind.QUIT, GameEnd.diagnose(loading + STOPPING + saved(report) + "Java Exit code: -8\n", false, report, null).kind);
+        // Without the watchdog's word a shutdown that early may be the renderer's doing.
+        assertEquals(GameEnd.Kind.UNKNOWN, end(loading + STOPPING).kind);
+    }
+
+    @Test
     public void aCloseThatCutTheSaveOffSaysSo() {
         String report = slowClose("Client shutdown from post-main");
         GameEnd.End end = GameEnd.diagnose(PLAYED + STOPPING + SAVING + saved(report), false, report, null);
