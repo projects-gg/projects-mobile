@@ -385,6 +385,7 @@ public final class ProjectsHomeCard implements ProjectsContent.Listener, Project
         mPlayButton = playButton;
         mNotificationPermission = notificationPermission;
         View card = root.findViewById(R.id.projects_card);
+        SeasonHead.wear(card, card.findViewById(R.id.projects_card_head));
         mSceneRoot = card.getParent() instanceof ViewGroup ? (ViewGroup) card.getParent() : (ViewGroup) card;
         mStatus = root.findViewById(R.id.projects_status);
         mNotice = root.findViewById(R.id.projects_maintenance);
@@ -970,7 +971,7 @@ public final class ProjectsHomeCard implements ProjectsContent.Listener, Project
     private void bindMaintenance(Context context, LauncherConfig.Maintenance maintenance) {
         setNoticeBackground(R.drawable.projects_maintenance_background);
         mNoticeIcon.setImageResource(R.drawable.projects_ic_wrench);
-        mNoticeIcon.setImageTintList(ContextCompat.getColorStateList(context, R.color.projects_gold_300));
+        mNoticeIcon.setImageTintList(ContextCompat.getColorStateList(context, R.color.projects_caution_300));
         setText(mNoticeTitle, isBlank(maintenance.title) ? context.getString(R.string.projects_maintenance_title) : maintenance.title.trim());
         setText(mNoticeMessage, isBlank(maintenance.message) ? "" : maintenance.message.trim());
         show(mNoticeMessage, !isBlank(maintenance.message));
@@ -987,7 +988,7 @@ public final class ProjectsHomeCard implements ProjectsContent.Listener, Project
         mNoticeIcon.setImageResource(outage ? R.drawable.projects_ic_warning_octagon
                 : status.level == FeedStatus.Level.DEGRADED ? R.drawable.projects_ic_warning : R.drawable.projects_ic_megaphone);
         mNoticeIcon.setImageTintList(ContextCompat.getColorStateList(activity,
-                outage ? R.color.projects_flare_400 : R.color.projects_gold_300));
+                outage ? R.color.projects_flare_400 : R.color.projects_caution_300));
         setText(mNoticeTitle, status.title.trim());
         setText(mNoticeMessage, status.message.trim());
         show(mNoticeMessage, !isBlank(status.message));

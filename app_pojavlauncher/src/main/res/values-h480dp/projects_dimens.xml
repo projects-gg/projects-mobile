@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PHONE-061: the dragon and the castle whole; a phone on its side keeps the low head (values/projects_dimens.xml). -->
+    <dimen name="projects_season_head">148dp</dimen>
+</resources>

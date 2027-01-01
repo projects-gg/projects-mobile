@@ -28,6 +28,11 @@
     <dimen name="projects_play_height">56dp</dimen>
     <dimen name="projects_menu_row">56dp</dimen>
 
+    <!-- PHONE-061: the season's key art across the Projects card's head (SeasonHead), and what of it the emblem's row
+         and the gap under the picture take. -->
+    <dimen name="projects_season_head">112dp</dimen>
+    <dimen name="projects_season_head_row">40dp</dimen>
+
     <!-- Type scale (sp). -->
     <dimen name="projects_text_title">22sp</dimen>
     <dimen name="projects_text_section">17sp</dimen>

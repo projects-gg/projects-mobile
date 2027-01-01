@@ -20,6 +20,7 @@
     android:paddingBottom="4dp">
 
     <LinearLayout
+        android:id="@+id/projects_card_head"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -77,7 +78,7 @@
             android:layout_marginTop="0.5dp"
             android:importantForAccessibility="no"
             android:src="@drawable/projects_ic_wrench"
-            android:tint="@color/projects_gold_300" />
+            android:tint="@color/projects_caution_300" />
 
         <LinearLayout
             android:layout_width="0dp"
